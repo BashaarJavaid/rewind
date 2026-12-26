@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# No job uses a secret; the default token can only read this repository.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUSTUP_TOOLCHAIN: "1.100" # upstream's channel
+
+jobs:
+  unit:
+    name: build and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust 1.100
+        run: rustup toolchain install 1.100 --profile minimal --component clippy,rustfmt --no-self-update
+      - name: fuzz/core
+        working-directory: fuzz/core
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  virtax:
+    name: real Virtax v0.1.21 on our VMM build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: What this runner offers
+        run: ci/runner-facts.sh
+
+      # Before the long build: its preflight refuses a kernel the host module cannot be built for.
+      - name: Install stock Virtax v0.1.21, one server
+        run: ci/setup-host.sh virtax
+
+      - name: Virtax v0.1.21 source with patches/
+        run: |
+          git -c advice.detachedHead=false clone -q --depth 1 --branch v0.1.21 https://github.com/boxd-sh/virtax work/ci
+          patches/apply.sh work/ci
+      # The VMM's build builds the host module too, which wants exactly this Zig (worker/kernel/build.rs) and the
+      # kernel headers that the install above brought. The archive and its sha256 are those of upstream's ./setup.
+      - name: Rust 1.100 and Zig 0.17.1
+        run: |
+          rustup toolchain install 1.100 --profile minimal --no-self-update
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  $RUNNER_TEMP/zig.tar.xz" | sha256sum --check
+          sudo tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C /usr/local/lib
+          sudo ln -s /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
+      - name: Build the VMM
+        working-directory: work/ci
+        run: cargo build --release --locked --package virtax-vmm
+
+      - name: One machine on our VMM build
+        run: ci/machine-on.sh work/ci/target/release/virtax-vmm
+
+      # T-01 PLUGS IN HERE: replace this step's test with the rewind check, at a small count.
+      # Until then upstream's own frozen.rs stands in: the same setting (our VMM and the loaded host module, no
+      # worker), without a rewind.
+      - name: Standalone VMM and host module (upstream's frozen.rs)
+        working-directory: work/ci
+        run: |
+          worker/vmm/try/guest "$RUNNER_TEMP/try"
+          cargo test --release --locked --package virtax-vmm --test frozen --no-run --message-format json |
+            jq -r 'select(.executable != null and .target.name == "frozen") | .executable' >"$RUNNER_TEMP/frozen"
+          sudo env TMPDIR="$RUNNER_TEMP" VIRTAX_TRY_VMM="$PWD/target/release/virtax-vmm" \
+            VIRTAX_TRY_KERNEL="$RUNNER_TEMP/try/vmlinuz" VIRTAX_TRY_ROOT="$RUNNER_TEMP/try/root.ext4" \
+            VIRTAX_TRY_CPUS=1 "$(cat "$RUNNER_TEMP/frozen")" --ignored --nocapture
+
+      - name: On failure, what the host says
+        if: failure()
+        run: |
+          sudo dmesg | tail -n 60
+          systemctl --no-pager --failed
+          systemctl --no-pager list-units 'virtax*'
+          sudo journalctl --no-pager -n 200 -u 'virtax*'

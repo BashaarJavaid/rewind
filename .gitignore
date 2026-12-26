@@ -1,0 +1,37 @@
+# Virtax source, read-only reference (our changes are in patches/)
+upstream/
+
+# Virtax checkouts where patches are written
+work/
+
+# Build outputs
+target/
+*.o
+*.ko
+
+# Environment and secrets
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Fuzzing working data (crash inputs for unfixed bugs never go public)
+corpus/
+crashes/
+
+# Video working files
+video/raw/
+
+# Internal planning docs and agent configs (kept locally, not published)
+CLAUDE.md
+PLAN.md
+DESIGN.md
+SUBMISSION.md
+DEMO-SCRIPT.md
+SMOKE-RESULTS.md
+BUGS.md
+tickets/
+.claude/

@@ -125,6 +125,7 @@ pub async fn run(files: &Files) -> bool {
     machine.end().await;
 
     processor(&mut told, files).await;
+    deep(&mut told, files).await;
 
     // One machine for what does not spoil its mark.
     let mut machine = Standalone::boot(files).await;
@@ -315,6 +316,67 @@ async fn processor(told: &mut Told, files: &Files) {
     machine.end().await;
 }
 
+/// Marks until the host module takes no layer more: the last good mark stays.
+/// Each mark's layer has a name of its own.
+async fn deep(told: &mut Told, files: &Files) {
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let control = Control::open().expect("the module's control opens");
+    let region = machine.memory().1.name.clone();
+    let own = || {
+        let regions = control.regions().expect("the module answers");
+        let mut regions = regions.expect("it lists them").into_iter();
+        let of_machine = regions.find(|listed| listed.region == region);
+        of_machine.expect("the machine's").own
+    };
+    let (mut layers, mut last) = (Vec::new(), Vec::new());
+    let said = loop {
+        match machine.client.mark(MarkRequest { hash: true }).await {
+            Ok(reply) if layers.len() < 100 => {
+                last = reply.into_inner().state_hash;
+                layers.push(own());
+            }
+            Ok(_) => break "marked".into(),
+            Err(status) => break status.message().to_owned(),
+        }
+    };
+    println!(
+        "  marks before the one refused: {}; the first's layer: {}",
+        layers.len(),
+        layers[0]
+    );
+    let mut names: Vec<_> = layers.iter().map(ToString::to_string).collect();
+    names.sort();
+    names.dedup();
+    let differ = format!("{} names of {} layers", names.len(), layers.len());
+    let wanted = format!("{0} names of {0} layers", layers.len());
+    told.check("(a name for each)", &wanted, &differ);
+    told.check("a mark too many", "No space left on device", &said);
+    let request = RewindRequest {
+        hash: true,
+        ..Default::default()
+    };
+    let said = match machine.client.rewind(request).await {
+        Ok(reply) if !reply.get_ref().refused.is_empty() => reply.into_inner().refused,
+        Ok(reply) if reply.get_ref().state_hash == last => "exact".into(),
+        Ok(_) => "MISMATCH".into(),
+        Err(status) => status.message().to_owned(),
+    };
+    told.check("(then, to the last mark)", "exact", &said);
+
+    // The end freezes once more, which takes room for a layer.
+    let both = MemoryLayerName::try_from(format!("rewind-{}-both", std::process::id()));
+    control
+        .merge(&region, &layers[..2], &both.expect("a name"))
+        .expect("the module answers")
+        .expect("they are merged");
+    machine.end().await;
+    for layer in &layers[..2] {
+        let forgotten = control.forget(layer).expect("the module answers");
+        forgotten.expect("it is forgotten");
+    }
+}
+
 /// A rewind that fails part way: the machine is neither let run on nor saved.
 pub async fn torn(files: &Files) -> bool {
     let mut told = Told::default();
@@ -378,6 +440,9 @@ pub async fn put_away(files: &Files) -> bool {
         "put away, of what was written since the mark: {} KiB",
         own()
     );
+    let said = mark(&mut machine).await;
+    let wanted = "put memory of the machine away";
+    told.check("memory put away, a mark", wanted, &said);
     let said = rewind(&mut machine, None).await;
     let wanted = format!("{UNCHANGED}the host module has put memory of the machine away");
     told.check("memory put away", &wanted, &said);

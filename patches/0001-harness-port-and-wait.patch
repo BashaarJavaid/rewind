@@ -2,7 +2,9 @@ A port for a harness inside the machine, and the order that waits for it.
 
 One byte written to I/O port 0x700 inside the machine is one exit to the vmm,
 kept until the order Wait is asked for it. Wait holds no lock while it waits,
-and takes a byte only as it answers; a rewind drops what was not asked for.
+and takes a byte only as it answers. A mark made and a rewind drop what was not
+asked for: a harness that says it is ready and waits to be marked is asked first
+(Wait, then Mark), or that byte is lost.
 
 Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
 1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).

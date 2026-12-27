@@ -1,5 +1,9 @@
 //! A machine of a VMM started here, over a memory of the host module's made
 //! here, with no worker: as `worker/vmm/tests/frozen.rs` does it.
+//!
+//! It follows that file of Virtax v0.1.21 and is under its licence, PolyForm
+//! Noncommercial 1.0.0 with the Virtax Small Company Exception.
+//! Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};

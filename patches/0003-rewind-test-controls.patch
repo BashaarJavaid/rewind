@@ -2,8 +2,8 @@ Negative controls for the oracle, in builds with the feature `testing` alone.
 
 VIRTAX_VMM_TEST_REWIND_SKIPS=memory|page|cpu|chips|clock|tsc|devices|msix|
 legacy, or a device's name, leaves that out of every rewind; the oracle must
-then say so. `page` is one page of the longest run written. "all but memory" fails a
-rewind part way. A refusal says whether the oracle found the machine the same
+then say so. `page` is one page of the longest run written. "all but memory"
+fails a rewind part way. A refusal says whether the oracle found the machine the same
 before and after the checks that refused it.
 
 Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
@@ -11,7 +11,7 @@ Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
 Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
 
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
-index 7ae62ca..c2f800f 100644
+index f2f0724..d6300a6 100644
 --- a/worker/vmm/src/vm/arch/x86_64/live.rs
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
 @@ -13,6 +13,7 @@ use vmm_sys_util::ioctl_iow_nr;
@@ -22,7 +22,7 @@ index 7ae62ca..c2f800f 100644
  
  /// Hyper-V's reference time: KVM's clock divided by 100, which cannot be set.
  const REFERENCE_TIME: u32 = 0x4000_0020;
-@@ -265,10 +266,14 @@ impl Clocks {
+@@ -266,10 +267,14 @@ impl Clocks {
              ..Default::default()
          };
          let (tsc, raw) = closely(|| {
@@ -40,11 +40,11 @@ index 7ae62ca..c2f800f 100644
          Ok(())
      }
 diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
-index 9543df0..c9fbdbf 100644
+index fa13b00..03ee4e1 100644
 --- a/worker/vmm/src/vm/rewind.rs
 +++ b/worker/vmm/src/vm/rewind.rs
-@@ -23,6 +23,28 @@ use super::memory::{Backing, Giver};
- use super::{Vm, arch};
+@@ -24,6 +24,25 @@ use super::pci::Root;
+ use super::{Vm, arch, comeback};
  use crate::proto::{self, saved};
  
 +/// Whether a build for tests is told to leave `class` out of its rewinds
@@ -55,10 +55,7 @@ index 9543df0..c9fbdbf 100644
 +}
 +
 +/// `devices` but for what a build for tests is told to leave as it is now.
-+fn to_rewind(
-+    devices: &[saved::Device],
-+    root: &mut super::pci::Root,
-+) -> anyhow::Result<Vec<saved::Device>> {
++fn to_rewind(devices: &[saved::Device], root: &mut Root) -> anyhow::Result<Vec<saved::Device>> {
 +    let mut devices = devices.to_vec();
 +    if skips("msix") {
 +        for (then, now) in devices.iter_mut().zip(root.saved()?) {
@@ -72,7 +69,7 @@ index 9543df0..c9fbdbf 100644
  /// How long a mark waits for the last stream between the host and the machine
  /// to end, with the machine running, and for its devices, with it held.
  const STREAMS_END: Duration = Duration::from_millis(500);
-@@ -90,6 +112,9 @@ impl Marked {
+@@ -91,6 +110,9 @@ impl Marked {
              anyhow::bail!("the memory is not the host module's");
          };
          let held = self.control.holds(&self.own)??;
@@ -82,7 +79,7 @@ index 9543df0..c9fbdbf 100644
          // The module passes over a page that was not written; a call for each
          // run takes longer than passing over a few.
          let mut spans: Vec<(u64, u64, u64)> = Vec::new();
-@@ -102,6 +127,11 @@ impl Marked {
+@@ -103,6 +125,11 @@ impl Marked {
                  _ => spans.push((from, from + count, count)),
              }
          }
@@ -94,7 +91,7 @@ index 9543df0..c9fbdbf 100644
          for (from, end, written) in spans {
              let released = memory.release(from, end - from)?;
              anyhow::ensure!(
-@@ -476,9 +506,20 @@ impl Vm {
+@@ -513,9 +540,22 @@ impl Vm {
          };
          let mut steps = Steps(Instant::now());
          let mut micros = proto::Timing::default();
@@ -103,8 +100,10 @@ index 9543df0..c9fbdbf 100644
 -            .map_err(|why| Failed::Refused(format!("{why:#}")))?;
 +        // For a build for tests to see that a refusal leaves the machine as
 +        // it was when the rewind began to look at it.
-+        let before =
-+            (cfg!(feature = "testing") && request.hash).then(|| self.oracle(marked, false));
++        let before = (cfg!(feature = "testing") && request.hash).then(|| {
++            lock(&self.root).quiesce()?;
++            self.oracle(marked, false)
++        });
 +        let now = self.fits(marked, module, request).map_err(|why| {
 +            let left = match before {
 +                None => "",
@@ -118,7 +117,7 @@ index 9543df0..c9fbdbf 100644
          micros.devices = steps.took();
          let held = self
              .put_back(marked, module, &now.msrs, &mut steps, &mut micros)
-@@ -565,30 +606,46 @@ impl Vm {
+@@ -602,30 +642,46 @@ impl Vm {
          micros: &mut proto::Timing,
      ) -> anyhow::Result<Vec<Pages>> {
          let vcpu = lock(&self.processors.vcpus()[0]);

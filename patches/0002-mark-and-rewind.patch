@@ -8,8 +8,19 @@ processor, the clocks, the interrupt chips, and each device whole, with where
 its queues stood. The machine runs on without the notification a resumed one
 gets, and cannot tell.
 
-What cannot be put back refuses the mark or the rewind before anything of the
-machine is changed. For one processor, x86-64, started by a kernel with
+What cannot be put back refuses the rewind before anything of the machine is
+changed. A mark looks at what can refuse it first, with the machine held; it
+then ends the stream the host keeps to the machine's init between calls, waits
+up to half a second for that, and holds the machine again. A mark refused after
+that has done no more to the machine than end that stream and hold it twice: for
+another open stream, a device not at rest within 100 ms, a freeze that failed,
+or what changed since the first look. An earlier mark stays whole.
+
+The layer a mark adds has a name of 128 random bits. The cluster knows memory
+layers by name alone and does not save one whose name the pool has: with a name
+used twice, a machine that hibernates can wake with another machine's pages.
+
+For one processor, x86-64, started by a kernel with
 `no-kvmapf` on its command line; no net, no open stream at the mark, and no
 use of a disk since. A rewind that fails part way leaves a machine that can
 only be stopped.
@@ -227,10 +238,10 @@ index 6794433..fcccd87 100644
          _request: Request<proto::SeenRequest>,
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
 new file mode 100644
-index 0000000..7ae62ca
+index 0000000..f2f0724
 --- /dev/null
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
-@@ -0,0 +1,427 @@
+@@ -0,0 +1,428 @@
 +//! Setting a machine's processor, interrupt controllers and clocks back on
 +//! the processor and VM it runs on, as often as asked. `state.rs` sets the
 +//! same state into ones made for it; what differs here is what KVM takes only
@@ -272,7 +283,8 @@ index 0000000..7ae62ca
 +
 +/// The MSRs a machine can change and KVM does not take back, or not always:
 +/// it lets nobody write the last branches (Linux 6.18), holds the DE_CFG of a
-+/// processor that has run for fixed, and keeps VM_CR's lock once it is set.
++/// processor that has run for fixed, and keeps VM_CR's LOCK and SVM_DIS once
++/// SVM_DIS is set.
 +const LAST_BRANCHES: std::ops::Range<u32> = 0x1db..0x1df;
 +const DE_CFG: u32 = 0xc001_1029;
 +const VM_CR: u32 = 0xc001_0114;
@@ -725,6 +737,19 @@ index 4c61ff9..6bf3523 100644
      let mut read = Vec::with_capacity(indices.len());
      let mut rest = indices;
      while !rest.is_empty() {
+diff --git a/worker/vmm/src/vm/comeback.rs b/worker/vmm/src/vm/comeback.rs
+index 8465e71..ec33f12 100644
+--- a/worker/vmm/src/vm/comeback.rs
++++ b/worker/vmm/src/vm/comeback.rs
+@@ -43,7 +43,7 @@ pub const KNOWS_SLOTS: u32 = 2;
+ pub const PROCESSORS_AT: u64 = std::mem::size_of::<Page>() as u64;
+ const _: () = assert!(PROCESSORS_AT == 120);
+ 
+-fn random<const N: usize>() -> anyhow::Result<[u8; N]> {
++pub(super) fn random<const N: usize>() -> anyhow::Result<[u8; N]> {
+     let mut bytes = [0; N];
+     let mut filled = 0;
+     while filled < N {
 diff --git a/worker/vmm/src/vm/hotplug.rs b/worker/vmm/src/vm/hotplug.rs
 index b088fd2..ad4c0a7 100644
 --- a/worker/vmm/src/vm/hotplug.rs
@@ -959,10 +984,10 @@ index 84ab044..57090d3 100644
              return None;
 diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
 new file mode 100644
-index 0000000..9543df0
+index 0000000..fa13b00
 --- /dev/null
 +++ b/worker/vmm/src/vm/rewind.rs
-@@ -0,0 +1,606 @@
+@@ -0,0 +1,643 @@
 +//! Putting a running machine back, in place, to an instant it was marked at.
 +//!
 +//! A mark freezes the machine's memory: what is written after it lands in a
@@ -971,8 +996,8 @@ index 0000000..9543df0
 +//! interrupt controllers are set back to what was read at the mark. What
 +//! cannot be put back refuses the rewind, and then nothing is changed.
 +
-+use std::sync::Arc;
-+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
++use std::sync::atomic::{AtomicUsize, Ordering};
++use std::sync::{Arc, MutexGuard};
 +use std::time::{Duration, Instant};
 +
 +use anyhow::Context;
@@ -985,7 +1010,8 @@ index 0000000..9543df0
 +use super::bus::lock;
 +use super::hotplug::Pending;
 +use super::memory::{Backing, Giver};
-+use super::{Vm, arch};
++use super::pci::Root;
++use super::{Vm, arch, comeback};
 +use crate::proto::{self, saved};
 +
 +/// How long a mark waits for the last stream between the host and the machine
@@ -1130,6 +1156,15 @@ index 0000000..9543df0
 +    })
 +}
 +
++/// A name for a layer that no other layer has, on any host, at any time. The
++/// cluster knows memory by the names of its layers: a worker does not save
++/// one whose name the pool has (`save` in worker/bin/src/work.rs), and a
++/// machine woken from it would have another's pages.
++fn fresh() -> anyhow::Result<MemoryLayerName> {
++    let random = u128::from_le_bytes(comeback::random()?);
++    Ok(MemoryLayerName::try_from(format!("mark.{random:032x}"))?)
++}
++
 +/// The runs of guest-physical pages that `held`, runs of the memory's own
 +/// bytes, are.
 +fn placed(guest: &GuestMemoryMmap, held: &[Pages]) -> Vec<proto::Run> {
@@ -1269,10 +1304,13 @@ index 0000000..9543df0
 +        })
 +    }
 +
-+    /// Marks the instant the running machine is at and lets it run on. Once
-+    /// the machine is one that can be marked, `let_go` ends the stream the
-+    /// host keeps open to its init between calls: that is all the machine can
-+    /// see of a mark that is refused after it.
++    /// Marks the instant the running machine is at and lets it run on. What
++    /// can refuse it is looked at first, with the machine held; then `let_go`
++    /// ends the stream the host keeps open to its init between calls, which
++    /// is all the machine can see of a mark that is refused after it: for
++    /// another stream, a device not at rest in time, a freeze that failed, or
++    /// what changed since that first look. An earlier mark stays whole. What
++    /// a harness said and nobody asked for is dropped as the mark is made.
 +    pub fn mark(
 +        &self,
 +        request: &proto::MarkRequest,
@@ -1280,6 +1318,10 @@ index 0000000..9543df0
 +    ) -> Result<proto::MarkReply, Failed> {
 +        let refused = |why: anyhow::Error| Failed::Refused(format!("{why:#}"));
 +        self.markable().map_err(refused)?;
++        self.pause();
++        let fit = self.fit();
++        self.run_on()?;
++        fit.map_err(refused)?;
 +        let_go();
 +        // The stream may be on its way to its end, which takes the machine
 +        // running.
@@ -1288,7 +1330,8 @@ index 0000000..9543df0
 +            std::thread::sleep(MOMENT);
 +        }
 +        self.pause();
-+        let marked = self.marked().map(|(marked, pages_total)| {
++        let marked = fresh().and_then(|own| self.marked(own));
++        let marked = marked.map(|(marked, pages_total)| {
 +            let mut kept = lock(&self.marked);
 +            let marked = kept.insert(marked);
 +            self.said.forget();
@@ -1334,18 +1377,53 @@ index 0000000..9543df0
 +        Ok(())
 +    }
 +
++    /// Fails for a held machine that cannot be marked as it stands, but for
++    /// what is still under way in it.
++    fn fit(&self) -> anyhow::Result<()> {
++        drop(self.quiet()?);
++        let processor = arch::save_processor(&lock(&self.processors.vcpus()[0]), &self.host)?;
++        self.standing(&processor).map(drop)
++    }
++
++    /// The held machine's devices, quieted, when none is lost.
++    fn quiet(&self) -> anyhow::Result<MutexGuard<'_, Root>> {
++        let mut root = lock(&self.root);
++        root.quiesce()?;
++        anyhow::ensure!(
++            root.lost().is_empty() && root.reset().is_empty(),
++            "a device of the machine is lost or needs a reset"
++        );
++        Ok(root)
++    }
++
++    /// What a mark keeps of the held machine besides its state, and the
++    /// region its memory is, when its processor and memory can be put back.
++    fn standing(
++        &self,
++        processor: &saved::Processor,
++    ) -> anyhow::Result<(Vec<kvm_msr_entry>, arch::Clocks, Control, Listed)> {
++        let module = self
++            .module
++            .as_ref()
++            .context("only a machine in the host module's memory can be marked")?;
++        let vcpu = lock(&self.processors.vcpus()[0]);
++        let msrs = arch::all_msrs(&vcpu, &self.host)?;
++        if let Some(why) = arch::unfit(processor, &msrs)? {
++            anyhow::bail!("the machine cannot be marked: {why}");
++        }
++        let clocks = arch::Clocks::of(&self.vm, &vcpu)?;
++        let control = Control::open()?;
++        let region = module.region(&control)?;
++        Ok((msrs, clocks, control, region))
++    }
++
 +    /// Quiets the held machine's devices, once each has answered what it was
 +    /// asked: a mark with a request under way would put the request back, and
 +    /// not what came of it.
 +    fn settle(&self) -> anyhow::Result<()> {
 +        let since = Instant::now();
 +        loop {
-+            let mut root = lock(&self.root);
-+            root.quiesce()?;
-+            anyhow::ensure!(
-+                root.lost().is_empty() && root.reset().is_empty(),
-+                "a device of the machine is lost or needs a reset"
-+            );
++            let mut root = self.quiet()?;
 +            let Some(why) = root.restless() else {
 +                break;
 +            };
@@ -1373,30 +1451,14 @@ index 0000000..9543df0
 +        Ok(())
 +    }
 +
-+    /// The mark of the held machine, and how many pages its memory has. The
-+    /// last step freezes the memory: a failure leaves an earlier mark whole.
-+    fn marked(&self) -> anyhow::Result<(Marked, u64)> {
-+        static MARKS: AtomicU64 = AtomicU64::new(0);
-+        let module = self
-+            .module
-+            .as_ref()
-+            .context("only a machine in the host module's memory can be marked")?;
++    /// The mark of the held machine, with `own` the layer that takes what it
++    /// writes from then on, and how many pages its memory has. The last step
++    /// freezes the memory: a failure leaves an earlier mark whole.
++    fn marked(&self, own: MemoryLayerName) -> anyhow::Result<(Marked, u64)> {
 +        self.settle()?;
 +        let state = self.save()?;
-+        let vcpu = &self.processors.vcpus()[0];
-+        let msrs = arch::all_msrs(&lock(vcpu), &self.host)?;
 +        let processor = state.processors.first().context("no processor")?;
-+        if let Some(why) = arch::unfit(processor, &msrs)? {
-+            anyhow::bail!("the machine cannot be marked: {why}");
-+        }
-+        let clocks = arch::Clocks::of(&self.vm, &lock(vcpu))?;
-+        let control = Control::open()?;
-+        let region = module.region(&control)?;
-+        let own = MemoryLayerName::try_from(format!(
-+            "mark-{}-{}",
-+            std::process::id(),
-+            MARKS.fetch_add(1, Ordering::Relaxed)
-+        ))?;
++        let (msrs, clocks, control, region) = self.standing(processor)?;
 +        control.freeze(&region.region, &own)??;
 +        let marked = Marked {
 +            state,

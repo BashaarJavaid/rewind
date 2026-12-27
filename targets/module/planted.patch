@@ -1,6 +1,10 @@
 A bug planted in a copy of the module, for the fuzzer to find: a layer merged of three or more is not held for the
 region it lies under, so that removing the region frees it while the module still lists it.
 
+Licence: that of the file it changes, worker/kernel/zig/merge.zig: GPL-2.0-only (worker/kernel/zig/LICENSE).
+Copyright (c) 2026 Azin Tech Operating Company B.V.
+Changed from Virtax v0.1.21 on 2026-12-27 by the Rewind authors.
+
 --- a/worker/kernel/zig/merge.zig
 +++ b/worker/kernel/zig/merge.zig
 @@ -41,7 +41,7 @@

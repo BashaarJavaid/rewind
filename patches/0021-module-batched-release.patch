@@ -2,17 +2,23 @@ The host module: a release of many pages at a time.
 
 Each word of 64 pages is given back behind its one bucket lock, and each run of
 them unmapped at once, where every page took the lock and an unmapping of its
-own.
+own. Scattered pages get slower by it: 3 to 15 % where each lies alone (nested
+virtualization, the module alone in a guest); runs of pages get faster.
 
 Licence: that of the file it changes, worker/kernel/zig/release.zig:
 GPL-2.0-only (worker/kernel/zig/LICENSE).
 Copyright (c) 2026 Azin Tech Operating Company B.V.
+Changed from Virtax v0.1.21 on 2026-12-27 by the Rewind authors.
 
 diff --git a/worker/kernel/zig/release.zig b/worker/kernel/zig/release.zig
-index 7059613..76fb9f9 100644
+index 7059613..f7be1c7 100644
 --- a/worker/kernel/zig/release.zig
 +++ b/worker/kernel/zig/release.zig
-@@ -3,29 +3,56 @@ const Chain = @import("Chain.zig");
+@@ -1,31 +1,60 @@
++// Changed on 2026-12-27 by the Rewind authors: many pages are released at a time.
++
+ const kernel = @import("kernel.zig");
+ const Chain = @import("Chain.zig");
  const Memory = @import("Memory.zig");
  const Region = @import("Region.zig");
  

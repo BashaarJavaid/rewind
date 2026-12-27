@@ -1,0 +1,11 @@
+# The guest's tool, a static program: see ../fuzz.
+[package]
+name = "tracer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+[workspace]

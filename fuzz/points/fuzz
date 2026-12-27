@@ -1,0 +1,62 @@
+#!/bin/bash
+# Points as corpus: campaigns on the machines of a running Virtax, whose crashes and states are kept as points.
+#   fuzz/points/fuzz build                       from the top of a patched checkout that has `fuzz/` in it
+#   fuzz/points/fuzz base TARGET                 boots what targets/valkey/build left and says the point it took of it
+#   fuzz/points/fuzz run --point POINT --machines N --seconds S --dir NEW --seeds DIRECTORY...
+#   fuzz/points/fuzz state --point POINT INPUT   a point of the state after an input of one's own choice
+#   fuzz/points/fuzz compare DIR DIR...          how many edges the first campaign reached and no other did
+#   fuzz/points/fuzz open [--check] CRASH        a machine from a saved crash, stopped where the target crashes
+# `base`, `run` and `state` are for the worker itself, with sudo, and want the programs of ../../patches. `open` wants a point
+# (or the file of `run` that names one) and vx alone: any Virtax v0.1.21 that has the point. With --check it lets the
+# target end, fails unless the crash is the saved one, and removes the machine; without, that is yours to say.
+# No machine has a net, so none has egress; each is said as it starts.
+set -euo pipefail
+
+usage="usage: fuzz/points/fuzz build | base TARGET | run WORDS... | state WORDS... | compare DIR DIR... | open [--check] CRASH"
+[ ! -f ~/cluster/env ] || . ~/cluster/env
+out=target/fuzz
+tracer=$out/tracer
+how=${1:?$usage}
+shift
+
+id() { jq -r .id; }
+
+open() {
+    local check= crash point boot
+    if [ "${1:-}" = --check ]; then check=1; shift; fi
+    crash=${1:?$usage}
+    point=$crash
+    [ ! -f "$crash" ] || point=$(head -1 "$crash")
+    boot=$(vx point get "$point" --json | jq -r '.disks[] | select(.name == "boot") | .disk')
+    disk=$(vx disk copy "$boot" --json | id)
+    vx disk wait "$disk" >/dev/null
+    machine=$(vx machine create "$disk" --point "$point" --name "fuzz: open" --label fuzz=machine --wait --json | id)
+    trap 'vx machine stop "$machine" --force --wait >/dev/null; vx machine remove "$machine" --disks all >/dev/null' EXIT
+    vx machine get "$machine" --json |
+        jq -r --arg point "$point" '[.shape.devices[] | select(.kind != "block")] as $nets |
+            "machine \(.id) from \($point): \($nets | length) nets, egress \(if $nets == [] then "none" else "OPEN" end)"'
+    if [ -n "$check" ]; then
+        printf 'c\n' | vx machine exec --no-terminal --input "$machine" -- /tmp/target/tracer go /tmp/crash
+    else
+        vx machine exec "$machine" -- /tmp/target/tracer go /tmp/crash
+    fi
+}
+
+as_root() { sudo --preserve-env=VIRTAX_API,VIRTAX_API_KEY "$out/release/fuzz-points" "$@"; }
+
+case $how in
+build)
+    cargo build --quiet --release --locked --manifest-path fuzz/points/Cargo.toml --target-dir "$out"
+    # Static, as the guest has no C library of the host's.
+    RUSTFLAGS="-C target-feature=+crt-static" cargo build --quiet --release --locked \
+        --manifest-path fuzz/points/tracer/Cargo.toml --target-dir "$out/guest" --target x86_64-unknown-linux-gnu
+    cp "$out/guest/x86_64-unknown-linux-gnu/release/tracer" "$tracer"
+    ;;
+base)
+    image=$(vx disk list --json | jq -r '[.disks[] | select(.name == "boot" and .ready) | .id][0]')
+    as_root base --image "$image" --tracer "$tracer" "${1:?$usage}"
+    ;;
+run | state | compare) as_root "$how" "$@" ;;
+open) open "$@" ;;
+*) echo "$usage" >&2; exit 2 ;;
+esac

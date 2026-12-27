@@ -1,0 +1,19 @@
+# Built inside a patched Virtax checkout, as ../exec is: see fuzz.
+[package]
+name = "fuzz-points"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+fuzz-core = { path = "../core" }
+libc = "0.2"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+tokio-stream = "0.1"
+tonic = "0.14"
+virtax = { path = "../../sdk/rust" }
+virtax-host-module = { path = "../../worker/kernel" }
+virtax-vmm = { path = "../../worker/vmm" }
+
+[workspace]

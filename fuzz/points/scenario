@@ -1,0 +1,137 @@
+#!/bin/bash
+# T-22's scenario on a worker with the programs of patches/ in place, from the top of a patched checkout, with nothing
+# else on the host. Every machine and every point it makes is removed at the end.
+#   fuzz/points/scenario TARGET [PART...]     TARGET: a planted Valkey (targets/valkey/build DIR planted); the parts:
+#   crash   a campaign whose seeds have the planted input: the crash is kept as a point, and opened twice
+#   fan     four machines from one point with one corpus, and what the cluster says of each
+#   state   ROUNDS=1 of: a state found by a campaign, then a campaign from it beside two from the base, whose time has
+#           the finding's in it; the second, of other random numbers, says what chance alone is worth
+#   deep    the planted bug, whose first half is a state: campaigns from the point after it, beside as many from the base
+#           that have that half as a seed instead
+set -euo pipefail
+
+target=${1:?usage: fuzz/points/scenario TARGET [crash|fan|state|deep...]}
+shift
+. ~/cluster/env
+fuzz=fuzz/points/fuzz
+seeds=targets/valkey/seeds
+work=$(mktemp -d)
+points() { vx point list --json | jq -r '.points[] | select(.labels.fuzz) | .id'; }
+machines() { vx machine list --json | jq -r '.machines[] | select(.labels.fuzz) | .id'; }
+before=$(points)
+clean() {
+    for machine in $(machines); do
+        vx machine stop "$machine" --force --wait >/dev/null 2>&1 || true
+        vx machine remove "$machine" --disks all >/dev/null 2>&1 || true
+    done
+    for point in $(points); do grep -qxF "$point" <<<"$before" || vx point remove "$point" >/dev/null; done
+    sudo rm -rf "$work"
+    echo "== left: $(machines | wc -l) machines, $(points | grep -vxF -e "${before:-none}" | wc -l) points of this run; $(df --output=avail -BG / | tail -1) free"
+}
+trap clean EXIT
+load() { echo "load: $(cut -d' ' -f1-3 /proc/loadavg); stolen ticks so far: $(awk '/^cpu /{print $9}' /proc/stat)"; }
+quiet() { grep -v '^time=' || true; }
+
+echo "== the base point"
+$fuzz base "$target" | tee "$work/base"
+base=$(sed -n 's/^base point: //p' "$work/base")
+
+crash() {
+    echo "== a campaign with the planted input among its seeds"
+    mkdir "$work/planted"
+    cp targets/valkey/planted.input "$work/planted/"
+    $fuzz run --point "$base" --seconds 20 --check 10 --dir "$work/crash" --seeds $seeds --seeds "$work/planted" | quiet
+    for time in first second; do
+        echo "== opened, the $time time"
+        $fuzz open --check "$work/crash/crash-1"
+    done
+    echo "== the control: the same point with another input, which is to end well"
+    local point disk machine
+    point=$(head -1 "$work/crash/crash-1")
+    disk=$(vx point get "$point" --json | jq -r '.disks[] | select(.name == "boot") | .disk')
+    disk=$(vx disk copy "$disk" --json | jq -r .id)
+    vx disk wait "$disk" >/dev/null
+    machine=$(vx machine create "$disk" --point "$point" --label fuzz=machine --wait --json | jq -r .id)
+    vx machine exec --no-terminal --input "$machine" -- sh -c 'cat >/tmp/crash/input' <$seeds/stream
+    if printf 'c\n' | vx machine exec --no-terminal --input "$machine" -- /tmp/target/tracer go /tmp/crash; then
+        echo "FAIL: a harmless input is the same crash"
+        return 1
+    fi
+    # It would take a processor of the next part's.
+    vx machine stop "$machine" --force --wait >/dev/null
+    vx machine remove "$machine" --disks all >/dev/null
+    echo "PASS: no crash without the crash's input"
+}
+
+fan() {
+    echo "== four machines from one point"
+    load
+    echo "one machine, to compare:"
+    $fuzz run --point "$base" --seconds "${SECONDS_EACH:-60}" --check 100 --dir "$work/one" --seeds $seeds | quiet
+    load
+    $fuzz run --point "$base" --machines 4 --seconds "${SECONDS_EACH:-60}" --check 100 --dir "$work/fan" --seeds $seeds >"$work/fan.log" &
+    local run=$!
+    until grep -q '^time=' "$work/fan.log"; do sleep 1; done
+    echo "what the cluster says of each, meanwhile:"
+    vx machine list --json | jq -r '.machines[] | select(.labels.fuzz) | "\(.id) \(.phase), devices: \([.shape.devices[] | "\(.kind) \(.name)"] | join(", "))"'
+    wait $run
+    grep '^time=' "$work/fan.log" | awk 'NR % 15 == 0'
+    quiet <"$work/fan.log"
+    load
+}
+
+state() {
+    local round log dir from seconds=${SECONDS_EACH:-120} found=60
+    for round in $(seq "${ROUNDS:-1}"); do
+        round=$((round + ${FIRST:-1} - 1))
+        dir=$work/state-$round
+        mkdir "$dir"
+        echo "== round $round: a campaign of $found s that looks for a state"
+        load
+        $fuzz run --point "$base" --seconds $found --states 1 --seed "$round" --dir "$dir/find" --seeds $seeds | quiet
+        [ -f "$dir/find/state-1" ] || { echo "no input met the rule in this round"; continue; }
+        from=$(head -1 "$dir/find/state-1")
+        echo "the input that led there: $(sed 's/[^[:print:]]/./g' "$dir/find/state-1.input" | tr '\n' '|')"
+        echo "== from the state for $seconds s; from the base for $((seconds + found)) s, twice"
+        $fuzz run --point "$from" --seconds "$seconds" --seed "$round" --dir "$dir/state" --seeds $seeds >"$dir/state.log" &
+        $fuzz run --point "$base" --seconds $((seconds + found)) --seed "$round" --dir "$dir/base" --seeds $seeds >"$dir/base.log" &
+        $fuzz run --point "$base" --seconds $((seconds + found)) --seed $((round + 1000)) --dir "$dir/again" --seeds $seeds >"$dir/again.log" &
+        wait
+        for log in state base again; do echo "$log: $(grep '^sum' "$dir/$log.log")"; grep '^crash' "$dir/$log.log" || true; done
+        for few in "state base" "state again" "base state" "again base" "state base again" "base state again" "again state base"; do
+            # shellcheck disable=SC2086
+            $fuzz compare $(printf "$dir/%s " $few) | sed "s|$dir/||g"
+        done
+        load
+    done
+}
+
+deep() {
+    local seconds=${SECONDS_EACH:-60} from seed way
+    echo "== the planted bug, from the state after its first half and from the base, $seconds s each, side by side"
+    mkdir "$work/half"
+    printf '\374\053XGROUP DELCONSUMER stream group consumer0\r\n' >"$work/half/deleted-consumer"
+    $fuzz state --point "$base" "$work/half/deleted-consumer" | tee "$work/half.log"
+    from=$(sed -n 's/^state point: //p' "$work/half.log")
+    load
+    for seed in 1 2 3; do
+        $fuzz run --point "$from" --seconds "$seconds" --seed $seed --dir "$work/deep-state-$seed" --seeds $seeds >"$work/deep-state-$seed.log" &
+        $fuzz run --point "$base" --seconds "$seconds" --seed $seed --dir "$work/deep-base-$seed" --seeds $seeds --seeds "$work/half" >"$work/deep-base-$seed.log" &
+    done
+    wait
+    for way in state base; do
+        for seed in 1 2 3; do
+            echo "$way, seed $seed: $(grep -m1 '^crash saved' "$work/deep-$way-$seed.log" | sed 's/.*found at/first crash at/; s/, saved in [0-9.]* s//' | grep . || echo 'no crash')"
+            grep '^sum' "$work/deep-$way-$seed.log" | sed 's/^/    /'
+        done
+    done
+    for seed in 1 2 3; do
+        # shellcheck disable=SC2046
+        $fuzz compare $(printf "$work/deep-%s " state-$seed base-1 base-2 base-3) | sed "s|$work/deep-||g"
+        # shellcheck disable=SC2046
+        $fuzz compare $(printf "$work/deep-%s " base-$seed state-1 state-2 state-3) | sed "s|$work/deep-||g"
+    done
+    load
+}
+
+for part in ${*:-crash fan state deep}; do "$part"; done

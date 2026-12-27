@@ -1,0 +1,106 @@
+Negative controls for the oracle, in builds with the feature `testing` alone.
+
+VIRTAX_VMM_TEST_REWIND_SKIPS=memory|cpu|chips|tsc leaves that class out of
+every rewind; the oracle must then say so.
+
+diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
+index d84fa48..e4141fc 100644
+--- a/worker/vmm/src/vm/arch/x86_64/live.rs
++++ b/worker/vmm/src/vm/arch/x86_64/live.rs
+@@ -13,6 +13,7 @@ use vmm_sys_util::ioctl_iow_nr;
+ 
+ use super::state::{CHUNK, Host, TSC, TSC_DEADLINE, read, read_msrs};
+ use crate::proto::saved;
++use crate::vm::rewind::skips;
+ 
+ /// Hyper-V's reference time: KVM's clock divided by 100, which cannot be set.
+ const REFERENCE_TIME: u32 = 0x4000_0020;
+@@ -150,13 +151,17 @@ impl Clocks {
+     /// for an attempt to synchronise processors, and changes nothing.
+     pub fn set(&mut self, vm: &VmFd, vcpu: &VcpuFd) -> anyhow::Result<()> {
+         let before = raw()?;
+-        vm.set_clock(&kvm_clock_data {
+-            clock: self.kvm,
+-            ..Default::default()
+-        })?;
++        if !skips("chips") {
++            vm.set_clock(&kvm_clock_data {
++                clock: self.kvm,
++                ..Default::default()
++            })?;
++        }
+         let after = raw()?;
+         let tsc = host_tsc();
+-        set_offset(vcpu, self.tsc.wrapping_sub(tsc))?;
++        if !skips("tsc") {
++            set_offset(vcpu, self.tsc.wrapping_sub(tsc))?;
++        }
+         self.at = Instant {
+             tsc,
+             raw: (before, after),
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index 29064eb..378b798 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -21,6 +21,13 @@ use super::memory::{Backing, Giver};
+ use super::{Vm, arch};
+ use crate::proto::{self, saved};
+ 
++/// Whether a build for tests is told to leave `class` out of its rewinds
++/// (memory, cpu, chips or tsc), so that the oracle can be seen to miss it.
++pub(super) fn skips(class: &str) -> bool {
++    cfg!(feature = "testing")
++        && std::env::var("VIRTAX_VMM_TEST_REWIND_SKIPS").is_ok_and(|skipped| skipped == class)
++}
++
+ /// The host module's memory a machine runs in.
+ pub struct Module {
+     name: MemoryName,
+@@ -361,17 +368,21 @@ impl Vm {
+ 
+         let vcpu = &self.processors.vcpus()[0];
+         let processor = marked.state.processors.first().context("no processor")?;
+-        arch::restore_msrs_live(&lock(vcpu), processor, &self.host)?;
++        if !skips("cpu") {
++            arch::restore_msrs_live(&lock(vcpu), processor, &self.host)?;
++        }
+         micros.cpu = took();
+ 
+         let held = marked.control.holds(&marked.own)??;
+-        for run in &held {
+-            let count = run.size.0 / PAGE;
+-            let released = memory.release(run.from.0 / PAGE, count)?;
+-            if released != count {
+-                return Err(Failed::Broken(anyhow::anyhow!(
+-                    "the host module gave {released} of {count} pages back"
+-                )));
++        if !skips("memory") {
++            for run in &held {
++                let count = run.size.0 / PAGE;
++                let released = memory.release(run.from.0 / PAGE, count)?;
++                if released != count {
++                    return Err(Failed::Broken(anyhow::anyhow!(
++                        "the host module gave {released} of {count} pages back"
++                    )));
++                }
+             }
+         }
+         micros.release = took();
+@@ -379,10 +390,14 @@ impl Vm {
+         lock(&self.root).rewind(&marked.state.devices)?;
+         micros.devices += took();
+ 
+-        let chips = marked.state.chips.as_ref().context("no chips")?;
+-        arch::restore_chips_live(&self.vm, chips)?;
++        if !skips("chips") {
++            let chips = marked.state.chips.as_ref().context("no chips")?;
++            arch::restore_chips_live(&self.vm, chips)?;
++        }
+         marked.clocks.set(&self.vm, &lock(vcpu))?;
+-        arch::restore_processor_live(&lock(vcpu), processor)?;
++        if !skips("cpu") {
++            arch::restore_processor_live(&lock(vcpu), processor)?;
++        }
+         micros.cpu += took();
+ 
+         Ok(proto::RewindReply {

@@ -1,0 +1,19 @@
+# What the fuzzing guest kernel has beyond Virtax's own (guest/linux/configs/6.18.66/x86-64.delta). Every line must
+# hold in the resolved configuration, or the build stops.
+
+CONFIG_LOCALVERSION="-fuzz"
+
+# Coverage of one task's system calls (docs.kernel.org/dev-tools/kcov.html). Only the target module is instrumented
+# (KCOV_INSTRUMENT=y in ./build), as the option's own help advises for targeted fuzzing: the map has its code alone.
+CONFIG_KCOV=y
+# CONFIG_KCOV_INSTRUMENT_ALL is not set
+
+# Memory-error detection (docs.kernel.org/dev-tools/kasan.html); inline checks are faster and larger.
+CONFIG_KASAN=y
+CONFIG_KASAN_GENERIC=y
+CONFIG_KASAN_INLINE=y
+CONFIG_KASAN_VMALLOC=y
+
+# The host module calls wp_shared_mapping_range (worker/kernel/c/inode.c:50), which only this driver selects.
+CONFIG_DRM_VMWGFX=y
+CONFIG_MAPPING_DIRTY_HELPERS=y

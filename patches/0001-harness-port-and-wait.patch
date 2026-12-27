@@ -1,0 +1,195 @@
+A port for a harness inside the machine, and the order that waits for it.
+
+One byte written to I/O port 0x700 inside the machine is one exit to the vmm,
+kept until the order Wait is asked for it.
+
+diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
+index be41a8a..285e949 100644
+--- a/worker/vmm/proto/virtax/vmm/vmm.proto
++++ b/worker/vmm/proto/virtax/vmm/vmm.proto
+@@ -25,9 +25,18 @@ service Vmm {
+   rpc Call(stream CallRequest) returns (stream Characters);
+   rpc Gain(GainRequest) returns (Busy);
+   rpc Seen(SeenRequest) returns (Seen);
++  // Answers with the next byte a harness inside the machine writes to its
++  // port, once it writes one; bytes nobody waited for are answered first.
++  rpc Wait(WaitRequest) returns (WaitReply);
+   rpc Telemetry(TelemetryRequest) returns (stream TelemetryBatch);
+ }
+ 
++message WaitRequest {}
++
++message WaitReply {
++  uint32 byte = 1;
++}
++
+ message TelemetryRequest {
+   bool traces = 1;
+   bool logs = 2;
+diff --git a/worker/vmm/src/orders.rs b/worker/vmm/src/orders.rs
+index a9b97a6..dbfc716 100644
+--- a/worker/vmm/src/orders.rs
++++ b/worker/vmm/src/orders.rs
+@@ -1609,6 +1609,25 @@ impl vmm_server::Vmm for Orders {
+         Ok(Response::new(Box::pin(stream)))
+     }
+ 
++    /// Not on a thread of its own, as the other orders are: it is asked once
++    /// an input, and nothing is held while it waits.
++    async fn wait(
++        &self,
++        _request: Request<proto::WaitRequest>,
++    ) -> Result<Response<proto::WaitReply>, Status> {
++        let said = match &*lock(&self.shared.holding) {
++            Holding::Busy(held) if held.ending => return Err(ending()),
++            Holding::Busy(held) => held
++                .vm
++                .as_ref()
++                .ok_or_else(|| wrong_phase(held.phase))?
++                .said(),
++            Holding::Spare => return Err(unoccupied()),
++        };
++        let byte = said.lock().await.recv().await.ok_or_else(ending)?;
++        Ok(Response::new(proto::WaitReply { byte: byte.into() }))
++    }
++
+     async fn gain(
+         &self,
+         request: Request<proto::GainRequest>,
+diff --git a/worker/vmm/src/vm/harness.rs b/worker/vmm/src/vm/harness.rs
+new file mode 100644
+index 0000000..170dbb3
+--- /dev/null
++++ b/worker/vmm/src/vm/harness.rs
+@@ -0,0 +1,58 @@
++use std::sync::Arc;
++
++use tokio::sync::mpsc;
++
++use super::bus::Device;
++
++/// The port a harness inside the machine writes, a byte for each thing it
++/// says. Nothing else of the machine's lies here, and Linux gives its own
++/// devices none below 0x1000 (PCIBIOS_MIN_IO, arch/x86/include/asm/pci.h).
++pub const PORT: u64 = 0x700;
++
++/// More bytes than a harness says before it waits for the host: a machine
++/// that writes on and on with nobody waiting loses them, and takes no memory.
++const UNHEARD: usize = 64;
++
++pub type Said = Arc<tokio::sync::Mutex<mpsc::Receiver<u8>>>;
++
++pub struct Port {
++    say: mpsc::Sender<u8>,
++}
++
++pub fn port() -> (Port, Said) {
++    let (say, said) = mpsc::channel(UNHEARD);
++    (Port { say }, Arc::new(tokio::sync::Mutex::new(said)))
++}
++
++impl Device for Port {
++    /// A harness finds the port by it: a port that nothing answers reads 0xff.
++    fn read(&mut self, _offset: u64, data: &mut [u8]) {
++        data.fill(0);
++    }
++
++    /// Runs on the processor's own thread, so it never waits: a pause waits
++    /// for that thread.
++    fn write(&mut self, _offset: u64, data: &[u8]) {
++        for byte in data {
++            let _ = self.say.try_send(*byte);
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn bytes_are_heard_in_order_and_a_full_port_does_not_wait() {
++        let (mut port, said) = port();
++        for byte in 0..=u8::MAX {
++            port.write(0, &[byte]);
++        }
++        let mut said = said.try_lock().unwrap();
++        for byte in 0..u8::try_from(UNHEARD).unwrap() {
++            assert_eq!(said.try_recv().unwrap(), byte);
++        }
++        assert!(said.try_recv().is_err());
++    }
++}
+diff --git a/worker/vmm/src/vm/mod.rs b/worker/vmm/src/vm/mod.rs
+index 3dffeea..810b1cf 100644
+--- a/worker/vmm/src/vm/mod.rs
++++ b/worker/vmm/src/vm/mod.rs
+@@ -1,6 +1,7 @@
+ pub mod arch;
+ pub mod bus;
+ pub mod comeback;
++pub mod harness;
+ pub mod hotplug;
+ pub mod interrupts;
+ pub mod memory;
+@@ -107,6 +108,7 @@ pub struct Vm {
+     memory: Option<Arc<Plugged>>,
+     told: tokio::sync::watch::Receiver<u64>,
+     given: Arc<virtio::balloon::Given>,
++    said: harness::Said,
+     kernel: bool,
+     reporting: bool,
+     /// How long the last pause took, from the order until every processor
+@@ -667,6 +669,7 @@ struct Built {
+     hotplug: Arc<Hotplug>,
+     presence: Arc<Presence>,
+     clock: Arc<Mutex<arch::Clock>>,
++    said: harness::Said,
+     gate: Arc<Gate>,
+     buses: Arc<Buses>,
+     endings: UnboundedSender<Ending>,
+@@ -878,6 +881,8 @@ impl Built {
+             &vm,
+         );
+         arch::firmware_devices(&mut ports, &fittings.boot);
++        let (port, said) = harness::port();
++        ports.insert(harness::PORT, 1, bus::shared(port));
+         mmio.insert(
+             arch::HOTPLUG,
+             hotplug::SIZE,
+@@ -925,6 +930,7 @@ impl Built {
+             hotplug,
+             presence,
+             clock,
++            said,
+             gate,
+             buses,
+             endings,
+@@ -1025,6 +1031,7 @@ impl Built {
+             hotplug,
+             presence,
+             clock,
++            said,
+             gate,
+             buses,
+             endings,
+@@ -1132,6 +1139,7 @@ impl Built {
+             memory,
+             told,
+             given,
++            said,
+             kernel,
+             reporting,
+         })
+@@ -1279,6 +1287,11 @@ impl Vm {
+         }
+     }
+ 
++    /// What a harness inside the machine says at its port.
++    pub fn said(&self) -> harness::Said {
++        self.said.clone()
++    }
++
+     pub fn given_back(&self) -> u64 {
+         self.given.bytes()
+     }

@@ -1,0 +1,415 @@
+A fuzzing harness driven from the host.
+
+tests/harness.rs drives a harness in a machine over the port and the order
+Wait of 0001.
+
+diff --git a/worker/vmm/tests/harness.rs b/worker/vmm/tests/harness.rs
+new file mode 100644
+index 0000000..235e9b4
+--- /dev/null
++++ b/worker/vmm/tests/harness.rs
+@@ -0,0 +1,404 @@
++use std::path::Path;
++use std::process::Command;
++use std::sync::atomic::{AtomicU32, Ordering};
++use std::sync::{Arc, Mutex};
++use std::time::{Duration, Instant};
++
++use tokio::sync::mpsc;
++use tokio_stream::wrappers::ReceiverStream;
++use tonic::transport::Channel;
++use virtax_host_module::{Control, Memory, MemoryLayerName, MemoryName};
++use virtax_machine::proto as machine;
++use virtax_program::testing::{Running, unix};
++use virtax_vmm::vmm_client::VmmClient;
++use virtax_vmm::*;
++use vm_memory::{FileOffset, MmapRegion};
++
++const PATIENCE: Duration = Duration::from_secs(60);
++const READY: u32 = 0x01;
++const DONE: u32 = 0x02;
++const CRASH: u32 = 0x03;
++
++fn wanted(name: &str) -> String {
++    optional(name).unwrap_or_else(|| panic!("{name} is not set"))
++}
++
++fn optional(name: &str) -> Option<String> {
++    std::env::var(name).ok().filter(|value| !value.is_empty())
++}
++
++/// Puts the file `from` into the ext4 image `disk` as /`name`, for all to run.
++fn put(disk: &Path, from: &str, name: &str) {
++    for request in [
++        format!("write {from} /{name}"),
++        format!("set_inode_field /{name} mode 0100755"),
++    ] {
++        let done = Command::new("debugfs")
++            .args(["-w", "-R", &request])
++            .arg(disk)
++            .output()
++            .expect("debugfs runs");
++        assert!(done.status.success(), "debugfs {request}: {done:?}");
++    }
++}
++
++struct Console {
++    seen: Arc<Mutex<String>>,
++    typing: mpsc::Sender<ConsoleRequest>,
++}
++
++impl Console {
++    async fn open(vmm: &mut VmmClient<Channel>) -> Self {
++        let (typing, typed) = mpsc::channel(16);
++        let mut written = vmm
++            .console(ReceiverStream::new(typed))
++            .await
++            .expect("the vmm opens its console")
++            .into_inner();
++        let seen = Arc::new(Mutex::new(String::new()));
++        let filling = seen.clone();
++        tokio::spawn(async move {
++            while let Ok(Some(characters)) = written.message().await {
++                filling
++                    .lock()
++                    .expect("the lock is not poisoned")
++                    .push_str(&String::from_utf8_lossy(&characters.bytes));
++            }
++        });
++        Self { seen, typing }
++    }
++
++    fn all(&self) -> String {
++        self.seen.lock().expect("the lock is not poisoned").clone()
++    }
++
++    async fn line(&self, wanted: &str) -> String {
++        let started = Instant::now();
++        loop {
++            let seen = self.all();
++            if let Some(at) = seen.find(wanted)
++                && let Some(length) = seen[at..].find('\n')
++            {
++                return seen[at..at + length].trim_end().to_owned();
++            }
++            assert!(
++                started.elapsed() < PATIENCE,
++                "the machine never wrote {wanted:?}:\n{seen}"
++            );
++            tokio::time::sleep(Duration::from_millis(5)).await;
++        }
++    }
++
++    async fn type_in(&self, line: &str) {
++        let bytes = format!("{line}\n").into_bytes();
++        self.typing
++            .send(ConsoleRequest {
++                typed: Some(Characters { bytes }),
++            })
++            .await
++            .expect("the console takes what is typed");
++    }
++}
++
++/// The machine's memory, mapped here beside the vmm's own mapping of it: a
++/// memory of the host module may be taken more than once.
++struct Guest {
++    mapping: MmapRegion<()>,
++}
++
++impl Guest {
++    /// Guest-physical addresses are offsets in the memory below 3 GiB
++    /// (arch/x86_64/layout.rs, `ram`).
++    fn at<T>(&self, address: u64, count: usize) -> *mut T {
++        let start = usize::try_from(address).expect("an address fits");
++        assert!(start + count * size_of::<T>() <= self.mapping.size());
++        // SAFETY: the bytes asked for lie inside the mapping.
++        unsafe { self.mapping.as_ptr().add(start) }.cast()
++    }
++
++    fn read(&self, address: u64, size: usize) -> Vec<u8> {
++        let mut bytes = vec![0; size];
++        // SAFETY: `at` checks the range; the machine leaves it alone until its next turn.
++        unsafe {
++            self.at::<u8>(address, size)
++                .copy_to(bytes.as_mut_ptr(), size)
++        };
++        bytes
++    }
++
++    fn write(&self, address: u64, bytes: &[u8]) {
++        // SAFETY: as in `read`.
++        unsafe {
++            self.at::<u8>(address, bytes.len())
++                .copy_from(bytes.as_ptr(), bytes.len());
++        };
++    }
++}
++
++/// The block a harness writes before READY (harness/src/lib.rs, `Block`):
++/// a magic, then where the input, the coverage map and the report are and
++/// their sizes, then the input's length and the turn.
++struct Harness {
++    guest: Guest,
++    vmm: VmmClient<Channel>,
++    input: u64,
++    coverage: (u64, usize),
++    report: (u64, usize),
++    length: u64,
++    turn: u64,
++}
++
++async fn said(vmm: &mut VmmClient<Channel>) -> u32 {
++    tokio::time::timeout(PATIENCE, vmm.wait(WaitRequest {}))
++        .await
++        .expect("the machine says something in time")
++        .expect("the vmm answers")
++        .into_inner()
++        .byte
++}
++
++impl Harness {
++    async fn ready(guest: Guest, mut vmm: VmmClient<Channel>) -> Self {
++        let mut block = 0;
++        for place in 0..8 {
++            block |= u64::from(said(&mut vmm).await) << (8 * place);
++        }
++        assert_eq!(said(&mut vmm).await, READY);
++        assert_eq!(guest.read(block, 8), b"rewind01");
++        let word = |index: u64| {
++            u64::from_le_bytes(
++                guest
++                    .read(block + 8 * index, 8)
++                    .try_into()
++                    .expect("8 bytes"),
++            )
++        };
++        let range = |index| {
++            (
++                word(index),
++                usize::try_from(word(index + 1)).expect("a size fits"),
++            )
++        };
++        let (input, coverage, report) = (word(1), range(3), range(5));
++        Self {
++            guest,
++            vmm,
++            input,
++            coverage,
++            report,
++            length: block + 56,
++            turn: block + 60,
++        }
++    }
++
++    /// Hands the machine one input: what it says after, the coverage map, and how
++    /// long both took. The map is cleared before the clock starts: a rewind does
++    /// that in the fuzz loop.
++    async fn run(&mut self, input: &[u8]) -> (u32, Vec<u8>, Duration) {
++        let (map, size) = self.coverage;
++        self.guest.write(map, &vec![0; size]);
++        let started = Instant::now();
++        self.guest.write(self.input, input);
++        // SAFETY: both words lie in the block, are aligned, and the harness reads them as atomics too.
++        let (length, turn) = unsafe {
++            (
++                &*self.guest.at::<AtomicU32>(self.length, 1),
++                &*self.guest.at::<AtomicU32>(self.turn, 1),
++            )
++        };
++        length.store(
++            u32::try_from(input.len()).expect("a length fits"),
++            Ordering::Relaxed,
++        );
++        turn.fetch_add(1, Ordering::Release);
++        let byte = said(&mut self.vmm).await;
++        let map = self.guest.read(map, size);
++        (byte, map, started.elapsed())
++    }
++}
++
++fn edges(map: &[u8]) -> usize {
++    map.iter().filter(|count| **count != 0).count()
++}
++
++#[tokio::test]
++#[ignore = "needs root, KVM, the host module loaded, and the files that VIRTAX_TRY_* name"]
++async fn a_harness_takes_inputs_and_shows_its_coverage() {
++    let program =
++        optional("VIRTAX_TRY_VMM").unwrap_or_else(|| env!("CARGO_BIN_EXE_virtax-vmm").into());
++    let size: u64 =
++        optional("VIRTAX_TRY_MEMORY_MIB").map_or(1024, |mib| mib.parse().unwrap()) << 20;
++    let rounds: u32 = optional("VIRTAX_TRY_INPUTS").map_or(1000, |count| count.parse().unwrap());
++    // The host module, to load in the machine: the harness is then the one on its control device.
++    let module = optional("VIRTAX_TRY_GUEST_MODULE");
++    let directory = tempfile::tempdir().unwrap();
++    let disk = directory.path().join("root.ext4");
++    std::fs::copy(wanted("VIRTAX_TRY_ROOT"), &disk).unwrap();
++    put(&disk, &wanted("VIRTAX_TRY_HARNESS"), "harness");
++    if let Some(module) = &module {
++        put(&disk, module, "virtax_host.ko");
++    }
++
++    let control = Control::open().expect("the host module is loaded");
++    let name = format!("virtax-try-{}", std::process::id());
++    let own = MemoryLayerName::try_from(format!("{name}-own")).unwrap();
++    let region = control
++        .create(virtax_machine::Bytes(size), &[], &own)
++        .unwrap()
++        .unwrap();
++    let memory = MemoryName::try_from(name).unwrap();
++    control
++        .map(&region.name, &memory, virtax_machine::Bytes(0))
++        .unwrap()
++        .unwrap();
++
++    let orders = directory.path().join("orders.sock");
++    let blocks = directory.path().join("blocks.sock");
++    let mut running = Running::start(
++        &program,
++        &[
++            "--orders",
++            orders.to_str().unwrap(),
++            "--storage",
++            blocks.to_str().unwrap(),
++        ],
++    );
++    let mut vmm = VmmClient::new(unix(&mut running, &orders).await);
++    let console = Console::open(&mut vmm).await;
++    vmm.take(TakeRequest {
++        machine: Some(machine::Machine {
++            id: "virtax-try".into(),
++            cpus: 1,
++            memory: size,
++            most: Some(machine::Most {
++                cpus: 1,
++                memory: size,
++            }),
++            blocks: vec![machine::Block {
++                name: "root".into(),
++                volume: "root".into(),
++            }],
++            boot: Some(machine::Boot {
++                by: machine::boot::By::Kernel.into(),
++                block: "root".into(),
++            }),
++            nets: Vec::new(),
++        }),
++        fittings: Some(Fittings {
++            interrupt_controller: virtax_vmm::proto::saved::InterruptController::GicV3.into(),
++            seen: None,
++            boot: Some(fittings::Boot::Kernel(KernelBoot {
++                kernel: wanted("VIRTAX_TRY_KERNEL"),
++                command_line: "console=ttyS0 root=/dev/vda rw init=/init panic=-1".into(),
++                initramfs: None,
++            })),
++            taps: Vec::new(),
++            memory: Some(memory.to_string()),
++            assets: None,
++            files: vec![File {
++                block: "root".into(),
++                file: disk.to_str().unwrap().to_owned(),
++            }],
++            state: None,
++        }),
++    })
++    .await
++    .unwrap();
++    let started = Instant::now();
++    vmm.start(StartRequest::default()).await.unwrap();
++    let up = console.line("virtax-guest: up").await;
++    println!("virtax-try: booted in {:?}: {up}", started.elapsed());
++    console
++        .type_in("echo virtax-try: $(uname -r) $(grep MemAvailable /proc/meminfo) $(dmesg | grep -o KernelAddressSanitizer.init.*)")
++        .await;
++    println!("{}", console.line("virtax-try: 6").await);
++    let regions = control.regions().unwrap().unwrap();
++    let held = regions.iter().find(|one| one.region == region.name);
++    println!(
++        "virtax-try: the machine takes {} MiB of the host",
++        held.unwrap().held.0 >> 20
++    );
++    if module.is_some() {
++        console
++            .type_in("mount -t debugfs debugfs /sys/kernel/debug; insmod /virtax_host.ko")
++            .await;
++    }
++    console.type_in("/harness &").await;
++    let taken = Memory::take(&memory).unwrap().unwrap();
++    let mapping = MmapRegion::from_file(
++        FileOffset::new(taken.file().try_clone().unwrap(), 0),
++        usize::try_from(size).unwrap(),
++    )
++    .unwrap();
++    let mut harness = tokio::select! {
++        harness = Harness::ready(Guest { mapping }, vmm.clone()) => harness,
++        failed = console.line("Error:") => panic!("{failed}\n{}", console.all()),
++    };
++    println!("{}", console.line("harness:").await);
++
++    let (one, other): (&[u8], &[u8]) = match module {
++        Some(_) => (&[0], &[1]),
++        None => (b"a", b"b"),
++    };
++    let (byte, first, _) = harness.run(one).await;
++    assert_eq!(byte, DONE);
++    let (byte, second, _) = harness.run(other).await;
++    assert_eq!(byte, DONE);
++    let (byte, again, _) = harness.run(one).await;
++    assert_eq!(byte, DONE);
++    println!(
++        "virtax-try: {} edges for {one:?}, {} for {other:?}",
++        edges(&first),
++        edges(&second)
++    );
++    assert_ne!(edges(&first), 0);
++    assert_ne!(first, second);
++    assert_eq!(first, again);
++
++    let mut took = Vec::new();
++    for round in 0..rounds {
++        let (byte, map, time) = harness.run(&round.to_le_bytes()).await;
++        assert_eq!(byte, DONE, "input {round}");
++        assert_ne!(edges(&map), 0, "input {round}");
++        took.push(time);
++    }
++    took.sort_unstable();
++    println!(
++        "virtax-try: {} of {rounds} DONE; an input, DONE and the map: median {:?}, p99 {:?}, most {:?}",
++        took.len(),
++        took[took.len() / 2],
++        took[took.len() * 99 / 100],
++        took[took.len() - 1]
++    );
++
++    // The block stays where it is when the guest's kernel moves what it can.
++    console
++        .type_in("echo 1 >/proc/sys/vm/compact_memory; echo compacted-$((40 + 2))")
++        .await;
++    console.line("compacted-42").await;
++    let (byte, map, _) = harness.run(one).await;
++    assert_eq!((byte, map), (DONE, first));
++
++    if module.is_none() {
++        let (byte, _, _) = harness.run(b"crash").await;
++        assert_eq!(byte, CRASH);
++        let report = harness.guest.read(harness.report.0, harness.report.1);
++        assert_eq!(
++            report.split(|byte| *byte == 0).next(),
++            Some(&b"SIGABRT"[..])
++        );
++        println!("virtax-try: CRASH, and its report says SIGABRT");
++    }
++
++    let seen = console.all();
++    for bad in ["BUG:", "WARNING:", "Oops", "Call Trace"] {
++        assert!(
++            !seen.contains(bad),
++            "the guest's kernel says {bad}:\n{seen}"
++        );
++    }
++    vmm.stop(StopRequest::default()).await.unwrap();
++    drop((harness, taken, console));
++    assert!(running.stop().await.success());
++    control.remove(&region.name).unwrap().unwrap();
++}

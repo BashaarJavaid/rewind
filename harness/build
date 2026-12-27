@@ -1,0 +1,22 @@
+#!/bin/bash
+# Builds the harness on x86-64 Linux as static binaries.
+#   harness/build OUTPUT TARGET.c [CLANG-WORDS...]   with a target that has LLVMFuzzerTestOneInput
+#   harness/build OUTPUT module                      on the Virtax host module (targets/kernel)
+set -euo pipefail
+
+output=$(realpath "${1:?usage: harness/build OUTPUT TARGET.c|module [CLANG-WORDS...]}")
+target=${2:?usage: harness/build OUTPUT TARGET.c|module [CLANG-WORDS...]}
+shift 2
+static="-C target-feature=+crt-static"
+if [ "$target" = module ]; then
+    cd "$(dirname "$0")"
+    cargo rustc --release --bin module -- $static
+    cp target/release/module "$output"
+    exit
+fi
+object=$(mktemp --suffix .o)
+trap 'rm -f "$object"' EXIT
+"${CLANG:-clang-22}" -O1 -g -fsanitize-coverage=trace-pc-guard "$@" -c "$target" -o "$object"
+cd "$(dirname "$0")"
+cargo rustc --release --bin harness -- $static -C link-arg="$object"
+cp target/release/harness "$output"

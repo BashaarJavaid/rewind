@@ -1,0 +1,10 @@
+[package]
+name = "harness"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# A panic ends the harness; nothing in it unwinds into C.
+[profile.release]
+panic = "abort"

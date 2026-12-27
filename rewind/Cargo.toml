@@ -1,0 +1,24 @@
+# Built inside a patched Virtax checkout, as its folder `rewind/`: see `run`.
+[package]
+name = "rewind"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+sha2 = "0.11"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tokio-stream = "0.1"
+tonic = "0.14"
+virtax-host-module = { path = "../worker/kernel" }
+virtax-machine = { path = "../machine" }
+virtax-program = { path = "../program", features = ["testing"] }
+virtax-vmm = { path = "../worker/vmm" }
+
+[profile.release]
+debug = 1
+
+[workspace]

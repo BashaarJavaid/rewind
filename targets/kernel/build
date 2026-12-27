@@ -1,0 +1,54 @@
+#!/bin/bash
+# Builds the fuzzing guest kernel, and the Virtax host module for it, on a Linux host with docker.
+#   targets/kernel/build VIRTAX-CHECKOUT DIRECTORY
+# Leaves in DIRECTORY: bzImage, x86-64.config, virtax_host.ko, and the kernel's tree, linux-VERSION.
+# The source, its sha256, the compiler's container and the base delta are the checkout's own (guest/linux).
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+checkout=$(cd "${1:?usage: targets/kernel/build VIRTAX-CHECKOUT DIRECTORY}" && pwd)
+mkdir -p "${2:?usage: targets/kernel/build VIRTAX-CHECKOUT DIRECTORY}"
+work=$(cd "$2" && pwd)
+linux=$checkout/guest/linux
+setting() { sed -n "s/^$1=//p" "$linux/build"; }
+version=$(setting version)
+source=$work/linux-$version
+archive=$source.tar.xz
+
+if ! echo "$(setting sha256)  $archive" | sha256sum --check --status 2>/dev/null; then
+    curl -fsSL --retry 3 -o "$archive" "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$version.tar.xz"
+    echo "$(setting sha256)  $archive" | sha256sum --check --quiet
+fi
+[ -f "$source/Makefile" ] || tar -xJf "$archive" -C "$work"
+
+tag=virtax-guest-linux-builder:$(sha256sum <"$linux/builder/Dockerfile" | cut -c1-16)
+docker image inspect "$tag" >/dev/null 2>&1 || docker build --quiet --tag "$tag" - <"$linux/builder/Dockerfile"
+inside() {
+    docker run --rm --user "$(id -u):$(id -g)" --network none --volume "$work:$work" --workdir "$source" \
+        --env HOME=/tmp --env KBUILD_BUILD_USER=rewind --env KBUILD_BUILD_HOST=rewind "$tag" "$@"
+}
+cat "$linux/configs/$version/x86-64.delta" "$here/x86-64.delta" >"$work/delta"
+inside make -s x86_64_defconfig
+inside scripts/kconfig/merge_config.sh -m -Q .config "$work/delta" >/dev/null
+inside make -s olddefconfig
+inside make -s mod2noconfig
+missing=$(grep -E '^(CONFIG_|# CONFIG_.* is not set)' "$work/delta" | grep -vxFf "$source/.config" || true)
+[ -z "$missing" ] || { echo "kernel: the configuration does not hold:"$'\n'"$missing" >&2; exit 1; }
+cp "$source/.config" "$work/x86-64.config"
+inside make -s -j"$(nproc)" all
+cp "$source/arch/x86/boot/bzImage" "$work/bzImage"
+echo "kernel: built $(cat "$source/include/config/kernel.release") at $work/bzImage"
+
+# The module from its own Makefile, as DKMS builds it on a host (release/build-host-dkms), not by cargo: build.rs
+# refuses stack frames over 1024 bytes, and KASAN's red zones make one of 1200. Here the kernel's own limit is 2048,
+# and its stacks are twice as large (arch/x86/include/asm/page_64_types.h, KASAN_STACK_ORDER).
+kernel=$checkout/worker/kernel
+module=$work/module
+rm -rf "$module"
+mkdir "$module"
+cp -R "$kernel"/{Makefile,compiler,Kbuild,c,zig-kernel,zig.c} "$module"
+# shellcheck disable=SC2046 # words, as build.rs reads them
+(cd "$kernel" && zig $(grep -v '^#' zig-as-c) "-femit-bin=$module/host.c" zig/host.zig)
+make -s -C "$module" KERNELDIR="$source" KCOV_INSTRUMENT=y modules
+cp "$module/virtax_host.ko" "$work/"
+echo "kernel: built virtax_host.ko for $(modinfo -F vermagic "$work/virtax_host.ko" | cut -d' ' -f1) at $work"

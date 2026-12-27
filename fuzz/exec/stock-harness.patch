@@ -1,0 +1,122 @@
+--- a/harness/src/lib.rs
++++ b/harness/src/lib.rs
+@@ -22,6 +22,7 @@
+ pub mod kcov;
+ pub mod kernel;
+ mod pages;
++mod relay;
+ mod stack;
+ 
+ use std::fs::File;
+@@ -109,6 +110,9 @@
+ }
+ 
+ fn say(byte: u8) {
++    if relay::say(byte) {
++        return;
++    }
+     // SAFETY: `run` got the port from ioperm before anything speaks. The host reads and writes the shared page while
+     // this instruction runs, so the compiler is not told that it leaves memory alone.
+     unsafe {
+@@ -178,7 +182,8 @@
+ }
+ 
+ /// Waits for the end of the target's process and says why it ended.
+-fn watch(child: i32, shared: &Shared, kernel: Option<kernel::Log>) -> ! {
++fn watch(child: i32, shared: &'static Shared, kernel: Option<kernel::Log>) -> ! {
++    std::thread::spawn(|| relay::serve(SHARED.load(Ordering::Relaxed)));
+     // A task that hangs in the kernel after a report never ends: then the report is told from here. One that goes on
+     // tells it by itself, long before this.
+     if let (true, Ok(mut waits), Ok(mut log)) = (
+@@ -251,7 +256,7 @@
+         return Err(Error::last_os_error());
+     }
+     if !answered() {
+-        return Err(Error::other("this machine's VMM has no harness port"));
++        relay::open()?;
+     }
+     let shared = huge_page()?;
+     let base = physical(shared.addr())?;
+@@ -327,6 +332,7 @@
+     pub fn input(&mut self) -> &[u8] {
+         // SAFETY: as in `ready`: these are atomics.
+         let (length, turn) = unsafe { (&(*self.shared).block.length, &(*self.shared).block.turn) };
++        relay::sleep();
+         // Without the pause instruction, on which a nested host may leave the guest each time.
+         while turn.load(Ordering::Acquire) == self.taken {}
+         self.taken = turn.load(Ordering::Relaxed);
+--- /dev/null
++++ b/harness/src/relay.rs
+@@ -0,0 +1,72 @@
++//! On a VMM without the harness port, the installed one: the harness's parent passes the one input that comes over a
++//! unix socket on to the block, and what was said and the map back. Until then every process here sleeps.
++
++use std::io::{self, PipeReader, PipeWriter, Read, Write};
++use std::os::unix::net::UnixListener;
++use std::sync::OnceLock;
++use std::sync::atomic::Ordering;
++
++use crate::{MAP, REPORT, Shared};
++
++pub const SOCKET: &str = "/tmp/harness.sock";
++
++/// Two pipes that both processes have: what the harness says, and that an input is there.
++struct Relay {
++    said: (PipeReader, PipeWriter),
++    given: (PipeReader, PipeWriter),
++}
++
++static RELAY: OnceLock<Relay> = OnceLock::new();
++
++pub fn open() -> io::Result<()> {
++    let (said, given) = (io::pipe()?, io::pipe()?);
++    let _ = RELAY.set(Relay { said, given });
++    Ok(())
++}
++
++/// Whether `byte` went this way and not to the port.
++pub fn say(byte: u8) -> bool {
++    let relay = RELAY.get();
++    relay.is_some_and(|relay| (&relay.said.1).write_all(&[byte]).is_ok())
++}
++
++/// Waits until an input is there.
++pub fn sleep() {
++    if let Some(relay) = RELAY.get() {
++        let _ = (&relay.given.0).read_exact(&mut [0]);
++    }
++}
++
++/// In the parent: listens once READY was said, the address and the byte, and serves one input.
++pub fn serve(shared: *mut Shared) {
++    if let Some(relay) = RELAY.get()
++        && let Err(error) = one(relay, shared)
++    {
++        eprintln!("harness: the relay: {error}");
++    }
++}
++
++fn one(relay: &Relay, shared: *mut Shared) -> io::Result<()> {
++    (&relay.said.0).read_exact(&mut [0; 9])?;
++    let listener = UnixListener::bind(SOCKET)?;
++    let (mut host, _) = listener.accept()?;
++    let mut length = [0; 4];
++    host.read_exact(&mut length)?;
++    // SAFETY: the target reads the input only once it is told of it below, and the map and the report are read here
++    // once it said what became of it.
++    unsafe {
++        let input = &mut (&mut (*shared).input)[..u32::from_le_bytes(length) as usize];
++        host.read_exact(input)?;
++        let block = &(*shared).block;
++        block.length.store(input.len() as u32, Ordering::Relaxed);
++        block.turn.fetch_add(1, Ordering::Release);
++        (&relay.given.1).write_all(&[0])?;
++        let mut answer = vec![0; 1 + MAP + REPORT];
++        (&relay.said.0).read_exact(&mut answer[..1])?;
++        let map = (&raw const (*shared).coverage).cast::<u8>();
++        map.copy_to(answer[1..].as_mut_ptr(), MAP);
++        let report = (&raw const (*shared).report).cast::<u8>();
++        report.copy_to(answer[1 + MAP..].as_mut_ptr(), REPORT);
++        host.write_all(&answer)
++    }
++}

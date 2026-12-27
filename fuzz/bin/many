@@ -1,0 +1,32 @@
+#!/bin/bash
+# Campaigns side by side, a rewound machine each, all begun at the same time, and what they came to together.
+#   fuzz/bin/many MACHINES OUT DIRECTORY KERNEL WORDS...
+# DIRECTORY, KERNEL and WORDS are those of `run rewind`, without --dir, --seed and --at. Campaign N has the seed
+# FIRST + N - 1 (FIRST=1), its files in OUT/N and what it said in OUT/N.log. Fails if one stopped before its end.
+set -euo pipefail
+
+usage="usage: fuzz/bin/many MACHINES OUT DIRECTORY KERNEL WORDS..."
+machines=${1:?$usage}
+out=${2:?$usage}
+shift 2
+[ -n "${BUILT:-}" ] || cargo build --quiet --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
+export BUILT=1
+mkdir -p "$out"
+at=$(($(date +%s) + 20 + 3 * machines))
+for number in $(seq "$machines"); do
+    fuzz/bin/run rewind "$@" --dir "$out/$number" --seed "$((${FIRST:-1} + number - 1))" --at "$at" >"$out/$number.log" 2>&1 &
+done
+wait
+failed=0
+for number in $(seq "$machines"); do
+    grep -aE '^(total|crash|oracle|STOPPED|Error|thread)' "$out/$number.log" | sed "s/^/$number: /"
+    grep -aq '^total' "$out/$number.log" && ! grep -aq '^STOPPED' "$out/$number.log" || failed=1
+done
+cat $(seq -f "$out/%g.log" "$machines") | awk -v machines="$machines" '
+    /^total/ { for (at = 2; at <= NF; at++) { split($at, part, "="); has[part[1]] = part[2] }
+               execs += has["execs"]; hangs += has["hangs"]; rate += has["execs"] / has["time"] }
+    /^crash,/ { sub(/^[^:]*: /, ""); keys[$0] }
+    /^oracle/ { split($2, part, "/"); exact += part[1]; looked += part[2] }
+    END { for (key in keys) crashes++
+          printf "sum: machines=%d execs=%d execs/s=%.1f crashes=%d hangs=%d exact=%d/%d\n", machines, execs, rate, crashes, hangs, exact, looked }'
+exit "$failed"

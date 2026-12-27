@@ -1,0 +1,14 @@
+#!/bin/bash
+# Builds the Valkey target for the baseline: the same target and harness, which on a VMM without the harness port waits
+# at a unix socket for its input (fuzz/exec/stock-harness.patch).
+#   fuzz/bin/build-stock DIRECTORY
+# From the top of a tree that has `fuzz/`, `harness/` and `targets/`; DIRECTORY lies outside of any Virtax checkout.
+set -euo pipefail
+
+mkdir -p "${1:?usage: fuzz/bin/build-stock DIRECTORY}"
+out=$(cd "$1" && pwd)
+rm -rf "$out/tree"
+mkdir "$out/tree"
+cp -r harness targets "$out/tree/"
+patch -s -p1 -d "$out/tree" <fuzz/exec/stock-harness.patch
+"$out/tree/targets/valkey/build" "$out"

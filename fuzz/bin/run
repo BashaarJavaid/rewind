@@ -1,0 +1,48 @@
+#!/bin/bash
+# Fuzzes a built target (targets/*/build) in a Virtax machine, from the top of a patched Virtax checkout that has this
+# repository's `fuzz/` and `rewind/` in it.
+#   fuzz/bin/run rewind DIRECTORY KERNEL WORDS...    the rewind loop, in a machine of our own VMM (VMM=FILE)
+#   fuzz/bin/run stock DIRECTORY WORDS...            the baseline, on the installed Virtax (~/cluster/env)
+# DIRECTORY is what the target's build left; its files go into the guest, into a tmpfs, where `start` is run. KERNEL is a
+# bzImage. WORDS are the tool's: --dir NEW --seeds DIRECTORY, and --help tells the others.
+# FILES has root.ext4, made by worker/vmm/try/guest (~/virtax-try). `rewind` needs the host module loaded, and sudo.
+set -euo pipefail
+
+usage="usage: fuzz/bin/run rewind DIRECTORY KERNEL WORDS... | stock DIRECTORY WORDS..."
+how=${1:?$usage}
+directory=${2:?$usage}
+shift 2
+export TMPDIR=${TMPDIR:-/tmp}
+[ -n "${BUILT:-}" ] || cargo build --quiet --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
+tool=target/fuzz/release/fuzz
+
+case $how in
+stock)
+    . ~/cluster/env
+    # A disk of the image the worker has; the first machine gets a copy.
+    image=$(vx disk list --json | jq -r '[.disks[] | select(.name == "boot" and .ready) | .id][0]')
+    exec "$tool" stock --target "$directory" --image "$image" "$@"
+    ;;
+rewind) ;;
+*) echo "$usage" >&2; exit 2 ;;
+esac
+
+kernel=${1:?$usage}
+shift
+root=$(mktemp "$TMPDIR/fuzz-root.XXXXXX")
+vmm=$(mktemp target/fuzz/vmm.XXXXXX)
+trap 'sudo rm -f "$root" "$vmm"' EXIT
+cp "${FILES:-$HOME/virtax-try}/root.ext4" "$root"
+# The VMM is run as a copy, by another name: swapping the host's VMM ends every process named virtax-vmm. Not from
+# TMPDIR, which may be in memory (/dev/shm) and then runs no program.
+install -m 755 "${VMM:-target/release/virtax-vmm}" "$vmm"
+debugfs_do() { debugfs -w -R "$1" "$root" >/dev/null 2>&1; }
+debugfs_do "mkdir target"
+for file in "$directory"/*; do
+    [ -f "$file" ] || continue
+    debugfs_do "write $file target/${file##*/}"
+    debugfs_do "sif target/${file##*/} mode 0100755"
+done
+# panic=0: a guest whose kernel panics hangs, and is put back; it does not start again.
+sudo env TMPDIR="$TMPDIR" VIRTAX_LOG="${VIRTAX_LOG:-warn}" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" "$tool" rewind --vmm "$PWD/$vmm" \
+    --kernel "$kernel" --root "$root" --append panic=0 "$@"

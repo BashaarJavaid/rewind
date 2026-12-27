@@ -1,0 +1,14 @@
+# Built inside a patched Virtax checkout, as exec/ is: see run.
+[package]
+name = "fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+fuzz-core = { path = "../core" }
+fuzz-exec = { path = "../exec" }
+tempfile = "3"
+
+[workspace]

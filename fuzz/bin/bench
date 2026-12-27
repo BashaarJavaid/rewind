@@ -1,0 +1,102 @@
+#!/bin/bash
+# The rewind loop against the baseline: the same target, the same seeds and the same mutations of them in the same order,
+# on this host, one after the other, ROUNDS times. Says how many inputs a second each came to, the ratio, and the spread.
+#   fuzz/bin/bench DIRECTORY STOCK-DIRECTORY KERNEL SEEDS
+# DIRECTORY is what targets/valkey/build left and STOCK-DIRECTORY what fuzz/bin/build-stock did; KERNEL is the installed
+# Virtax's guest kernel, which the baseline's machines run too. From where run is run, with nothing else on the host.
+#   ROUNDS=3  SECONDS_EACH=60      a run of each kind in every round
+#   STOCK="2/8 8/28"               the baseline: machines started, and inputs run, at a time / machines
+#                                  that start, wait or run; those being removed come on top
+#   MACHINES="1 4"                 rewound machines side by side, each with its own campaign and the first with seed 1
+# The baseline's best run of a round is compared with each. In a run of several rewound machines, all but the first have other
+# mutations. The worker places a machine only where its memory has room, which bounds the baseline's machines. The budget
+# is long enough for a busy host's slowest input, so that no input is cut short on one side alone.
+set -euo pipefail
+
+target=${1:?usage: fuzz/bin/bench DIRECTORY STOCK-DIRECTORY KERNEL SEEDS}
+stock=${2:?the baseline has a target of its own}
+kernel=${3:?a kernel}
+seeds=${4:?a directory of seeds}
+seconds=${SECONDS_EACH:-60}
+export TMPDIR=${TMPDIR:-/tmp}
+[ -n "${BUILT:-}" ] || cargo build --quiet --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
+export BUILT=1
+work=$(mktemp -d "$TMPDIR/fuzz-bench.XXXXXX")
+trap 'sudo rm -rf "$work"' EXIT
+sudo modinfo -F version virtax_host | sed 's/^/host module: /'
+sudo cat /sys/module/virtax_host/srcversion | sed 's/^/host module, as loaded: /'
+
+# How much of the processors' time the host of this host kept for itself since the last call: none on bare metal.
+stolen() {
+    read -r _ user nice system idle wait irq soft steal _ </proc/stat
+    local all=$((user + nice + system + idle + wait + irq + soft + steal))
+    [ -z "${1:-}" ] || awk -v s="$((steal - steal_then))" -v a="$((all - all_then))" 'BEGIN { printf "processor time stolen from this host: %.0f%%\n", 100 * s / a }'
+    steal_then=$steal all_then=$all
+}
+
+# No build beside a run: before each and after it.
+alone() {
+    uptime
+    df --output=avail -BG / | tail -1 | sed 's/^/free on the host disk:/'
+    if pgrep -ax 'cargo|rustc|cc1|clang.*|zig'; then echo "bench: another build runs on this host" >&2; exit 1; fi
+}
+
+# The baseline is the release's own worker, VMM and control node, as installed and as they run, the spare VMMs among them.
+worker=009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff
+vmm=c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27
+control=b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32
+unchanged() {
+    local name file sum
+    for name in worker vmm control; do
+        for file in "/usr/local/bin/virtax-$name" $(pgrep -x "virtax-$name" | sed 's|.*|/proc/&/exe|'); do
+            sum=$(sudo sha256sum "$file" 2>/dev/null | cut -d' ' -f1)
+            # A VMM may have ended since.
+            [ -z "$sum" ] || [ "$sum" = "${!name}" ] || { echo "bench: $file is not v0.1.21's virtax-$name" >&2; exit 1; }
+        done
+    done
+    echo "worker, VMM and control node: v0.1.21's own, by their sha256"
+    # Under 20 GiB the storage server has the disks' writes wait (worker/storage/src/vhost/room.rs).
+    [ "$(df --output=avail -BM / | tr -dc 0-9)" -gt 20992 ] || { echo "bench: under 20.5 GiB free on the worker's disk" >&2; exit 1; }
+}
+
+for round in $(seq "${ROUNDS:-3}"); do
+    echo "== round $round"
+    best=0
+    for way in ${STOCK-2/8 8/28}; do
+        echo "== baseline, ${way%/*} at a time, ${way#*/} machines"
+        unchanged
+        alone
+        stolen
+        fuzz/bin/run stock "$stock" --dir "$work/stock-$round-${way%/*}" --seeds "$seeds" --seconds "$seconds" --budget-ms 20000 \
+            --parallel "${way%/*}" --machines "${way#*/}" | tee "$work/stock-out"
+        now=$(sed -n 's/^baseline: .* too: \([0-9.]*\) a second.*/\1/p' "$work/stock-out")
+        stolen tell
+        alone
+        best=$(awk -v a="$best" -v b="$now" 'BEGIN { print (b > a) ? b : a }')
+    done
+    echo "== baseline, best: $best inputs/s"
+
+    for machines in ${MACHINES-1 4}; do
+        echo "== rewind, $machines machine(s)"
+        alone
+        stolen
+        fuzz/bin/many "$machines" "$work/rewind-$round-$machines" "$target" "$kernel" --seeds "$seeds" --blind \
+            --seconds "$seconds" --budget-ms 20000 | tee "$work/rewind-out"
+        [ "$machines" != 1 ] || cat "$work/rewind-$round-1/1.log"
+        stolen tell
+        alone
+        now=$(sed -n 's/^sum: .* execs\/s=\([0-9.]*\) .*/\1/p' "$work/rewind-out")
+        awk -v n="$machines" -v a="$now" -v b="$best" \
+            'BEGIN { printf "== rewind, %d machine(s): %s inputs/s", n, a; if (b > 0) printf ", %.1f times the baseline", a / b; print "" }'
+        echo "$machines $now $best" >>"$work/rounds"
+    done
+done
+
+# The spread over the rounds: lowest, median and highest.
+echo "== all rounds: lowest, median, highest"
+for machines in ${MACHINES-1 4}; do
+    for what in "rewind, $machines machine(s), inputs/s:\$2" "baseline beside it, inputs/s:\$3" "ratio:\$2/\$3"; do
+        awk -v n="$machines" "\$1 == n && \$3 > 0 { print ${what##*:} }" "$work/rounds" | sort -g |
+            awk -v what="${what%:*}" '{ v[NR] = $1 } END { if (NR) printf "%s: %.1f %.1f %.1f\n", what, v[1], v[int((NR + 1) / 2)], v[NR] }'
+    done
+done

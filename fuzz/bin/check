@@ -1,0 +1,53 @@
+#!/bin/bash
+# Checks the fuzz loop itself, from the top of a patched Virtax checkout that has `fuzz/`, `harness/` and `rewind/` in
+# it, on a host for machines (see run):
+#   a crash, a hang and a panic of the guest's kernel, each put back, every rewind exact, and the campaign goes on;
+#   a campaign ends at a rewind that is refused, and, with a class of state left out of the rewind, at one that is not
+#   exact: the controls. Both keep the inputs.
+#   fuzz/bin/check [KERNEL]
+set -euo pipefail
+
+kernel=${1:-/usr/share/virtax/guest/bzImage}
+export TMPDIR=${TMPDIR:-/tmp}
+work=$(mktemp -d "$TMPDIR/fuzz-check.XXXXXX")
+trap 'sudo rm -rf "$work"' EXIT
+mkdir "$work/target" "$work/ends" "$work/disk" "$work/plain"
+[ -n "${BUILT:-}" ] || {
+    cargo build --quiet --release --package virtax-vmm
+    cargo build --quiet --release --package virtax-vmm --features testing --target-dir target/testing
+}
+# Outside of the checkout, whose workspace the harness is no part of.
+cp -r harness "$work/harness"
+"$work/harness/build" "$work/target/harness" fuzz/bin/ends.c >"$work/build" 2>&1 || { cat "$work/build"; exit 1; }
+printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./harness\n' >"$work/target/start"
+for end in crash hang panic; do printf %s "$end" >"$work/ends/$end"; done
+printf plain | tee "$work/ends/plain" >"$work/plain/plain"
+printf disk >"$work/disk/disk"
+
+failed=0
+# expect NAME WORDS-OF-THE-OUTPUT... -- WORDS-OF-RUN...: every one of the first is in what the second say.
+expect() {
+    local name=$1 said word; shift
+    local -a words=()
+    while [ "$1" != -- ]; do words+=("$1"); shift; done
+    shift
+    said=$(fuzz/bin/run rewind "$work/target" "$kernel" --dir "$work/$name-campaign" "$@" 2>&1) || true
+    for word in "${words[@]}"; do
+        if ! grep -qE "$word" <<<"$said"; then
+            printf 'FAIL %s: no "%s" in:\n%s\n' "$name" "$word" "$said"; failed=1; return
+        fi
+    done
+    printf 'PASS %s\n' "$name"
+    grep -E '^(total|crash|oracle|STOPPED)' <<<"$said" | sed 's/^/    /'
+}
+expect ends 'crash, first at execution 1: SIGABRT' 'hangs=[1-9]' 'execs=100 ' 'oracle: 100/100 exact' -- \
+    --seeds "$work/ends" --inputs 100 --check 1
+expect refused 'STOPPED at input 1: the rewind was refused: the machine used its disk' '1 inputs in' -- \
+    --seeds "$work/disk" --inputs 100 --check 1
+# This target uses no device, so a rewind without the devices is exact: rewind/controls has that one.
+for class in memory cpu tsc; do
+    SKIP=$class VMM=target/testing/release/virtax-vmm expect "control-$class" \
+        "STOPPED at input 5: the oracle: not back at the mark, in:.* $class" '5 inputs in' -- \
+        --seeds "$work/plain" --inputs 100 --check 5
+done
+exit "$failed"

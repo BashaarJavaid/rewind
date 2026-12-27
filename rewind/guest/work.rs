@@ -9,6 +9,8 @@
 //!
 //!   work poke     sets the clock's index, the PCI address, a serial register and a PIC's
 //!   work listen   takes one stream from the host and says nothing, until it ends
+//!   work msr INDEX FLIP    flips bits of an MSR, both in hexadecimal
+//!   work spoil DEVICE      starts a virtio device nobody drives on a queue outside memory
 
 use std::arch::asm;
 use std::ffi::{c_int, c_long, c_uint, c_ulong, c_void};
@@ -176,13 +178,56 @@ fn hold() {
     }
 }
 
+fn msr(index: &str, flip: &str) {
+    use std::os::unix::fs::FileExt;
+    let number = |word: &str| u64::from_str_radix(word, 16).expect("a hexadecimal number");
+    let mut options = std::fs::File::options();
+    let msrs = options.read(true).write(true).open("/dev/cpu/0/msr");
+    let msrs = msrs.expect("the MSRs");
+    let mut value = [0; 8];
+    let index = number(index);
+    msrs.read_exact_at(&mut value, index).expect("it is read");
+    let value = u64::from_le_bytes(value) ^ number(flip);
+    msrs.write_all_at(&value.to_le_bytes(), index)
+        .expect("it is written");
+    println!("{value:#x}");
+}
+
+/// By the common configuration of virtio 1.2, 4.1.4.3, at the start of the
+/// device's first BAR.
+fn spoil(device: &str) {
+    use std::os::fd::AsRawFd;
+    let mut options = std::fs::File::options();
+    let bar = options
+        .read(true)
+        .write(true)
+        .open(format!("{device}/resource0"))
+        .expect("the BAR");
+    unsafe {
+        let at = mmap(std::ptr::null_mut(), 4096, 3, 1, bar.as_raw_fd(), 0);
+        assert_ne!(at.addr() as isize, -1, "it is mapped");
+        let status = at.byte_add(20).cast::<u8>();
+        status.write_volatile(0);
+        status.write_volatile(1 | 2);
+        at.byte_add(22).cast::<u16>().write_volatile(0);
+        at.byte_add(32).cast::<u32>().write_volatile(0);
+        at.byte_add(36).cast::<u32>().write_volatile(0x7000);
+        at.byte_add(28).cast::<u16>().write_volatile(1);
+        status.write_volatile(1 | 2 | 8 | 4);
+        println!("status {:#x}", status.read_volatile());
+    }
+}
+
 fn main() {
+    let word = |at| std::env::args().nth(at).expect("another word");
     match std::env::args().nth(1).as_deref() {
         Some("timer") => timer(),
         Some("alloc") => alloc(),
         Some("chat") => chat(),
         Some("poke") => poke(),
         Some("listen") => hold(),
-        _ => panic!("work timer|alloc|chat|poke|listen"),
+        Some("msr") => msr(&word(2), &word(3)),
+        Some("spoil") => spoil(&word(2)),
+        _ => panic!("work timer|alloc|chat|poke|listen|msr|spoil"),
     }
 }

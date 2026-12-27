@@ -91,6 +91,41 @@ pub async fn run(files: &Files) -> bool {
     )
     .await;
 
+    let plain = Odd {
+        plain: true,
+        ..odd()
+    };
+    let wanted = "in the host module's memory";
+    unmarked(&mut told, files, "memory of the vmm's own", plain, wanted).await;
+    let later = Odd {
+        ends_later: true,
+        ..odd()
+    };
+    let wanted = "page faults that KVM ends later";
+    unmarked(&mut told, files, "without no-kvmapf", later, wanted).await;
+    let scaled = Standalone::boot(files).await;
+    let mut scaled = scaled
+        .carried(|state| state.processors[0].tsc_khz /= 2)
+        .await;
+    let said = mark(&mut scaled).await;
+    told.check("a TSC of another rate", "runs at another rate", &said);
+    scaled.end().await;
+
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let said = machine
+        .run(
+            "spoil",
+            "V=/sys/bus/virtio/drivers/virtio_balloon; D=$(basename $(ls -d $V/virtio*)); P=$(readlink -f /sys/bus/virtio/devices/$D/..); echo $D > $V/unbind; /tmp/rewind-work spoil $P",
+        )
+        .await;
+    println!("  a device started on a queue outside memory: {said}");
+    let said = mark(&mut machine).await;
+    told.check("a device that needs a reset", "needs a reset", &said);
+    machine.end().await;
+
+    processor(&mut told, files).await;
+
     // One machine for what does not spoil its mark.
     let mut machine = Standalone::boot(files).await;
     machine.ready().await;
@@ -232,6 +267,52 @@ pub async fn run(files: &Files) -> bool {
 
     println!("{} not as wanted", told.wrong);
     told.wrong == 0
+}
+
+/// What a machine does to its processor that cannot be put back. The mark
+/// taken first stays good through every refusal, that of another mark too.
+async fn processor(told: &mut Told, files: &Files) {
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    machine.run("msrs", "/tmp/rewind-work msr 10 0").await;
+    let request = MarkRequest { hash: true };
+    let marked = machine.client.mark(request).await.expect("it is marked");
+    let marked = marked.into_inner().state_hash;
+    let flip = |msr: &str, bits: &str| format!("/tmp/rewind-work msr {msr} {bits}");
+    let svme = flip("c0000080", "1000");
+    println!("  EFER with SVME: {}", machine.run("on", &svme).await);
+    let said = mark(&mut machine).await;
+    told.check("ready to run machines", "machines of its own", &said);
+    let said = rewind(&mut machine, None).await;
+    let wanted = format!("{UNCHANGED}the machine's kernel made ready to run machines");
+    told.check("ready to since the mark", &wanted, &said);
+    println!("  EFER without: {}", machine.run("off", &svme).await);
+
+    let fence = flip("c0011029", "2");
+    println!("  DE_CFG flipped: {}", machine.run("flip", &fence).await);
+    let said = rewind(&mut machine, None).await;
+    let wanted = format!("{UNCHANGED}the MSR 0xc0011029 changed");
+    told.check("DE_CFG changed", &wanted, &said);
+    println!("  DE_CFG back: {}", machine.run("back", &fence).await);
+
+    let request = RewindRequest {
+        hash: true,
+        ..Default::default()
+    };
+    let said = match machine.client.rewind(request).await {
+        Ok(reply) if !reply.get_ref().refused.is_empty() => reply.into_inner().refused,
+        Ok(reply) if reply.get_ref().state_hash == marked => "exact".into(),
+        Ok(_) => "MISMATCH".into(),
+        Err(status) => status.message().to_owned(),
+    };
+    told.check("(then, to the first mark)", "exact", &said);
+
+    let branches = format!("{0}; {0}", flip("1d9", "1"));
+    machine.run("branches", &branches).await;
+    let said = rewind(&mut machine, None).await;
+    let wanted = format!("{UNCHANGED}the MSR 0x1d");
+    told.check("last branches recorded", &wanted, &said);
+    machine.end().await;
 }
 
 /// A rewind that fails part way: the machine is neither let run on nor saved.

@@ -14,6 +14,7 @@ control() { # CLASS LEFT OUT, HASH THAT HAS TO DIFFER, COMMAND...
 only=$*
 loop="cycle --pages 100 --rewinds 20 --hash"
 control memory memory $loop
+control page memory $loop
 control cpu cpu $loop
 control tsc tsc $loop
 control clock chips $loop

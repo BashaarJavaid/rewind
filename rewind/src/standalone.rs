@@ -1,7 +1,7 @@
 //! A machine of a VMM started here, over a memory of the host module's made
 //! here, with no worker: as `worker/vmm/tests/frozen.rs` does it.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -11,6 +11,7 @@ use tonic::transport::Channel;
 use virtax_host_module::{Control, MemoryLayerName, MemoryName, Region, Under};
 use virtax_machine::proto as machine;
 use virtax_program::testing::{Running, unix};
+use virtax_vmm::proto::saved::State;
 use virtax_vmm::vmm_client::VmmClient;
 use virtax_vmm::*;
 
@@ -50,6 +51,10 @@ pub struct Odd {
     pub tap: Option<&'static str>,
     pub firmware: bool,
     pub append: &'static str,
+    /// Its kernel may take page faults that KVM ends later.
+    pub ends_later: bool,
+    /// Its memory is the VMM's own, not the host module's.
+    pub plain: bool,
 }
 
 pub fn net(name: &str) -> machine::Net {
@@ -59,6 +64,67 @@ pub fn net(name: &str) -> machine::Net {
     }
 }
 
+/// A VMM that runs, and the console of its machine.
+struct Vmm {
+    client: VmmClient<Channel>,
+    running: Running,
+    seen: Arc<Mutex<String>>,
+    typing: mpsc::Sender<ConsoleRequest>,
+}
+
+impl Vmm {
+    async fn start(program: &Path, directory: &Path) -> Self {
+        let orders = directory.join("vmm.sock");
+        let _ = std::fs::remove_file(&orders);
+        let mut running = Running::start(
+            word(program),
+            &[
+                "--orders",
+                word(&orders),
+                "--storage",
+                word(&directory.join("blocks.sock")),
+                "--assets",
+                word(&directory.join("assets")),
+            ],
+        );
+        let mut client = VmmClient::new(unix(&mut running, &orders).await);
+        let (typing, typed) = mpsc::channel(16);
+        let mut written = client
+            .console(ReceiverStream::new(typed))
+            .await
+            .expect("the console opens")
+            .into_inner();
+        let seen = Arc::new(Mutex::new(String::new()));
+        let filling = seen.clone();
+        tokio::spawn(async move {
+            while let Ok(Some(characters)) = written.message().await {
+                filling
+                    .lock()
+                    .expect("no panic while it is held")
+                    .push_str(&String::from_utf8_lossy(&characters.bytes));
+            }
+        });
+        Self {
+            client,
+            running,
+            seen,
+            typing,
+        }
+    }
+
+    /// Has the VMM take a machine and start it.
+    async fn begin(&mut self, take: TakeRequest) {
+        let taken = self.client.take(take).await;
+        taken.expect("the vmm takes the machine");
+        let started = self.client.start(StartRequest::default()).await;
+        started.expect("the machine starts");
+    }
+}
+
+fn word(path: &Path) -> &str {
+    path.to_str().expect("a path in UTF-8")
+}
+
 pub struct Standalone {
     pub client: VmmClient<Channel>,
     running: Running,
@@ -66,7 +132,9 @@ pub struct Standalone {
     region: Region,
     seen: Arc<Mutex<String>>,
     typing: mpsc::Sender<ConsoleRequest>,
-    _directory: tempfile::TempDir,
+    directory: tempfile::TempDir,
+    program: PathBuf,
+    take: TakeRequest,
 }
 
 impl Standalone {
@@ -95,37 +163,6 @@ impl Standalone {
             .expect("the module answers")
             .expect("it is mapped");
 
-        let orders = directory.path().join("vmm.sock");
-        let blocks = directory.path().join("blocks.sock");
-        let word = |path: &PathBuf| path.to_str().expect("a path in UTF-8").to_owned();
-        let mut running = Running::start(
-            &word(&files.vmm),
-            &[
-                "--orders",
-                &word(&orders),
-                "--storage",
-                &word(&blocks),
-                "--assets",
-                &word(&directory.path().join("assets")),
-            ],
-        );
-        let mut client = VmmClient::new(unix(&mut running, &orders).await);
-        let (typing, typed) = mpsc::channel(16);
-        let mut written = client
-            .console(ReceiverStream::new(typed))
-            .await
-            .expect("the console opens")
-            .into_inner();
-        let seen = Arc::new(Mutex::new(String::new()));
-        let filling = seen.clone();
-        tokio::spawn(async move {
-            while let Ok(Some(characters)) = written.message().await {
-                filling
-                    .lock()
-                    .expect("no panic while it is held")
-                    .push_str(&String::from_utf8_lossy(&characters.bytes));
-            }
-        });
         let machine = machine::Machine {
             id: "rewind".into(),
             cpus,
@@ -145,17 +182,20 @@ impl Standalone {
             nets: odd.tap.map(|_| net("eth0")).into_iter().collect(),
         };
         let kernel = KernelBoot {
-            kernel: word(&files.kernel),
+            kernel: word(&files.kernel).to_owned(),
+            // A machine is refused its mark without `no-kvmapf`.
             command_line: format!(
-                "console=ttyS0 root=/dev/vda rw init=/init panic=-1 {} {}",
-                files.append, odd.append
+                "console=ttyS0 root=/dev/vda rw init=/init panic=-1 {} {} {}",
+                if odd.ends_later { "" } else { "no-kvmapf" },
+                files.append,
+                odd.append
             ),
             initramfs: None,
         };
         let fittings = Fittings {
             boot: Some(match odd.firmware {
                 true => fittings::Boot::Firmware(FirmwareBoot {
-                    firmware: word(files.firmware.as_ref().expect("a firmware")),
+                    firmware: word(files.firmware.as_ref().expect("a firmware")).to_owned(),
                 }),
                 false => fittings::Boot::Kernel(kernel),
             }),
@@ -173,12 +213,12 @@ impl Standalone {
                 .as_ref()
                 .filter(|_| !odd.firmware)
                 .map(|assets| Assets {
-                    from: vec![word(assets)],
+                    from: vec![word(assets).to_owned()],
                 }),
-            memory: Some(memory.to_string()),
+            memory: (!odd.plain).then(|| memory.to_string()),
             files: vec![File {
                 block: "root".into(),
-                file: word(&disk),
+                file: word(&disk).to_owned(),
             }],
             ..Default::default()
         };
@@ -186,24 +226,48 @@ impl Standalone {
             machine: Some(machine),
             fittings: Some(fittings),
         };
-        client.take(take).await.expect("the vmm takes the machine");
-        client
-            .start(StartRequest::default())
-            .await
-            .expect("the machine starts");
+        let mut vmm = Vmm::start(&files.vmm, directory.path()).await;
+        vmm.begin(take.clone()).await;
         let this = Self {
-            client,
-            running,
+            client: vmm.client,
+            running: vmm.running,
             control,
             region,
-            seen,
-            typing,
-            _directory: directory,
+            seen: vmm.seen,
+            typing: vmm.typing,
+            directory,
+            program: files.vmm.clone(),
+            take,
         };
         if !odd.firmware {
             this.wait("virtax-guest: up").await;
         }
         this
+    }
+
+    /// Saves the machine and starts it from there in a VMM of its own, with
+    /// its state as `change` leaves it.
+    pub async fn carried(mut self, change: impl FnOnce(&mut State)) -> Self {
+        let paused = self.client.pause(PauseRequest::default()).await;
+        paused.expect("it is paused");
+        let saved = self.client.save(SaveRequest::default()).await;
+        let mut state = virtax_vmm::saved::decode(&saved.expect("it is saved").into_inner().bytes)
+            .expect("its state");
+        change(&mut state);
+        let _ = self.client.stop(StopRequest::default()).await;
+        assert!(self.running.stop().await.success(), "the vmm ends well");
+        let mut take = self.take.clone();
+        if let Some(fittings) = &mut take.fittings {
+            let bytes = virtax_vmm::saved::encode(&state);
+            fittings.state = Some(Saved { bytes });
+        }
+        let mut vmm = Vmm::start(&self.program, self.directory.path()).await;
+        vmm.begin(take).await;
+        self.client = vmm.client;
+        self.running = vmm.running;
+        self.seen = vmm.seen;
+        self.typing = vmm.typing;
+        self
     }
 
     /// Puts the guest's programs on a tmpfs, reads all of the disk's files into

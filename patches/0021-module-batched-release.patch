@@ -2,7 +2,11 @@ The host module: a release of many pages at a time.
 
 Each word of 64 pages is given back behind its one bucket lock, and each run of
 them unmapped at once, where every page took the lock and an unmapping of its
-own. Under worker/kernel/zig, so GPL-2.0-only (worker/kernel/zig/LICENSE).
+own.
+
+Licence: that of the file it changes, worker/kernel/zig/release.zig:
+GPL-2.0-only (worker/kernel/zig/LICENSE).
+Copyright (c) 2026 Azin Tech Operating Company B.V.
 
 diff --git a/worker/kernel/zig/release.zig b/worker/kernel/zig/release.zig
 index 7059613..76fb9f9 100644

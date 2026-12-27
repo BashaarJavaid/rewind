@@ -8,7 +8,7 @@
 #   rewind/run put-away                                     alone on the host only: the module puts memory away
 #   rewind/run attach SOCKET                                a machine of a VMM that runs already
 # VMM=FILE runs a VMM built before. SKIP=CLASS has a build for tests leave that class out of its rewinds:
-# memory, cpu, chips, clock, tsc, devices, msix, vsock, legacy.
+# memory, page, cpu, chips, clock, tsc, devices, msix, vsock, legacy.
 # Needs the host module loaded, an installed Virtax (its guest kernel, or KERNEL=FILE) and FILES (~/virtax-try), made by
 # `worker/vmm/try/guest`.
 set -euo pipefail

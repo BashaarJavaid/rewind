@@ -4,6 +4,10 @@ One byte written to I/O port 0x700 inside the machine is one exit to the vmm,
 kept until the order Wait is asked for it. Wait holds no lock while it waits,
 and takes a byte only as it answers; a rewind drops what was not asked for.
 
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
 diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
 index be41a8a..285e949 100644
 --- a/worker/vmm/proto/virtax/vmm/vmm.proto

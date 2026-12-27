@@ -3,6 +3,10 @@ A fuzzing harness driven from the host.
 tests/harness.rs drives a harness in a machine over the port and the order
 Wait of 0001.
 
+Licence: Virtax's core, as the tests beside it: PolyForm Noncommercial 1.0.0
+with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
 diff --git a/worker/vmm/tests/harness.rs b/worker/vmm/tests/harness.rs
 new file mode 100644
 index 0000000..235e9b4

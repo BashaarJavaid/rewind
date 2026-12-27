@@ -21,6 +21,7 @@
 
 pub mod kcov;
 pub mod kernel;
+mod pages;
 mod stack;
 
 use std::fs::File;
@@ -63,6 +64,8 @@ struct Block {
     /// many calls were made, and how many the target took.
     calls: AtomicU32,
     accepted: AtomicU32,
+    /// Whose each page of memory is, for the view (`pages`); no size without it.
+    pages: Range,
 }
 
 /// The huge page: the block's own page, then what it names.
@@ -78,6 +81,7 @@ struct Shared {
     ready: AtomicU8,
     crashed: AtomicU8,
     ended: stack::Ended,
+    pages: [u8; pages::ROOM],
 }
 
 static SHARED: AtomicPtr<Shared> = AtomicPtr::new(std::ptr::null_mut());
@@ -266,6 +270,7 @@ pub fn open(kernel: bool) -> io::Result<Turns> {
             turn: AtomicU32::new(0),
             calls: AtomicU32::new(0),
             accepted: AtomicU32::new(0),
+            pages: range(std::mem::offset_of!(Shared, pages), 0),
         });
     }
     SHARED.store(shared, Ordering::Relaxed);
@@ -300,6 +305,13 @@ pub struct Turns {
 impl Turns {
     /// Says READY: the target is where every input finds it.
     pub fn ready(&self) {
+        if std::env::var_os("HARNESS_PAGES").is_some() {
+            // SAFETY: nothing else has this part of the page, and the host reads the block after READY.
+            unsafe {
+                let size = pages::tell(&mut (*self.shared).pages, self.base);
+                (*self.shared).block.pages.size = size.expect("the pages are told") as u64;
+            }
+        }
         // SAFETY: the page is mapped for as long as the program runs, and `ended` is atomics.
         unsafe { &(*self.shared).ended }.catch();
         // What the map has is of the inputs alone.

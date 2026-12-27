@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="20" fill="#c9d1d9">
+<rect width="1920" height="1080" fill="#0d1117"/>
+<text x="40" y="62" font-size="40" font-weight="bold" fill="#ffffff">What one request wrote: SUNIONSTORE all set set-long set-ints</text>
+<text x="40" y="108" font-size="25">391 pages of 4 KiB, of the machine's 262144 (1024 MiB). Target 33% (128 of its 14128 pages), kernel 56%, unknown 7%.</text>
+<pattern id="empty" x="115" y="150" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1b212a"/></pattern>
+<rect x="115" y="150" width="1280" height="640" fill="url(#empty)"/>
+<text x="103" y="166" text-anchor="end" font-size="18">0 MiB</text>
+<rect x="115" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="135" y="160" width="9" height="9" fill="#3c7cd1"/>
+<rect x="195" y="160" width="9" height="9" fill="#3d7fd5"/>
+<rect x="215" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="245" y="160" width="9" height="9" fill="#3870ba"/>
+<rect x="255" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="325" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="485" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="805" y="160" width="9" height="9" fill="#3a76c4"/>
+<rect x="815" y="160" width="9" height="9" fill="#9a9da0"/>
+<rect x="1055" y="160" width="9" height="9" fill="#b5b7b9"/>
+<rect x="1105" y="160" width="9" height="9" fill="#3467a9"/>
+<rect x="1145" y="160" width="9" height="9" fill="#9a9da0"/>
+<rect x="245" y="170" width="9" height="9" fill="#3c7cd1"/>
+<rect x="265" y="170" width="9" height="9" fill="#3467a9"/>
+<rect x="275" y="170" width="9" height="9" fill="#3467a9"/>
+<rect x="355" y="170" width="9" height="9" fill="#3467a9"/>
+<rect x="375" y="170" width="9" height="9" fill="#3467a9"/>
+<rect x="395" y="170" width="9" height="9" fill="#9a9da0"/>
+<rect x="425" y="170" width="9" height="9" fill="#418aea"/>
+<rect x="435" y="170" width="9" height="9" fill="#4189e8"/>
+<rect x="445" y="170" width="9" height="9" fill="#4390f4"/>
+<rect x="455" y="170" width="9" height="9" fill="#438ef2"/>
+<rect x="465" y="170" width="9" height="9" fill="#428bec"/>
+<rect x="475" y="170" width="9" height="9" fill="#438ef0"/>
+<rect x="485" y="170" width="9" height="9" fill="#3f84df"/>
+<rect x="495" y="170" width="9" height="9" fill="#3a76c4"/>
+<rect x="505" y="170" width="9" height="9" fill="#3e81d9"/>
+<rect x="515" y="170" width="9" height="9" fill="#3f83dc"/>
+<rect x="525" y="170" width="9" height="9" fill="#3c7cd1"/>
+<rect x="535" y="170" width="9" height="9" fill="#3c7cd1"/>
+<rect x="555" y="170" width="9" height="9" fill="#3a76c4"/>
+<rect x="655" y="170" width="9" height="9" fill="#3a76c4"/>
+<rect x="675" y="170" width="9" height="9" fill="#3467a9"/>
+<rect x="215" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="415" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="425" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="545" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="555" y="190" width="9" height="9" fill="#c87928"/>
+<rect x="565" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="575" y="190" width="9" height="9" fill="#d27f28"/>
+<rect x="585" y="190" width="9" height="9" fill="#c87928"/>
+<rect x="595" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="605" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="615" y="190" width="9" height="9" fill="#ce7c28"/>
+<rect x="645" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="655" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="675" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="715" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="735" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="745" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="755" y="190" width="9" height="9" fill="#707a56"/>
+<rect x="915" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="945" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="965" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="975" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1055" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1065" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1075" y="190" width="9" height="9" fill="#c07628"/>
+<rect x="1085" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1095" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="1105" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1135" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1145" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1155" y="190" width="9" height="9" fill="#b67028"/>
+<rect x="1175" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1185" y="190" width="9" height="9" fill="#ce7c28"/>
+<rect x="1285" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1295" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="1315" y="190" width="9" height="9" fill="#c07628"/>
+<rect x="1355" y="190" width="9" height="9" fill="#a36728"/>
+<rect x="125" y="200" width="9" height="9" fill="#b67028"/>
+<rect x="145" y="200" width="9" height="9" fill="#d27f28"/>
+<rect x="155" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="165" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="175" y="200" width="9" height="9" fill="#c87928"/>
+<rect x="185" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="235" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="305" y="200" width="9" height="9" fill="#b67028"/>
+<rect x="315" y="200" width="9" height="9" fill="#c07628"/>
+<rect x="325" y="200" width="9" height="9" fill="#c87928"/>
+<rect x="465" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="555" y="200" width="9" height="9" fill="#ce7c28"/>
+<rect x="565" y="200" width="9" height="9" fill="#b67028"/>
+<rect x="585" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="595" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="645" y="200" width="9" height="9" fill="#a36728"/>
+<rect x="655" y="200" width="9" height="9" fill="#c07628"/>
+<rect x="545" y="220" width="9" height="9" fill="#a36728"/>
+<rect x="605" y="220" width="9" height="9" fill="#a36728"/>
+<rect x="615" y="220" width="9" height="9" fill="#c87928"/>
+<rect x="645" y="220" width="9" height="9" fill="#c87928"/>
+<rect x="845" y="220" width="9" height="9" fill="#b67028"/>
+<rect x="855" y="220" width="9" height="9" fill="#a36728"/>
+<rect x="875" y="220" width="9" height="9" fill="#a36728"/>
+<rect x="885" y="220" width="9" height="9" fill="#a36728"/>
+<rect x="935" y="220" width="9" height="9" fill="#c87928"/>
+<rect x="945" y="220" width="9" height="9" fill="#ddddde"/>
+<rect x="955" y="220" width="9" height="9" fill="#b5b7b9"/>
+<text x="103" y="246" text-anchor="end" font-size="18">128 MiB</text>
+<text x="103" y="326" text-anchor="end" font-size="18">256 MiB</text>
+<text x="103" y="406" text-anchor="end" font-size="18">384 MiB</text>
+<rect x="1255" y="400" width="9" height="9" fill="#a36728"/>
+<rect x="115" y="410" width="9" height="9" fill="#3a76c4"/>
+<rect x="125" y="410" width="9" height="9" fill="#3a76c4"/>
+<rect x="215" y="410" width="9" height="9" fill="#3467a9"/>
+<rect x="225" y="410" width="9" height="9" fill="#3467a9"/>
+<rect x="355" y="410" width="9" height="9" fill="#3467a9"/>
+<rect x="1155" y="410" width="9" height="9" fill="#3870ba"/>
+<rect x="1175" y="410" width="9" height="9" fill="#3870ba"/>
+<rect x="1235" y="410" width="9" height="9" fill="#3a76c4"/>
+<text x="103" y="486" text-anchor="end" font-size="18">512 MiB</text>
+<text x="103" y="566" text-anchor="end" font-size="18">640 MiB</text>
+<text x="103" y="646" text-anchor="end" font-size="18">768 MiB</text>
+<text x="103" y="726" text-anchor="end" font-size="18">896 MiB</text>
+<rect x="1075" y="770" width="9" height="9" fill="#3f84df"/>
+<rect x="1085" y="770" width="9" height="9" fill="#3e81d9"/>
+<rect x="1275" y="770" width="9" height="9" fill="#3c7cd1"/>
+<rect x="1315" y="770" width="9" height="9" fill="#3467a9"/>
+<rect x="1385" y="770" width="9" height="9" fill="#3870ba"/>
+<rect x="1265" y="780" width="9" height="9" fill="#3467a9"/>
+<rect x="1305" y="780" width="9" height="9" fill="#3c7cd1"/>
+<rect x="1385" y="780" width="9" height="9" fill="#3870ba"/>
+<text x="1900" y="160" text-anchor="end" font-size="18" fill="#c9d1d9">pages</text>
+<rect x="1420" y="186" width="18" height="18" fill="#ff9628"/>
+<text x="1448" y="202" font-size="22" font-weight="bold" fill="#ffffff">target</text>
+<text x="1900" y="202" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">128</text>
+<text x="1448" y="227" font-size="17">anonymous mapping</text>
+<text x="1900" y="227" text-anchor="end" font-size="17">44</text>
+<text x="1448" y="252" font-size="17">program's .bss</text>
+<text x="1900" y="252" text-anchor="end" font-size="17">35</text>
+<text x="1448" y="277" font-size="17">sanitizer's shadow</text>
+<text x="1900" y="277" text-anchor="end" font-size="17">23</text>
+<text x="1448" y="302" font-size="17">heap (sanitizer's)</text>
+<text x="1900" y="302" text-anchor="end" font-size="17">22</text>
+<text x="1448" y="327" font-size="17">program's file</text>
+<text x="1900" y="327" text-anchor="end" font-size="17">2</text>
+<text x="1448" y="352" font-size="17">stack</text>
+<text x="1900" y="352" text-anchor="end" font-size="17">2</text>
+<rect x="1420" y="374" width="18" height="18" fill="#f0f0f0"/>
+<text x="1448" y="390" font-size="22" font-weight="bold" fill="#ffffff">unknown</text>
+<text x="1900" y="390" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">27</text>
+<text x="1448" y="415" font-size="17">no mark on it</text>
+<text x="1900" y="415" text-anchor="end" font-size="17">27</text>
+<rect x="1420" y="437" width="18" height="18" fill="#4696ff"/>
+<text x="1448" y="453" font-size="22" font-weight="bold" fill="#ffffff">kernel</text>
+<text x="1900" y="453" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">220</text>
+<text x="1448" y="478" font-size="17">page tables</text>
+<text x="1900" y="478" text-anchor="end" font-size="17">143</text>
+<text x="1448" y="503" font-size="17">reserved at boot</text>
+<text x="1900" y="503" text-anchor="end" font-size="17">35</text>
+<text x="1448" y="528" font-size="17">slab: small objects</text>
+<text x="1900" y="528" text-anchor="end" font-size="17">29</text>
+<text x="1448" y="553" font-size="17">its image: data</text>
+<text x="1900" y="553" text-anchor="end" font-size="17">9</text>
+<text x="1448" y="578" font-size="17">its image: bss</text>
+<text x="1900" y="578" text-anchor="end" font-size="17">4</text>
+<rect x="1420" y="600" width="18" height="18" fill="#3cd2be"/>
+<text x="1448" y="616" font-size="22" font-weight="bold" fill="#ffffff">page cache</text>
+<text x="1900" y="616" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">0</text>
+<rect x="1420" y="638" width="18" height="18" fill="#c86eff"/>
+<text x="1448" y="654" font-size="22" font-weight="bold" fill="#ffffff">another process</text>
+<text x="1900" y="654" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">0</text>
+<rect x="1420" y="676" width="18" height="18" fill="#78825a"/>
+<text x="1448" y="692" font-size="22" font-weight="bold" fill="#ffffff">the harness</text>
+<text x="1900" y="692" text-anchor="end" font-size="22" font-weight="bold" fill="#ffffff">16</text>
+<text x="1448" y="717" font-size="17">input, coverage map</text>
+<text x="1900" y="717" text-anchor="end" font-size="17">16</text>
+<text x="115" y="835" >One cell is 32 pages (128 KiB) next to each other in guest-physical memory; a row is 16 MiB. Its colour is </text>
+<text x="115" y="862" >that of most of its written pages. Brighter: more of them, from 1 to 32. </text>
+<text x="115" y="899" >Whose a page is was read in the guest just before the mark. Pages that were free then, or that the guest's </text>
+<text x="115" y="926" >kernel puts no mark on, are unknown: they are counted as that and as nothing else. </text>
+</svg>

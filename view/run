@@ -1,0 +1,35 @@
+#!/bin/bash
+# The dirty-page view, in a machine of a standalone VMM, as root's sudoer, from the top of a patched Virtax checkout that
+# has this repository's `view/`, `harness/` and `rewind/` in it.
+#   view/run check | cost [--rewinds N]                    the check's target, view/check.c, which is built here
+#   TARGET=DIRECTORY view/run show WORDS...                a target that was built (targets/*/build)
+# WORDS: --request "SET greeting hello" (Valkey) or --input FILE, one of them or two; --out DIR for the pictures.
+# VMM=FILE is the patched VMM (target/release/virtax-vmm); KERNEL the guest's; FILES has root.ext4, made by
+# worker/vmm/try/guest (~/virtax-try). Needs the host module loaded on the host.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export TMPDIR=${TMPDIR:-/tmp}
+cargo build --quiet --release --manifest-path view/Cargo.toml --target-dir target/view
+
+root=$(mktemp --suffix .ext4)
+check=$(mktemp -d)
+trap 'rm -rf "$root" "$check"' EXIT
+if [ "${1:-}" != show ]; then
+    TARGET=$check
+    # Out of the checkout, whose workspace the harness is no part of.
+    cp -r harness "$check/built"
+    "$check/built/build" "$check/harness" view/check.c 2>"$check/built/log" || { cat "$check/built/log" >&2; exit 1; }
+    # Without rseq: the kernel writes to it when it lets a process run again, and it lies in the heap of a static program,
+    # one page more than the check wrote whenever the timer ticks.
+    printf '#!/bin/sh\nGLIBC_TUNABLES=glibc.pthread.rseq=0 exec /tmp/target/harness\n' >"$check/start"
+fi
+cp "${FILES:-$HOME/virtax-try}/root.ext4" "$root"
+debugfs_do() { debugfs -w -R "$1" "$root" 2>/dev/null; }
+debugfs_do "mkdir target"
+for file in "${TARGET:?the directory of a built target}"/*; do
+    [ -f "$file" ] || continue
+    debugfs_do "write $file target/${file##*/}"
+    debugfs_do "sif target/${file##*/} mode 0100755"
+done
+sudo env TMPDIR="$TMPDIR" target/view/release/view --vmm "${VMM:-target/release/virtax-vmm}" \
+    --kernel "${KERNEL:-/usr/share/virtax/guest/bzImage}" --root "$root" "$@"

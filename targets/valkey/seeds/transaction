@@ -1,0 +1,7 @@
+üLPUSH other list
+ýEXEC
+ý_MULTI
+XREADGROUP GROUP group consumer1 COUNT 2 STREAMS stream >
+LPOP list
+DEL stream
+EXEC

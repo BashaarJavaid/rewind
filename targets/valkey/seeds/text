@@ -1,0 +1,7 @@
+ücAPPEND text x
+SETRANGE text 3 abc
+GETRANGE text 0 -1
+INCRBYFLOAT number 1.5
+LCS text long IDX
+ÿ!MSET a 1 b 2
+GETEX text EX 100

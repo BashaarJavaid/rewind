@@ -1,0 +1,5 @@
+üwSMOVE set set-ints a
+SINTERSTORE none set set-long
+SPOP set-long 5
+SDIFF set-long set set-ints
+SRANDMEMBER set -5

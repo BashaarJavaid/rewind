@@ -1,0 +1,9 @@
+ü:MULTI
+RPUSH none2 a b c
+DEL none2
+RPUSH none2 d
+EXEC
+þBLMOVE none list LEFT LEFT 1
+øü<PUBLISH a hello
+RENAME list none
+COPY list none2 REPLACE

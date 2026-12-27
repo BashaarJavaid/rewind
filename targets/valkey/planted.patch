@@ -1,0 +1,13 @@
+A bug planted in a copy of Valkey, for the fuzzer to find: XGROUP DELCONSUMER frees the consumer's pending messages and
+leaves them in the group's list, so that what looks at that list next reads freed memory.
+
+--- a/src/t_stream.c
++++ b/src/t_stream.c
+@@ -2707,7 +2707,6 @@
+     raxSeek(&ri, "^", NULL, 0);
+     while (raxNext(&ri)) {
+         streamNACK *nack = ri.data;
+-        raxRemove(cg->pel, ri.key, ri.key_len, NULL);
+         streamFreeNACK(nack);
+     }
+     raxStop(&ri);

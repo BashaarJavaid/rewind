@@ -1,0 +1,4 @@
+üzBITFIELD bits OVERFLOW SAT INCRBY u4 3 9 GET i8 #2
+BITOP XOR none bits long
+BITPOS bits 1 0 -1 BIT
+BITCOUNT bits 1 -2

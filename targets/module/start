@@ -1,0 +1,14 @@
+#!/bin/sh
+# In the guest, as root, from a tmpfs that has this directory's files: loads the module and becomes the harness.
+set -e
+cd "$(dirname "$0")"
+[ -e /sys/kernel/debug/kcov ] || mount -t debugfs debugfs /sys/kernel/debug
+insmod virtax_host.ko
+# The module puts memory away only into a file whose pages the kernel can drop, and a tmpfs keeps its own: so into a
+# file system of its own, whose disk is a file here, in memory.
+mkdir -p files
+mount -o loop,noatime files.ext4 files
+# Reports go to the kernel's log, where the harness reads them, and not to the console, which is slow.
+echo 1 >/proc/sys/kernel/printk
+cd files
+exec ../harness

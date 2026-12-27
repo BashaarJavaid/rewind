@@ -1,0 +1,53 @@
+#!/bin/bash
+# Builds Valkey as a fuzz target, with the harness in its own process, on x86-64 Linux.
+#   targets/valkey/build DIRECTORY [planted]
+# Leaves in DIRECTORY what the guest needs, for targets/run: the harness, start, state, and the C library it was linked
+# with (AddressSanitizer does not work in a static program). With `planted` it is of a copy that has planted.patch's
+# bug, which planted.input hits.
+#
+# The source is Valkey's release as it is; drive.c is beside it, not in it. Two things differ from the usual build: Lua
+# is left out (BUILD_LUA=no), so there are no scripts and no functions; and memory comes from the C library, not
+# jemalloc, which Valkey's own SANITIZER=address asks for. Needs clang-22, libclang-rt-22-dev, llvm-22, make and cargo.
+set -euo pipefail
+
+version=9.2.2
+commit=c949477343c6fcdd984530d905f8b73f35951da8
+
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "${1:?usage: targets/valkey/build DIRECTORY [planted]}"
+out=$(cd "$1" && pwd)
+tree=$out/source
+work=$out/work
+if [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" != "$commit" ]; then
+    rm -rf "$tree"
+    git -c advice.detachedHead=false clone -q --depth 1 --branch "$version" https://github.com/valkey-io/valkey "$tree"
+    [ "$(git -C "$tree" rev-parse HEAD)" = "$commit" ] || { echo "valkey: $version is not $commit" >&2; exit 1; }
+fi
+git -C "$tree" checkout -q -- .
+if [ "${2:-}" = planted ]; then patch -s -p1 -d "$tree" <"$here/planted.patch"; fi
+
+# Edges are of the server's own code (SERVER_CFLAGS), memory errors of the libraries in deps/ too.
+flags=(CC=clang-22 SANITIZER=address BUILD_LUA=no BUILD_TLS=no OPTIMIZATION=-O1 SERVER_CFLAGS=-fsanitize-coverage=trace-pc-guard)
+make -s -C "$tree/src" -j"$(nproc)" "${flags[@]}" libvalkey.a
+mkdir -p "$work"
+llvm-objcopy-22 --redefine-sym main=valkey_main "$tree/src/libvalkey.a" "$work/server.a"
+# A new name each time: cargo links again when a word changes, not when a file does.
+drive=$(mktemp -p "$work" --suffix .o)
+trap 'rm -f "$drive"' EXIT
+clang-22 -std=gnu11 -O1 -g -fsanitize=address -fno-omit-frame-pointer -Wall -I "$tree/src" -I "$tree/deps/libvalkey/include" \
+    -I "$tree/deps/hdr_histogram" -I "$tree/deps/fpconv" -I "$tree/deps/lz4" -c "$here/drive.c" -o "$drive"
+
+deps=$tree/deps
+words=(-fuse-ld=lld -fsanitize=address -rdynamic -Wl,--wrap=epoll_wait,--wrap=gettimeofday,--wrap=time "$drive" "$work/server.a"
+    "$deps/libvalkey/lib/libvalkey.a" "$deps/hdr_histogram/libhdrhistogram.a" "$deps/fpconv/libfpconv.a" "$deps/lz4/liblz4.a"
+    -lm -ldl -lpthread -lrt
+    # Where targets/run puts this directory in the guest.
+    -Wl,--dynamic-linker=/tmp/target/ld-linux-x86-64.so.2 -Wl,-rpath,/tmp/target)
+cd "$here/../../harness"
+cargo rustc --quiet --release --bin valkey -- -C linker=clang-22 "${words[@]/#/-Clink-arg=}"
+cp target/release/valkey "$out/harness"
+for library in $(readelf -d "$out/harness" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p') ld-linux-x86-64.so.2; do
+    cp -L "/lib/x86_64-linux-gnu/$library" "$out/"
+done
+cp "$here/start" "$here/state" "$out/"
+echo "valkey: built $version${2:+ ($2)} at $out"

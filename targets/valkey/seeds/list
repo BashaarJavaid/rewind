@@ -1,0 +1,7 @@
+übLINSERT list-long BEFORE item30 x
+LSET list-long 5 y
+LREM list-long -2 x
+LTRIM list-long 3 40
+üVLMOVE list-long list LEFT RIGHT
+LPOS list a RANK 2
+LMPOP 2 none list RIGHT COUNT 3

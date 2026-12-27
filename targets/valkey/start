@@ -1,0 +1,11 @@
+#!/bin/sh
+# In the guest, from a tmpfs that has this directory's files: becomes the server, with the harness in it. It keeps
+# nothing on a disk and listens on a unix socket alone.
+#   proto-max-bulk-len, maxmemory: a string or a data set as large as this machine is refused, not a crash.
+#   hash-seed: the same tables in every boot.
+#   crash-log-enabled: the harness has the signals.
+#   enable-debug-command: for DEBUG POPULATE in `state`; the grammar has no DEBUG.
+cd "$(dirname "$0")"
+exec ./harness --port 0 --unixsocket socket --requirepass rewind --databases 4 --hash-seed rewind --io-threads 1 \
+    --save "" --appendonly no --crash-log-enabled no --enable-debug-command yes \
+    --proto-max-bulk-len 1mb --maxmemory 256mb

@@ -1,0 +1,3 @@
+üGEOADD geo CH 2.35 48.85 Paris
+GEOSEARCHSTORE none geo FROMMEMBER Paris BYRADIUS 2000 km ASC
+GEODIST geo Palermo Catania km

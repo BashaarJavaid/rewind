@@ -39,16 +39,4 @@ inside make -s -j"$(nproc)" all
 cp "$source/arch/x86/boot/bzImage" "$work/bzImage"
 echo "kernel: built $(cat "$source/include/config/kernel.release") at $work/bzImage"
 
-# The module from its own Makefile, as DKMS builds it on a host (release/build-host-dkms), not by cargo: build.rs
-# refuses stack frames over 1024 bytes, and KASAN's red zones make one of 1200. Here the kernel's own limit is 2048,
-# and its stacks are twice as large (arch/x86/include/asm/page_64_types.h, KASAN_STACK_ORDER).
-kernel=$checkout/worker/kernel
-module=$work/module
-rm -rf "$module"
-mkdir "$module"
-cp -R "$kernel"/{Makefile,compiler,Kbuild,c,zig-kernel,zig.c} "$module"
-# shellcheck disable=SC2046 # words, as build.rs reads them
-(cd "$kernel" && zig $(grep -v '^#' zig-as-c) "-femit-bin=$module/host.c" zig/host.zig)
-make -s -C "$module" KERNELDIR="$source" KCOV_INSTRUMENT=y modules
-cp "$module/virtax_host.ko" "$work/"
-echo "kernel: built virtax_host.ko for $(modinfo -F vermagic "$work/virtax_host.ko" | cut -d' ' -f1) at $work"
+"$here/../module/build" "$checkout" "$source" "$work"

@@ -1,0 +1,7 @@
+üdXAUTOCLAIM stream group consumer2 0 0 COUNT 5
+XPENDING stream group - + 10
+XTRIM stream MAXLEN 3
+üšXREADGROUP GROUP group consumer1 STREAMS stream 0
+XACK stream group 5-1
+XCLAIM stream-long group consumer1 0 9-1 JUSTID
+XINFO STREAM stream-long FULL

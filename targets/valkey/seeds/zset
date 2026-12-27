@@ -1,0 +1,6 @@
+ü|ZADD zset GT CH INCR 9 a
+ZRANGESTORE none zset-long 5 20 BYSCORE LIMIT 1 9
+ZUNIONSTORE none 2 zset zset-long WEIGHTS 2 3
+üLZREMRANGEBYRANK zset-long 3 9
+ZPOPMAX zset 2
+ZINTERCARD 2 zset zset-long

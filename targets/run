@@ -1,0 +1,29 @@
+#!/bin/bash
+# Runs a built target in a machine of a standalone VMM (targets/try), as root's sudoer, from the top of a patched Virtax
+# checkout that has this repository's `targets/` and `rewind/` in it.
+#   targets/run DIRECTORY KERNEL WORDS...
+# DIRECTORY is what a target's build left; its files go into the guest, into a tmpfs, where `start` is run.
+# KERNEL is a bzImage. WORDS are those of targets/try, such as --seeds DIR --inputs 1000 --crash FILE.
+# VMM=FILE is the patched VMM (target/release/virtax-vmm); FILES has root.ext4, made by worker/vmm/try/guest
+# (~/virtax-try). Needs the host module loaded on the host.
+set -euo pipefail
+
+usage="usage: targets/run DIRECTORY KERNEL WORDS..."
+directory=${1:?$usage}
+kernel=${2:?$usage}
+shift 2
+export TMPDIR=${TMPDIR:-/tmp}
+cargo build --quiet --release --manifest-path targets/try/Cargo.toml --target-dir target/try
+
+root=$(mktemp --suffix .ext4)
+trap 'rm -f "$root"' EXIT
+cp "${FILES:-$HOME/virtax-try}/root.ext4" "$root"
+debugfs_do() { debugfs -w -R "$1" "$root" 2>/dev/null; }
+debugfs_do "mkdir target"
+for file in "$directory"/*; do
+    [ -f "$file" ] || continue
+    debugfs_do "write $file target/${file##*/}"
+    debugfs_do "sif target/${file##*/} mode 0100755"
+done
+sudo env TMPDIR="$TMPDIR" target/try/release/try-target --vmm "${VMM:-target/release/virtax-vmm}" \
+    --kernel "$kernel" --root "$root" "$@"

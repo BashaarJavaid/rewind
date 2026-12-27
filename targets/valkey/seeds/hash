@@ -1,0 +1,7 @@
+üVHSET hash-expiring a 5
+HPEXPIRE hash-expiring 5 FIELDS 2 c d
+HGETALL hash-expiring
+øüvHGETALL hash-expiring
+HINCRBYFLOAT hash c 1.5
+HPERSIST hash-expiring FIELDS 1 b
+HRANDFIELD hash-long 3 WITHVALUES

@@ -1,0 +1,14 @@
+A bug planted in a copy of the module, for the fuzzer to find: a layer merged of three or more is not held for the
+region it lies under, so that removing the region frees it while the module still lists it.
+
+--- a/worker/kernel/zig/merge.zig
++++ b/worker/kernel/zig/merge.zig
+@@ -41,7 +41,7 @@
+     chain.layers[at] = merged;
+     @memcpy(chain.layers[at + 1 .. chain.depth], old.layers[at + count .. old.depth]);
+     merged.under += 1;
+-    merged.hold();
++    if (count < 3) merged.hold();
+     @atomicStore(*Chain, &merging.chain, chain, .release);
+     freeze.waitForFaults(merging);
+     for (old.layers[at .. at + count]) |layer| {

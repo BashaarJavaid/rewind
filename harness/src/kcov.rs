@@ -1,5 +1,8 @@
 //! Kernel coverage of this thread's own system calls (docs.kernel.org/dev-tools/kcov.html), of the code built with
 //! KCOV_INSTRUMENT=y. Needs debugfs mounted at /sys/kernel/debug.
+//!
+//! What the kernel does for this thread elsewhere (its workqueues, the host module's own put-away thread) is not seen.
+//! An "edge" is a slot of the map, told by a hash of two blocks one after the other: two edges may share a slot.
 
 use std::fs::{File, OpenOptions};
 use std::io::{self, Error};
@@ -18,7 +21,25 @@ pub struct Kcov {
     _file: File,
     /// How many program counters there are, then each.
     trace: &'static [AtomicU64],
+    /// Where the module's text would be, had the kernel not moved itself at boot: kcov tells its program counters so
+    /// (canonicalize_ip, kernel/kcov.c in 6.18.66).
     text: u64,
+}
+
+/// Where the kernel's own text starts when it does not move itself: __START_KERNEL (arch/x86/include/asm/page_types.h)
+/// with CONFIG_PHYSICAL_START=0x1000000.
+const START: u64 = 0xffff_ffff_8100_0000;
+
+/// How far the kernel moved itself at boot (kaslr_offset, arch/x86/include/asm/setup.h).
+fn moved() -> io::Result<u64> {
+    let symbols = std::fs::read_to_string("/proc/kallsyms")?;
+    let text = symbols
+        .lines()
+        .find_map(|line| line.strip_suffix(" T _text"))
+        .and_then(|text| u64::from_str_radix(text, 16).ok())
+        .filter(|text| *text >= START)
+        .ok_or_else(|| Error::other("/proc/kallsyms does not tell where _text is"))?;
+    Ok(text - START)
 }
 
 impl Kcov {
@@ -27,6 +48,7 @@ impl Kcov {
         let text = std::fs::read_to_string(format!("/sys/module/{module}/sections/.text"))?;
         let text =
             u64::from_str_radix(text.trim().trim_start_matches("0x"), 16).map_err(Error::other)?;
+        let text = text.wrapping_sub(moved()?);
         let file = OpenOptions::new()
             .read(true)
             .write(true)
@@ -60,10 +82,10 @@ impl Kcov {
         })
     }
 
-    /// Runs `call`, marks the edges it took in the coverage map, and answers how many blocks it went through.
-    pub fn trace(&self, call: impl FnOnce()) -> usize {
+    /// Runs `call`, marks the edges it took in the coverage map, and answers what it does.
+    pub fn trace<T>(&self, call: impl FnOnce() -> T) -> T {
         self.trace[0].store(0, Ordering::Relaxed);
-        call();
+        let answer = call();
         let count = (self.trace[0].load(Ordering::Relaxed) as usize).min(MOST - 1);
         let mut before = 0;
         for pc in &self.trace[1..=count] {
@@ -76,6 +98,6 @@ impl Kcov {
             crate::cover((block ^ before) as usize);
             before = block >> 1;
         }
-        count
+        answer
     }
 }

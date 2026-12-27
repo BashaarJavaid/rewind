@@ -1,17 +1,17 @@
 //! Mark once, then again and again: let the machine run until it writes to
 //! the harness port, and rewind it.
 
-use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use virtax_vmm::{MarkRequest, RewindRequest, WaitRequest};
 
-use crate::spread;
 use crate::standalone::{Files, Standalone};
+use crate::tally::Tally;
 
-/// The order of the hashes in a state hash (`vmm.proto`, MarkReply).
-const CLASSES: [&str; 5] = ["memory", "cpu", "tsc", "chips", "devices"];
 const HANG: Duration = Duration::from_secs(10);
+/// What of the kernel's log says that the machine is not well.
+pub const WARNINGS: &str =
+    "dmesg | grep -iE 'warn|bug:|oops|stall|lockup|unstable|call trace|hung' | tr '\\n' ';'";
 
 #[derive(clap::Args)]
 pub struct Cycle {
@@ -37,18 +37,6 @@ async fn byte(machine: &mut Standalone) -> Result<u32, String> {
     }
 }
 
-/// The classes whose hashes differ.
-fn differing(mark: &[u8], now: &[u8]) -> Vec<&'static str> {
-    if mark.len() != 32 * CLASSES.len() || now.len() != mark.len() {
-        return vec!["no hash"];
-    }
-    CLASSES
-        .into_iter()
-        .zip(mark.chunks(32).zip(now.chunks(32)))
-        .filter_map(|(class, (mark, now))| (mark != now).then_some(class))
-        .collect()
-}
-
 /// Whether every rewind was exact and the guest went on well.
 pub async fn run(files: &Files, cycle: &Cycle) -> bool {
     let mut machine = Standalone::boot(files).await;
@@ -58,23 +46,14 @@ pub async fn run(files: &Files, cycle: &Cycle) -> bool {
         hash,
         spin_us,
     } = *cycle;
-    // A rewind after the disk was used is refused, so nothing is left to write.
-    let ready = machine
-        .run(
-            "tmpfs",
-            "mount -t tmpfs tmpfs /tmp && cp /rewind-loop /tmp && sync && mount -o remount,ro / && echo mounted",
-        )
-        .await;
-    assert_eq!(ready, "mounted", "the guest is made ready");
+    machine.ready().await;
     machine
         .run(
             "loop",
             &format!("/tmp/rewind-loop {pages} {spin_us} >/dev/null 2>/tmp/errors & echo $!"),
         )
         .await;
-    let warnings =
-        "dmesg | grep -iE 'warn|bug:|oops|stall|lockup|unstable|call trace|hung' | tr '\\n' ';'";
-    let before = machine.run("before", warnings).await;
+    let before = machine.run("before", WARNINGS).await;
     byte(&mut machine).await.expect("the guest's loop begins");
     let began = Instant::now();
     let mark = machine
@@ -90,9 +69,8 @@ pub async fn run(files: &Files, cycle: &Cycle) -> bool {
         if hash { ", hash on" } else { "" }
     );
 
-    let mut wrong: BTreeMap<String, u64> = BTreeMap::new();
-    let mut times: [Vec<u64>; 9] = Default::default();
-    let (mut exact, mut done, mut first) = (0, 0, None);
+    let mut tally = Tally::default();
+    let mut first = None;
     let began = Instant::now();
     let ended = loop {
         let resumed = Instant::now();
@@ -111,7 +89,7 @@ pub async fn run(files: &Files, cycle: &Cycle) -> bool {
             Ok(_) => {}
         }
         let ran = resumed.elapsed().as_micros() as u64;
-        if done == rewinds {
+        if tally.done == rewinds {
             break None;
         }
         let asked = Instant::now();
@@ -127,58 +105,25 @@ pub async fn run(files: &Files, cycle: &Cycle) -> bool {
             Err(status) => break Some(status.message().to_owned()),
         };
         let wall = asked.elapsed().as_micros() as u64;
-        if !reply.refused.is_empty() {
-            break Some(format!("refused: {}", reply.refused));
-        }
-        done += 1;
-        if hash {
-            match differing(&mark.state_hash, &reply.state_hash) {
-                same if same.is_empty() => exact += 1,
-                classes => *wrong.entry(classes.join(" ")).or_default() += 1,
-            }
-        }
-        let micros = reply.micros.unwrap_or_default();
-        let steps = [
-            micros.pause,
-            micros.release,
-            micros.devices,
-            micros.cpu,
-            micros.resume,
-        ];
-        let all = [
-            &steps[..],
-            &[steps.iter().sum(), wall, ran, reply.dirty_pages],
-        ]
-        .concat();
-        for (times, value) in times.iter_mut().zip(all) {
-            times.push(value);
+        if let Err(why) = tally.count(&mark, &reply, wall, ran) {
+            break Some(why);
         }
     };
     let took = began.elapsed();
     if hash {
-        println!("{exact}/{done} exact");
-        for (classes, count) in &wrong {
-            println!("MISMATCH in {classes}: {count} of {done}");
-        }
+        tally.print_exact();
     }
-    println!("{done} rewinds in {took:?}");
-    if !times[0].is_empty() {
-        println!("{:>9} {:>8} {:>8} {:>8}", "us", "median", "p99", "max");
-        let names = [
-            "pause", "release", "devices", "cpu", "resume", "total", "call", "run", "(pages)",
-        ];
-        for (name, times) in names.into_iter().zip(times) {
-            println!("{name:>9} {}", spread(times));
-        }
-    }
-    let mut whole = ended.is_none() && done == rewinds && (!hash || exact == done);
+    println!("{} rewinds in {took:?}", tally.done);
+    let mut whole =
+        ended.is_none() && tally.done == rewinds && (!hash || tally.exact == tally.done);
+    tally.print_times();
     match ended {
         Some(why) => println!("ENDED: {why}"),
         None => {
             println!(
                 "after the last rewind the guest found its counter and every page as at the mark"
             );
-            let after = machine.run("after", warnings).await;
+            let after = machine.run("after", WARNINGS).await;
             let slept = machine.run("slept", "a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$(cut -d. -f1 /proc/uptime); echo $((b - a)) s of sleep, loop alive: $(pidof rewind-loop | wc -w), errors: $(wc -c </tmp/errors)").await;
             match after == before {
                 true => println!("guest: no new warning in its log, {slept}"),
@@ -190,10 +135,7 @@ pub async fn run(files: &Files, cycle: &Cycle) -> bool {
         }
     }
     if !whole {
-        let console = machine.console();
-        let tail: Vec<_> = console.lines().rev().take(25).collect();
-        println!("--- the end of the console");
-        tail.iter().rev().for_each(|line| println!("{line}"));
+        machine.print_console();
     }
     machine.end().await;
     whole

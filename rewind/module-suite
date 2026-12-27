@@ -1,0 +1,57 @@
+#!/bin/bash
+# The host module's own memory suite (worker/kernel/tests/memory), as upstream's worker/kernel/try/in-vm runs it, but in
+# a Virtax machine and not in QEMU's: the module under test is loaded in that machine and never on this host.
+#   rewind/module-suite TREE [hooks|shipped]     shipped: without its test hooks, of the checkout SOURCE (this)
+#   VIRTAX_TRY_FILTER=NAME                        only the tests whose name has NAME
+# Then times a release with that module, as `rewind/run memory` does.
+# TREE is a stock kernel of 6.17 or later as worker/kernel/try/stock-kernel lays one out: vmlinuz, and linux/ its headers.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repository=$PWD
+tree=$(cd "$1" && pwd)
+release=$(cat "$tree/linux/include/config/kernel.release")
+if [ "${2:-hooks}" = shipped ]; then
+    build=$PWD/target/module-shipped${SOURCE:+-stock}
+    said=$(cd "${SOURCE:-.}" && VIRTAX_KERNEL_HEADERS=$tree/linux CARGO_TARGET_DIR=$build \
+        cargo build --package virtax-host-module --message-format=json)
+    VIRTAX_TRY_MODULE=$(sed -n 's/.*"build-script-executed".*worker\/kernel.*"out_dir":"\([^"]*\)".*/\1/p' <<<"$said" | tail -1)/module/virtax_host.ko
+    export VIRTAX_TRY_MODULE
+fi
+# shellcheck source=/dev/null
+. worker/kernel/try/gate-module
+choose_module
+unset CARGO_TARGET_DIR VIRTAX_KERNEL_HEADERS VIRTAX_MODULE_TEST_HOOKS
+
+root=$(mktemp -d "${TMPDIR:-/tmp}/module-suite.XXXXXX")
+trap 'rm -rf "$root"' EXIT
+mkdir "$root/tree"
+tar -xzf "${FILES:-$HOME/virtax-try}/alpine.tar.gz" -C "$root/tree"
+cp "$module" "$root/tree/virtax_host.ko"
+cp "$test" "$root/tree/memory-test"
+cargo build --quiet --release --manifest-path rewind/Cargo.toml --target-dir "$PWD/target/rewind"
+strip -o "$root/tree/rewind" target/rewind/release/rewind
+for library in $(ldd "$test" target/rewind/release/rewind | grep -o '/[^ ]*\.so[^ ]*' | sort -u); do
+    mkdir -p "$root/tree$(dirname "$library")"
+    cp -L "$library" "$root/tree$library"
+done
+cat >"$root/tree/init" <<INIT
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+# Tests map its devices to run from; a kernel that mounts it by itself may forbid that.
+mount -t devtmpfs dev /dev 2>/dev/null || mount -o remount,exec /dev
+mount -t tmpfs tmp /tmp
+mkdir -p /disk
+insmod /virtax_host.ko && echo "virtax-guest: up, \$(grep virtax /proc/modules)"
+VIRTAX_TRY_FREEZE_MIB=512 VIRTAX_TRY_QUIET=1 VIRTAX_TRY_DIR=/tmp VIRTAX_TRY_AWAY_DIR=/disk \
+    /memory-test --ignored --nocapture --test-threads 1 ${VIRTAX_TRY_FILTER:-} ${skips[*]} && echo "suite: the tests passed"
+/rewind memory
+rmmod virtax_host && echo "suite: unloaded"
+dmesg | grep -iE "bug:|warn|oops|lockdep|circular|call trace" | tail -n 20
+echo "suite: over"
+exec sleep 1000000
+INIT
+chmod 755 "$root/tree/init"
+mkfs.ext4 -q -F -d "$root/tree" "$root/root.ext4" 5G
+FILES=$root KERNEL=$tree/vmlinuz ASSETS='' rewind/run suite --mib 3072 | tee "$root/log"
+hooked_as_listed "$root/log"

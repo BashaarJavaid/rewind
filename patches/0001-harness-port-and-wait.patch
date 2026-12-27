@@ -1,7 +1,8 @@
 A port for a harness inside the machine, and the order that waits for it.
 
 One byte written to I/O port 0x700 inside the machine is one exit to the vmm,
-kept until the order Wait is asked for it.
+kept until the order Wait is asked for it. Wait holds no lock while it waits,
+and takes a byte only as it answers; a rewind drops what was not asked for.
 
 diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
 index be41a8a..285e949 100644
@@ -27,29 +28,28 @@ index be41a8a..285e949 100644
    bool traces = 1;
    bool logs = 2;
 diff --git a/worker/vmm/src/orders.rs b/worker/vmm/src/orders.rs
-index a9b97a6..dbfc716 100644
+index a9b97a6..6794433 100644
 --- a/worker/vmm/src/orders.rs
 +++ b/worker/vmm/src/orders.rs
-@@ -1609,6 +1609,25 @@ impl vmm_server::Vmm for Orders {
+@@ -1609,6 +1609,24 @@ impl vmm_server::Vmm for Orders {
          Ok(Response::new(Box::pin(stream)))
      }
  
-+    /// Not on a thread of its own, as the other orders are: it is asked once
-+    /// an input, and nothing is held while it waits.
 +    async fn wait(
 +        &self,
 +        _request: Request<proto::WaitRequest>,
 +    ) -> Result<Response<proto::WaitReply>, Status> {
-+        let said = match &*lock(&self.shared.holding) {
-+            Holding::Busy(held) if held.ending => return Err(ending()),
-+            Holding::Busy(held) => held
-+                .vm
-+                .as_ref()
-+                .ok_or_else(|| wrong_phase(held.phase))?
-+                .said(),
-+            Holding::Spare => return Err(unoccupied()),
-+        };
-+        let byte = said.lock().await.recv().await.ok_or_else(ending)?;
++        let said = self
++            .blocking(|shared| match &*lock(&shared.holding) {
++                Holding::Busy(held) if held.ending => Err(ending()),
++                Holding::Busy(held) => match &held.vm {
++                    Some(vm) => Ok(vm.said()),
++                    None => Err(wrong_phase(held.phase)),
++                },
++                Holding::Spare => Err(unoccupied()),
++            })
++            .await?;
++        let byte = said.next().await.ok_or_else(ending)?;
 +        Ok(Response::new(proto::WaitReply { byte: byte.into() }))
 +    }
 +
@@ -58,15 +58,16 @@ index a9b97a6..dbfc716 100644
          request: Request<proto::GainRequest>,
 diff --git a/worker/vmm/src/vm/harness.rs b/worker/vmm/src/vm/harness.rs
 new file mode 100644
-index 0000000..170dbb3
+index 0000000..ce0d299
 --- /dev/null
 +++ b/worker/vmm/src/vm/harness.rs
-@@ -0,0 +1,58 @@
-+use std::sync::Arc;
+@@ -0,0 +1,134 @@
++use std::collections::VecDeque;
++use std::sync::{Arc, Mutex};
 +
-+use tokio::sync::mpsc;
++use tokio::sync::Notify;
 +
-+use super::bus::Device;
++use super::bus::{Device, lock};
 +
 +/// The port a harness inside the machine writes, a byte for each thing it
 +/// says. Nothing else of the machine's lies here, and Linux gives its own
@@ -77,15 +78,50 @@ index 0000000..170dbb3
 +/// that writes on and on with nobody waiting loses them, and takes no memory.
 +const UNHEARD: usize = 64;
 +
-+pub type Said = Arc<tokio::sync::Mutex<mpsc::Receiver<u8>>>;
-+
-+pub struct Port {
-+    say: mpsc::Sender<u8>,
++#[derive(Default)]
++struct Unheard {
++    bytes: VecDeque<u8>,
++    /// The machine is gone: nothing more is said.
++    over: bool,
 +}
 +
-+pub fn port() -> (Port, Said) {
-+    let (say, said) = mpsc::channel(UNHEARD);
-+    (Port { say }, Arc::new(tokio::sync::Mutex::new(said)))
++/// What a harness said and nobody waited for yet.
++#[derive(Default)]
++pub struct Said {
++    unheard: Mutex<Unheard>,
++    more: Notify,
++}
++
++impl Said {
++    /// The next byte said, once there is one; none once the machine is gone.
++    /// Dropped while it waits, it has taken none.
++    pub async fn next(&self) -> Option<u8> {
++        loop {
++            let more = self.more.notified();
++            {
++                let mut unheard = lock(&self.unheard);
++                if let Some(byte) = unheard.bytes.pop_front() {
++                    return Some(byte);
++                }
++                if unheard.over {
++                    return None;
++                }
++            }
++            more.await;
++        }
++    }
++
++    /// Lets go of what was said and not heard, whoever waits for it.
++    pub fn forget(&self) {
++        lock(&self.unheard).bytes.clear();
++    }
++}
++
++pub struct Port(Arc<Said>);
++
++pub fn port() -> (Port, Arc<Said>) {
++    let said = Arc::new(Said::default());
++    (Port(said.clone()), said)
 +}
 +
 +impl Device for Port {
@@ -98,30 +134,70 @@ index 0000000..170dbb3
 +    /// for that thread.
 +    fn write(&mut self, _offset: u64, data: &[u8]) {
 +        for byte in data {
-+            let _ = self.say.try_send(*byte);
++            let mut unheard = lock(&self.0.unheard);
++            if unheard.bytes.len() < UNHEARD {
++                unheard.bytes.push_back(*byte);
++                self.0.more.notify_one();
++            }
 +        }
++    }
++}
++
++impl Drop for Port {
++    fn drop(&mut self) {
++        lock(&self.0.unheard).over = true;
++        self.0.more.notify_waiters();
 +    }
 +}
 +
 +#[cfg(test)]
 +mod tests {
++    use std::time::Duration;
++
 +    use super::*;
 +
-+    #[test]
-+    fn bytes_are_heard_in_order_and_a_full_port_does_not_wait() {
++    #[tokio::test]
++    async fn bytes_are_heard_in_order_and_a_full_port_does_not_wait() {
 +        let (mut port, said) = port();
 +        for byte in 0..=u8::MAX {
 +            port.write(0, &[byte]);
 +        }
-+        let mut said = said.try_lock().unwrap();
 +        for byte in 0..u8::try_from(UNHEARD).unwrap() {
-+            assert_eq!(said.try_recv().unwrap(), byte);
++            assert_eq!(said.next().await, Some(byte));
 +        }
-+        assert!(said.try_recv().is_err());
++        drop(port);
++        assert_eq!(said.next().await, None);
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn who_waits_across_a_rewind_hears_only_what_is_said_after_it() {
++        let (mut port, said) = port();
++        let waiting = tokio::spawn({
++            let said = said.clone();
++            async move { said.next().await }
++        });
++        tokio::task::yield_now().await;
++        port.write(0, &[1]);
++        said.forget();
++        tokio::task::yield_now().await;
++        assert!(!waiting.is_finished());
++        port.write(0, &[2]);
++        assert_eq!(waiting.await.unwrap(), Some(2));
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn who_gives_up_waiting_takes_no_byte_along() {
++        let (mut port, said) = port();
++        for _ in 0..2 {
++            let gave_up = tokio::time::timeout(Duration::from_secs(1), said.next()).await;
++            assert!(gave_up.is_err());
++        }
++        port.write(0, &[7]);
++        assert_eq!(said.next().await, Some(7));
 +    }
 +}
 diff --git a/worker/vmm/src/vm/mod.rs b/worker/vmm/src/vm/mod.rs
-index 3dffeea..810b1cf 100644
+index 3dffeea..8f80138 100644
 --- a/worker/vmm/src/vm/mod.rs
 +++ b/worker/vmm/src/vm/mod.rs
 @@ -1,6 +1,7 @@
@@ -136,7 +212,7 @@ index 3dffeea..810b1cf 100644
      memory: Option<Arc<Plugged>>,
      told: tokio::sync::watch::Receiver<u64>,
      given: Arc<virtio::balloon::Given>,
-+    said: harness::Said,
++    said: Arc<harness::Said>,
      kernel: bool,
      reporting: bool,
      /// How long the last pause took, from the order until every processor
@@ -144,7 +220,7 @@ index 3dffeea..810b1cf 100644
      hotplug: Arc<Hotplug>,
      presence: Arc<Presence>,
      clock: Arc<Mutex<arch::Clock>>,
-+    said: harness::Said,
++    said: Arc<harness::Said>,
      gate: Arc<Gate>,
      buses: Arc<Buses>,
      endings: UnboundedSender<Ending>,
@@ -186,7 +262,7 @@ index 3dffeea..810b1cf 100644
      }
  
 +    /// What a harness inside the machine says at its port.
-+    pub fn said(&self) -> harness::Said {
++    pub fn said(&self) -> Arc<harness::Said> {
 +        self.said.clone()
 +    }
 +

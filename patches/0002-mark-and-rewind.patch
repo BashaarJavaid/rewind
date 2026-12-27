@@ -4,200 +4,14 @@ Mark freezes the machine's memory in the host module and keeps what Save reads
 of the rest. Rewind gives the pages written since back to the module (`holds`,
 then RELEASE; never `written`), sets the processor, the clocks and the
 interrupt chips back on the VM they are in, and lets the machine run on without
-the notification a resumed one gets. What cannot be put back refuses the rewind
-before anything is changed. Asked for a hash, both answer with one each of the
-memory, processor, TSC, chips and devices. x86-64, one processor, no net.
+the notification a resumed one gets. What cannot be put back refuses the mark
+or the rewind before anything is changed; a rewind that fails part way leaves a
+machine that can only be stopped. Asked for a hash, both answer with one each
+of the memory, processor, TSC, chips and devices. x86-64, one processor, no net.
 
-diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
-+index be41a8a..285e949 100644
-+--- a/worker/vmm/proto/virtax/vmm/vmm.proto
-++++ b/worker/vmm/proto/virtax/vmm/vmm.proto
-+@@ -25,9 +25,18 @@ service Vmm {
-+   rpc Call(stream CallRequest) returns (stream Characters);
-+   rpc Gain(GainRequest) returns (Busy);
-+   rpc Seen(SeenRequest) returns (Seen);
-++  // Answers with the next byte a harness inside the machine writes to its
-++  // port, once it writes one; bytes nobody waited for are answered first.
-++  rpc Wait(WaitRequest) returns (WaitReply);
-+   rpc Telemetry(TelemetryRequest) returns (stream TelemetryBatch);
-+ }
-+ 
-++message WaitRequest {}
-++
-++message WaitReply {
-++  uint32 byte = 1;
-++}
-++
-+ message TelemetryRequest {
-+   bool traces = 1;
-+   bool logs = 2;
-+diff --git a/worker/vmm/src/orders.rs b/worker/vmm/src/orders.rs
-+index a9b97a6..dbfc716 100644
-+--- a/worker/vmm/src/orders.rs
-++++ b/worker/vmm/src/orders.rs
-+@@ -1609,6 +1609,25 @@ impl vmm_server::Vmm for Orders {
-+         Ok(Response::new(Box::pin(stream)))
-+     }
-+ 
-++    /// Not on a thread of its own, as the other orders are: it is asked once
-++    /// an input, and nothing is held while it waits.
-++    async fn wait(
-++        &self,
-++        _request: Request<proto::WaitRequest>,
-++    ) -> Result<Response<proto::WaitReply>, Status> {
-++        let said = match &*lock(&self.shared.holding) {
-++            Holding::Busy(held) if held.ending => return Err(ending()),
-++            Holding::Busy(held) => held
-++                .vm
-++                .as_ref()
-++                .ok_or_else(|| wrong_phase(held.phase))?
-++                .said(),
-++            Holding::Spare => return Err(unoccupied()),
-++        };
-++        let byte = said.lock().await.recv().await.ok_or_else(ending)?;
-++        Ok(Response::new(proto::WaitReply { byte: byte.into() }))
-++    }
-++
-+     async fn gain(
-+         &self,
-+         request: Request<proto::GainRequest>,
-+diff --git a/worker/vmm/src/vm/harness.rs b/worker/vmm/src/vm/harness.rs
-+new file mode 100644
-+index 0000000..170dbb3
-+--- /dev/null
-++++ b/worker/vmm/src/vm/harness.rs
-+@@ -0,0 +1,58 @@
-++use std::sync::Arc;
-++
-++use tokio::sync::mpsc;
-++
-++use super::bus::Device;
-++
-++/// The port a harness inside the machine writes, a byte for each thing it
-++/// says. Nothing else of the machine's lies here, and Linux gives its own
-++/// devices none below 0x1000 (PCIBIOS_MIN_IO, arch/x86/include/asm/pci.h).
-++pub const PORT: u64 = 0x700;
-++
-++/// More bytes than a harness says before it waits for the host: a machine
-++/// that writes on and on with nobody waiting loses them, and takes no memory.
-++const UNHEARD: usize = 64;
-++
-++pub type Said = Arc<tokio::sync::Mutex<mpsc::Receiver<u8>>>;
-++
-++pub struct Port {
-++    say: mpsc::Sender<u8>,
-++}
-++
-++pub fn port() -> (Port, Said) {
-++    let (say, said) = mpsc::channel(UNHEARD);
-++    (Port { say }, Arc::new(tokio::sync::Mutex::new(said)))
-++}
-++
-++impl Device for Port {
-++    /// A harness finds the port by it: a port that nothing answers reads 0xff.
-++    fn read(&mut self, _offset: u64, data: &mut [u8]) {
-++        data.fill(0);
-++    }
-++
-++    /// Runs on the processor's own thread, so it never waits: a pause waits
-++    /// for that thread.
-++    fn write(&mut self, _offset: u64, data: &[u8]) {
-++        for byte in data {
-++            let _ = self.say.try_send(*byte);
-++        }
-++    }
-++}
-++
-++#[cfg(test)]
-++mod tests {
-++    use super::*;
-++
-++    #[test]
-++    fn bytes_are_heard_in_order_and_a_full_port_does_not_wait() {
-++        let (mut port, said) = port();
-++        for byte in 0..=u8::MAX {
-++            port.write(0, &[byte]);
-++        }
-++        let mut said = said.try_lock().unwrap();
-++        for byte in 0..u8::try_from(UNHEARD).unwrap() {
-++            assert_eq!(said.try_recv().unwrap(), byte);
-++        }
-++        assert!(said.try_recv().is_err());
-++    }
-++}
-+diff --git a/worker/vmm/src/vm/mod.rs b/worker/vmm/src/vm/mod.rs
-+index 3dffeea..810b1cf 100644
-+--- a/worker/vmm/src/vm/mod.rs
-++++ b/worker/vmm/src/vm/mod.rs
-+@@ -1,6 +1,7 @@
-+ pub mod arch;
-+ pub mod bus;
-+ pub mod comeback;
-++pub mod harness;
-+ pub mod hotplug;
-+ pub mod interrupts;
-+ pub mod memory;
-+@@ -107,6 +108,7 @@ pub struct Vm {
-+     memory: Option<Arc<Plugged>>,
-+     told: tokio::sync::watch::Receiver<u64>,
-+     given: Arc<virtio::balloon::Given>,
-++    said: harness::Said,
-+     kernel: bool,
-+     reporting: bool,
-+     /// How long the last pause took, from the order until every processor
-+@@ -667,6 +669,7 @@ struct Built {
-+     hotplug: Arc<Hotplug>,
-+     presence: Arc<Presence>,
-+     clock: Arc<Mutex<arch::Clock>>,
-++    said: harness::Said,
-+     gate: Arc<Gate>,
-+     buses: Arc<Buses>,
-+     endings: UnboundedSender<Ending>,
-+@@ -878,6 +881,8 @@ impl Built {
-+             &vm,
-+         );
-+         arch::firmware_devices(&mut ports, &fittings.boot);
-++        let (port, said) = harness::port();
-++        ports.insert(harness::PORT, 1, bus::shared(port));
-+         mmio.insert(
-+             arch::HOTPLUG,
-+             hotplug::SIZE,
-+@@ -925,6 +930,7 @@ impl Built {
-+             hotplug,
-+             presence,
-+             clock,
-++            said,
-+             gate,
-+             buses,
-+             endings,
-+@@ -1025,6 +1031,7 @@ impl Built {
-+             hotplug,
-+             presence,
-+             clock,
-++            said,
-+             gate,
-+             buses,
-+             endings,
-+@@ -1132,6 +1139,7 @@ impl Built {
-+             memory,
-+             told,
-+             given,
-++            said,
-+             kernel,
-+             reporting,
-+         })
-+@@ -1279,6 +1287,11 @@ impl Vm {
-+         }
-+     }
-+ 
-++    /// What a harness inside the machine says at its port.
-++    pub fn said(&self) -> harness::Said {
-++        self.said.clone()
-++    }
-++
-+     pub fn given_back(&self) -> u64 {
-+         self.given.bytes()
-+     }
+Machines are no longer offered KVM's asynchronous page faults, whose ends KVM
+writes to the machine's memory at an instant of its own.
+
 diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
 index 285e949..da3409d 100644
 --- a/worker/vmm/proto/virtax/vmm/vmm.proto
@@ -276,15 +90,33 @@ index 285e949..da3409d 100644
    bool traces = 1;
    bool logs = 2;
 diff --git a/worker/vmm/src/orders.rs b/worker/vmm/src/orders.rs
-index dbfc716..0844b8c 100644
+index 6794433..9915a1a 100644
 --- a/worker/vmm/src/orders.rs
 +++ b/worker/vmm/src/orders.rs
-@@ -611,6 +611,38 @@ impl Orders {
+@@ -280,6 +280,17 @@ fn blocks_lost(lost: &[String]) -> Status {
+     ))
+ }
+ 
++/// Fails for a machine that a rewind changed in part: it is neither where it
++/// was nor at its mark, so it is not let run on and no state of it is taken.
++fn torn(vm: &Vm) -> Result<(), Status> {
++    match vm.torn() {
++        None => Ok(()),
++        Some(why) => Err(Status::data_loss(format!(
++            "the machine can only be stopped: a rewind failed part way: {why}"
++        ))),
++    }
++}
++
+ fn cannot_start(why: String) -> Status {
+     failure(
+         Code::Unavailable,
+@@ -611,6 +622,42 @@ impl Orders {
              .map_err(|error| Status::internal(format!("an order failed: {error}")))?
      }
  
 +    /// Runs `work`, which stops the running machine and lets it go on again;
-+    /// a machine it fails on part way is not let go on, and stays paused.
++    /// a machine it leaves held, or put back only in part, stays paused.
 +    #[cfg(target_arch = "x86_64")]
 +    async fn rewinding<T: Send + 'static>(
 +        &self,
@@ -302,15 +134,19 @@ index dbfc716..0844b8c 100644
 +            let (Phase::Running, Some(vm)) = (held.phase, &held.vm) else {
 +                return Err(wrong_phase(held.phase));
 +            };
-+            let why = match work(vm) {
++            let failed = match work(vm) {
 +                Ok(done) => return Ok(Response::new(done)),
 +                Err(Failed::Refused(why)) => return Err(Status::failed_precondition(why)),
-+                Err(Failed::Broken(error)) => format!("{error:#}"),
++                Err(Failed::Held(why)) => Status::unavailable(why),
++                Err(Failed::Torn(why)) => {
++                    vm.tear(why);
++                    torn(vm).err().unwrap_or_else(|| Status::internal("torn"))
++                }
 +            };
-+            tracing::error!(machine = %held.machine.id, error = why, "the machine is neither where it was nor at its mark: it stays paused");
++            tracing::error!(machine = %held.machine.id, error = failed.message(), "the machine stays paused after a rewind");
 +            held.phase = Phase::Paused;
 +            shared.publish(&holding);
-+            Err(Status::internal(why))
++            Err(failed)
 +        })
 +        .await
 +    }
@@ -318,7 +154,23 @@ index dbfc716..0844b8c 100644
      async fn politely(&self, grace: Duration) -> Result<Option<Response<proto::Busy>>, Status> {
          let run = self
              .blocking(move |shared| {
-@@ -1451,6 +1483,32 @@ impl vmm_server::Vmm for Orders {
+@@ -1395,6 +1442,7 @@ impl vmm_server::Vmm for Orders {
+             let (Phase::Paused, Some(vm)) = (held.phase, &held.vm) else {
+                 return Err(wrong_phase(held.phase));
+             };
++            torn(vm)?;
+             if let Err(lost) = vm.resume() {
+                 shared.publish(&holding);
+                 return Err(blocks_lost(&lost));
+@@ -1422,6 +1470,7 @@ impl vmm_server::Vmm for Orders {
+             let (Phase::Paused, Some(vm)) = (held.phase, &held.vm) else {
+                 return Err(wrong_phase(held.phase));
+             };
++            torn(vm)?;
+             let started = std::time::Instant::now();
+             let (mut state, mut steps) = vm
+                 .save_timed()
+@@ -1451,6 +1500,32 @@ impl vmm_server::Vmm for Orders {
          .await
      }
  
@@ -351,12 +203,40 @@ index dbfc716..0844b8c 100644
      async fn seen(
          &self,
          _request: Request<proto::SeenRequest>,
+diff --git a/worker/vmm/src/vm/arch/x86_64/cpu.rs b/worker/vmm/src/vm/arch/x86_64/cpu.rs
+index c0564c5..8b49276 100644
+--- a/worker/vmm/src/vm/arch/x86_64/cpu.rs
++++ b/worker/vmm/src/vm/arch/x86_64/cpu.rs
+@@ -13,6 +13,11 @@ const HTT: u32 = 1 << 28;
+ const OSXSAVE: u32 = 1 << 27;
+ const APIC: u32 = 1 << 9;
+ const OSPKE: u32 = 1 << 4;
++/// The leaf of what KVM offers a kernel that knows it, and of that its page
++/// faults ended later (KVM_FEATURE_ASYNC_PF, _VMEXIT and _INT): one asked for
++/// before a rewind would end after it, in a machine that never asked.
++const KVM_FEATURES: u32 = 0x4000_0001;
++const ASYNC_PF: u32 = 1 << 4 | 1 << 10 | 1 << 14;
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum Register {
+@@ -91,6 +96,11 @@ fn width(count: u32) -> u32 {
+ pub fn cpuid(kvm: &Kvm, id: u32, count: u32) -> anyhow::Result<CpuId> {
+     let mut cpuid = kvm.get_supported_cpuid(KVM_MAX_CPUID_ENTRIES)?;
+     place(cpuid.as_mut_slice(), id, count);
++    for entry in cpuid.as_mut_slice() {
++        if entry.function == KVM_FEATURES {
++            entry.eax &= !ASYNC_PF;
++        }
++    }
+     Ok(cpuid)
+ }
+ 
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
 new file mode 100644
-index 0000000..d84fa48
+index 0000000..de0e05b
 --- /dev/null
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,381 @@
 +//! Setting a machine's processor, interrupt controllers and clocks back on
 +//! the processor and VM it runs on, as often as asked. `state.rs` sets the
 +//! same state into ones made for it; what differs here is what KVM takes only
@@ -364,7 +244,7 @@ index 0000000..d84fa48
 +
 +use kvm_bindings::{
 +    KVM_VCPU_TSC_CTRL, KVM_VCPU_TSC_OFFSET, Msrs, kvm_clock_data, kvm_device_attr, kvm_irqchip,
-+    kvm_msr_entry, kvm_xsave,
++    kvm_msr_entry, kvm_sregs, kvm_xsave,
 +};
 +use kvm_ioctls::{VcpuFd, VmFd};
 +use vmm_sys_util::ioctl::ioctl_with_ref;
@@ -378,6 +258,32 @@ index 0000000..d84fa48
 +/// Hyper-V's processor run time: KVM answers how long the host's thread that
 +/// asks has run, which is nothing of the machine's.
 +const RUN_TIME: u32 = 0x4000_0010;
++
++/// The MSRs KVM keeps for a processor and does not list, and so no saved
++/// state has: how memory is cached (the MTRRs) and the machine check banks.
++const UNLISTED: [std::ops::Range<u32>; 7] = [
++    0x200..0x220, // MTRRphysBase and MTRRphysMask
++    0x250..0x251, // MTRRfix64K
++    0x258..0x25a, // MTRRfix16K
++    0x268..0x270, // MTRRfix4K
++    0x280..0x2a0, // MCi_CTL2
++    0x2ff..0x300, // MTRRdefType
++    0x400..0x480, // MCi_CTL, STATUS, ADDR and MISC
++];
++
++const ASYNC_PF: u32 = 0x4b56_4d02;
++const EFER: u32 = 0xc000_0080;
++const EFER_SVME: u64 = 1 << 12;
++const CR4_VMXE: u64 = 1 << 13;
++const CETS: [u32; 2] = [0x6a0, 0x6a2]; // U_CET, S_CET
++const SHADOW_STACK: u64 = 1;
++const LVT_TIMER: usize = 0x320;
++const TIMER_COUNT: usize = 0x380;
++
++/// How close together the host's clock is read before and after KVM's is
++/// read or set, in ns: that is how well the KVM clock's instant is known.
++pub const CLOCK_WITHIN: u64 = 20_000;
++const CLOCK_TRIES: usize = 100;
 +
 +ioctl_iow_nr!(KVM_SET_DEVICE_ATTR, 0xae, 0xe1, kvm_device_attr);
 +ioctl_iow_nr!(KVM_GET_DEVICE_ATTR, 0xae, 0xe2, kvm_device_attr);
@@ -398,33 +304,73 @@ index 0000000..d84fa48
 +    Ok(())
 +}
 +
-+/// Sets back the MSRs that changed since `saved`, but for the clocks and the
-+/// TSC deadline. An unchanged one is not written: KVM acts on a write, and
-+/// writes the machine's memory on some (its wall clock's), which is also why
-+/// this comes before the memory is put back.
-+pub fn restore_msrs_live(
-+    vcpu: &VcpuFd,
-+    saved: &saved::Processor,
-+    host: &Host,
-+) -> anyhow::Result<()> {
-+    let now = read_msrs(vcpu, &host.msrs)?;
++/// Every MSR KVM keeps for the processor and lets be read, those it does not
++/// list among them.
++pub fn all_msrs(vcpu: &VcpuFd, host: &Host) -> anyhow::Result<Vec<kvm_msr_entry>> {
++    let listed = host.msrs.iter().copied();
++    let all: Vec<_> = listed.chain(UNLISTED.into_iter().flatten()).collect();
++    read_msrs(vcpu, &all)
++}
++
++/// The MSRs of `then`, as they are now.
++pub fn same_msrs(vcpu: &VcpuFd, then: &[kvm_msr_entry]) -> anyhow::Result<Vec<kvm_msr_entry>> {
++    let indices: Vec<_> = then.iter().map(|msr| msr.index).collect();
++    let now = read_msrs(vcpu, &indices)?;
 +    anyhow::ensure!(
-+        now.len() == saved.msrs.len(),
++        now.len() == then.len(),
 +        "the processor has {} MSRs where it had {}",
 +        now.len(),
-+        saved.msrs.len()
++        then.len()
 +    );
++    Ok(now)
++}
++
++/// Why a processor cannot be put back to what `state` and `msrs` hold of it:
++/// it has more that this does not know how to put back.
++pub fn unfit(
++    state: &saved::Processor,
++    msrs: &[kvm_msr_entry],
++) -> anyhow::Result<Option<&'static str>> {
++    let msr = |index| {
++        msrs.iter()
++            .find(|msr| msr.index == index)
++            .map_or(0, |msr| msr.data)
++    };
++    let sregs: kvm_sregs = read(&state.sregs, "special registers")?;
++    let register = |at: usize| {
++        let bytes = state.lapic.get(at..at + 4).and_then(<[u8]>::first_chunk);
++        u32::from_le_bytes(*bytes.unwrap_or(&[0; 4]))
++    };
++    let by_deadline = (register(LVT_TIMER) >> 17) & 3 == 2;
++    Ok(if msr(ASYNC_PF) & 1 != 0 {
++        Some("its kernel takes page faults that KVM ends later, as one started by another vmm may")
++    } else if CETS.iter().any(|&index| msr(index) & SHADOW_STACK != 0) {
++        Some("its processor is on a shadow stack")
++    } else if msr(EFER) & EFER_SVME != 0 || sregs.cr4 & CR4_VMXE != 0 {
++        Some("its kernel is ready to run machines of its own")
++    } else if !by_deadline && register(TIMER_COUNT) != 0 {
++        Some("its processor's timer counts down by itself, not to a TSC deadline")
++    } else {
++        None
++    })
++}
++
++/// Sets back the MSRs that changed since they were `then`, but for the clocks
++/// and the TSC deadline. An unchanged one is not written: KVM acts on a
++/// write, and writes the machine's memory on some (its wall clock's), which
++/// is also why this comes before the memory is put back.
++pub fn restore_msrs_live(
++    vcpu: &VcpuFd,
++    then: &[kvm_msr_entry],
++    now: &[kvm_msr_entry],
++) -> anyhow::Result<()> {
 +    let changed: Vec<_> = now
 +        .iter()
-+        .zip(&saved.msrs)
++        .zip(then)
 +        .filter(|(now, then)| {
 +            now.data != then.data && now.index != TSC_DEADLINE && !runs_on(now.index)
 +        })
-+        .map(|(_, then)| kvm_msr_entry {
-+            index: then.index,
-+            data: then.data,
-+            ..Default::default()
-+        })
++        .map(|(_, then)| *then)
 +        .collect();
 +    set_msrs(vcpu, &changed)
 +}
@@ -441,10 +387,11 @@ index 0000000..d84fa48
 +    unsafe { vcpu.set_xsave(&xsave) }?;
 +    vcpu.set_xcrs(&read(&saved.xcrs, "extended control registers")?)?;
 +    vcpu.set_debug_regs(&read(&saved.debug_regs, "debug registers")?)?;
-+    // Twice: KVM works the processor's priority out from the interrupt it
-+    // remembers in service before it takes in those given (lapic.c,
-+    // kvm_apic_set_state), so once is wrong when the processor was held in
-+    // one and is right only from the second on.
++    // Twice: KVM works the processor's priority (PPR) out before it counts
++    // the interrupts in service that it was given (kvm_apic_set_state in
++    // lapic.c), so after the first the register reads as if none were. It is
++    // short-lived, as KVM works it out again before it next delivers one; the
++    // second only has it read here as it did at the mark.
 +    let lapic = read(&saved.lapic, "local APIC")?;
 +    vcpu.set_lapic(&lapic)?;
 +    vcpu.set_lapic(&lapic)?;
@@ -489,18 +436,20 @@ index 0000000..d84fa48
 +}
 +
 +impl Clocks {
++    /// Refused when the machine's TSC runs at another rate than the host's,
++    /// as one does that was carried here from another host: the offset alone
++    /// does not say what it reads.
 +    pub fn of(vm: &VmFd, vcpu: &VcpuFd) -> anyhow::Result<Self> {
-+        let before = raw()?;
-+        let kvm = vm.get_clock()?.clock;
-+        let after = raw()?;
++        anyhow::ensure!(
++            counts_as_host(vcpu)?,
++            "the machine's TSC runs at another rate than this host's"
++        );
++        let (kvm, raw) = closely(|| Ok(vm.get_clock()?.clock))?;
 +        let tsc = host_tsc();
 +        Ok(Self {
 +            tsc: tsc.wrapping_add(offset(vcpu)?),
 +            kvm,
-+            at: Instant {
-+                tsc,
-+                raw: (before, after),
-+            },
++            at: Instant { tsc, raw },
 +        })
 +    }
 +
@@ -508,47 +457,62 @@ index 0000000..d84fa48
 +    /// its offset: a write of its MSR close to the last one's value is taken
 +    /// for an attempt to synchronise processors, and changes nothing.
 +    pub fn set(&mut self, vm: &VmFd, vcpu: &VcpuFd) -> anyhow::Result<()> {
-+        let before = raw()?;
-+        vm.set_clock(&kvm_clock_data {
++        let back = kvm_clock_data {
 +            clock: self.kvm,
 +            ..Default::default()
-+        })?;
-+        let after = raw()?;
++        };
++        let ((), raw) = closely(|| Ok(vm.set_clock(&back)?))?;
 +        let tsc = host_tsc();
 +        set_offset(vcpu, self.tsc.wrapping_sub(tsc))?;
-+        self.at = Instant {
-+            tsc,
-+            raw: (before, after),
-+        };
++        self.at = Instant { tsc, raw };
 +        Ok(())
 +    }
 +
 +    /// What the TSC and the KVM clock, as KVM has them now, read at the
 +    /// instant they were last set: the mark's own numbers when they were set
-+    /// right. The TSC's is exact. KVM does not say when it reads its clock,
-+    /// so that one is the mark's when the mark's lies within the few
-+    /// microseconds that the reads around it leave open.
++    /// right. The TSC's is exact. KVM does not say when it reads or sets its
++    /// clock, so that one is the mark's when the mark's lies within what the
++    /// reads around both leave open: at most twice [`CLOCK_WITHIN`].
 +    pub fn shown(&self, vm: &VmFd, vcpu: &VcpuFd) -> anyhow::Result<(u64, u64)> {
-+        let offset = offset(vcpu)?;
-+        let before = host_tsc();
-+        let read = read_msrs(vcpu, &[TSC])?
-+            .first()
-+            .map(|msr| msr.data.wrapping_sub(offset));
 +        anyhow::ensure!(
-+            read.is_some_and(|tsc| (before..=host_tsc()).contains(&tsc)),
++            counts_as_host(vcpu)?,
 +            "the machine's TSC is not the host's and an offset"
 +        );
-+        let from = raw()?;
-+        let clock = vm.get_clock()?.clock;
-+        let to = raw()?;
++        let (clock, (from, to)) = closely(|| Ok(vm.get_clock()?.clock))?;
 +        let least = clock.wrapping_sub(to - self.at.raw.0);
 +        let most = clock.wrapping_sub(from - self.at.raw.1);
 +        let kvm = match (least..=most).contains(&self.kvm) {
 +            true => self.kvm,
 +            false => most,
 +        };
-+        Ok((self.at.tsc.wrapping_add(offset), kvm))
++        Ok((self.at.tsc.wrapping_add(offset(vcpu)?), kvm))
 +    }
++}
++
++/// Whether the machine's TSC reads as the host's and its offset.
++fn counts_as_host(vcpu: &VcpuFd) -> anyhow::Result<bool> {
++    let offset = offset(vcpu)?;
++    let before = host_tsc();
++    let read = read_msrs(vcpu, &[TSC])?
++        .first()
++        .map(|msr| msr.data.wrapping_sub(offset));
++    Ok(read.is_some_and(|tsc| (before..=host_tsc()).contains(&tsc)))
++}
++
++/// Does `what` with the raw clock read before and after it, again until the
++/// two are at most [`CLOCK_WITHIN`] apart.
++fn closely<T>(mut what: impl FnMut() -> anyhow::Result<T>) -> anyhow::Result<(T, (u64, u64))> {
++    for _ in 0..CLOCK_TRIES {
++        let before = raw()?;
++        let done = what()?;
++        let after = raw()?;
++        if after - before <= CLOCK_WITHIN {
++            return Ok((done, (before, after)));
++        }
++    }
++    anyhow::bail!(
++        "the host is too busy to tell when its clock was read, {CLOCK_TRIES} times over {CLOCK_WITHIN} ns"
++    )
 +}
 +
 +fn host_tsc() -> u64 {
@@ -597,8 +561,65 @@ index 0000000..d84fa48
 +        _ => Err(std::io::Error::last_os_error()),
 +    }
 +}
++
++#[cfg(test)]
++mod tests {
++    use zerocopy::IntoBytes;
++
++    use super::*;
++
++    fn processor(cr4: u64, lvt: u32, count: u32) -> saved::Processor {
++        let mut lapic = vec![0; 1024];
++        lapic[LVT_TIMER..LVT_TIMER + 4].copy_from_slice(&lvt.to_le_bytes());
++        lapic[TIMER_COUNT..TIMER_COUNT + 4].copy_from_slice(&count.to_le_bytes());
++        let sregs = kvm_sregs {
++            cr4,
++            ..Default::default()
++        };
++        saved::Processor {
++            sregs: sregs.as_bytes().to_vec(),
++            lapic,
++            ..Default::default()
++        }
++    }
++
++    #[test]
++    fn a_processor_with_more_than_is_put_back_is_refused() {
++        let msr = |index, data| {
++            [kvm_msr_entry {
++                index,
++                data,
++                ..Default::default()
++            }]
++        };
++        let plain = processor(0, 2 << 17, 5);
++        let why =
++            |state: &saved::Processor, msrs: &[_]| unfit(state, msrs).unwrap().unwrap_or("nothing");
++        assert_eq!(why(&plain, &[]), "nothing");
++        assert_eq!(why(&processor(0, 0, 0), &[]), "nothing");
++        assert!(why(&plain, &msr(ASYNC_PF, 0x1001)).contains("ends later"));
++        assert!(why(&plain, &msr(0x6a0, 1)).contains("shadow stack"));
++        assert!(why(&plain, &msr(0x6a2, 4)).contains("nothing"));
++        assert!(why(&plain, &msr(EFER, 0x1d01)).contains("machines of its own"));
++        assert!(why(&processor(CR4_VMXE, 0, 0), &[]).contains("machines of its own"));
++        assert!(why(&processor(0, 1 << 17, 5), &[]).contains("by itself"));
++    }
++
++    #[test]
++    #[ignore = "needs /dev/kvm"]
++    fn a_scaled_tsc_is_refused() {
++        let kvm = kvm_ioctls::Kvm::new().unwrap();
++        let vm = kvm.create_vm().unwrap();
++        vm.create_irq_chip().unwrap();
++        let vcpu = vm.create_vcpu(0).unwrap();
++        Clocks::of(&vm, &vcpu).unwrap();
++        vcpu.set_tsc_khz(vcpu.get_tsc_khz().unwrap() / 2).unwrap();
++        let refused = Clocks::of(&vm, &vcpu).err().unwrap().to_string();
++        assert!(refused.contains("another rate"), "{refused}");
++    }
++}
 diff --git a/worker/vmm/src/vm/arch/x86_64/mod.rs b/worker/vmm/src/vm/arch/x86_64/mod.rs
-index 12e6798..1b4a896 100644
+index 12e6798..fbd3e7f 100644
 --- a/worker/vmm/src/vm/arch/x86_64/mod.rs
 +++ b/worker/vmm/src/vm/arch/x86_64/mod.rs
 @@ -4,6 +4,7 @@ mod cpu;
@@ -609,11 +630,14 @@ index 12e6798..1b4a896 100644
  mod shown;
  mod smbios;
  mod state;
-@@ -20,6 +21,7 @@ use vm_memory::GuestMemoryMmap;
+@@ -20,6 +21,10 @@ use vm_memory::GuestMemoryMmap;
  
  pub use layout::{COMEBACK, GENERATION, Stretch, ram};
  pub use legacy::Clock;
-+pub use live::{Clocks, restore_chips_live, restore_msrs_live, restore_processor_live, runs_on};
++pub use live::{
++    Clocks, all_msrs, restore_chips_live, restore_msrs_live, restore_processor_live, runs_on,
++    same_msrs, unfit,
++};
  pub use shown::{NotShown, Shown};
  pub use state::{
      Host, msrs_carried, msrs_here, processor_as, restore_chips, restore_processor, save_chips,
@@ -662,7 +686,7 @@ index 4c61ff9..6bf3523 100644
      let mut rest = indices;
      while !rest.is_empty() {
 diff --git a/worker/vmm/src/vm/mod.rs b/worker/vmm/src/vm/mod.rs
-index 810b1cf..17ead30 100644
+index 8f80138..a0980a8 100644
 --- a/worker/vmm/src/vm/mod.rs
 +++ b/worker/vmm/src/vm/mod.rs
 @@ -7,6 +7,8 @@ pub mod interrupts;
@@ -674,7 +698,7 @@ index 810b1cf..17ead30 100644
  pub mod serial;
  pub mod vcpu;
  pub mod virtio;
-@@ -114,6 +116,10 @@ pub struct Vm {
+@@ -114,6 +116,11 @@ pub struct Vm {
      /// How long the last pause took, from the order until every processor
      /// was out of the machine, in microseconds.
      paused_us: std::sync::atomic::AtomicU64,
@@ -682,10 +706,11 @@ index 810b1cf..17ead30 100644
 +    module: Option<rewind::Module>,
 +    #[cfg(target_arch = "x86_64")]
 +    marked: Mutex<Option<rewind::Marked>>,
++    torn: std::sync::OnceLock<String>,
  }
  
  /// What each step of taking a machine's state took, in microseconds, in
-@@ -677,6 +683,8 @@ struct Built {
+@@ -677,6 +684,8 @@ struct Built {
      irqchip: arch::Irqchip,
      room: Room,
      giver: Arc<memory::Giver>,
@@ -694,7 +719,7 @@ index 810b1cf..17ead30 100644
      steps: Steps,
  }
  
-@@ -937,6 +945,8 @@ impl Built {
+@@ -937,6 +946,8 @@ impl Built {
              vcpus,
              irqchip,
              room,
@@ -703,7 +728,7 @@ index 810b1cf..17ead30 100644
              giver,
              steps,
          })
-@@ -1039,6 +1049,8 @@ impl Built {
+@@ -1039,6 +1050,8 @@ impl Built {
              irqchip,
              room,
              giver,
@@ -712,7 +737,7 @@ index 810b1cf..17ead30 100644
              mut steps,
          } = self;
          giver.seal()?;
-@@ -1142,6 +1154,10 @@ impl Built {
+@@ -1142,6 +1155,11 @@ impl Built {
              said,
              kernel,
              reporting,
@@ -720,38 +745,70 @@ index 810b1cf..17ead30 100644
 +            module,
 +            #[cfg(target_arch = "x86_64")]
 +            marked: Mutex::default(),
++            torn: std::sync::OnceLock::new(),
          })
      }
  }
-@@ -1422,6 +1438,11 @@ impl Vm {
+@@ -1422,10 +1440,19 @@ impl Vm {
      /// link went down meanwhile is joined again; the names of those that
      /// cannot be had back, and the machine stays paused.
      pub fn resume(&self) -> Result<(), Vec<String>> {
-+        self.go_on(self.kernel)
++        self.go_on(true)
 +    }
 +
-+    /// Resumes, and tells the machine that it was only when `tell`.
++    /// Resumes; the machine and its devices' drivers are told that it was
++    /// held only when `tell`.
 +    fn go_on(&self, tell: bool) -> Result<(), Vec<String>> {
          self.maker.joins.let_go();
          let lost = {
              let mut root = lock(&self.root);
-@@ -1433,9 +1454,7 @@ impl Vm {
+-            root.thaw();
++            match tell {
++                true => root.thaw(),
++                false => root.thaw_untold(),
++            }
+             root.repair_lost();
+             root.lost()
+         };
+@@ -1433,7 +1460,8 @@ impl Vm {
              self.maker.joins.hold();
              return Err(lost);
          }
 -        if self.kernel
--            && let Err(error) = self.tell_resumed()
--        {
-+        if tell && let Err(error) = self.tell_resumed() {
++        if tell
++            && self.kernel
+             && let Err(error) = self.tell_resumed()
+         {
              tracing::warn!("the machine is resumed without its clock put right: {error:#}");
-         }
-         self.processors.resume();
+@@ -1442,6 +1470,16 @@ impl Vm {
+         Ok(())
+     }
+ 
++    /// Notes that a rewind failed part way, and why.
++    pub fn tear(&self, why: String) {
++        let _ = self.torn.set(why);
++    }
++
++    /// Why the machine must not run on, once a rewind failed part way.
++    pub fn torn(&self) -> Option<&str> {
++        self.torn.get().map(String::as_str)
++    }
++
+     /// The blocks whose link went down and that could not be had back.
+     pub fn lost(&self) -> Vec<String> {
+         lock(&self.root).lost()
 diff --git a/worker/vmm/src/vm/pci.rs b/worker/vmm/src/vm/pci.rs
-index 84ab044..f315d1f 100644
+index 84ab044..c546fa2 100644
 --- a/worker/vmm/src/vm/pci.rs
 +++ b/worker/vmm/src/vm/pci.rs
-@@ -35,6 +35,10 @@ pub trait Function: Send {
+@@ -33,8 +33,16 @@ pub trait Function: Send {
+     }
+     fn quiesce(&mut self) -> anyhow::Result<()>;
      fn thaw(&mut self);
++    /// As [`Function::thaw`], with the machine told nothing of it.
++    fn thaw_untold(&mut self) {
++        self.thaw();
++    }
      fn save(&mut self) -> anyhow::Result<saved::Device>;
      fn restore(&mut self, device: &saved::Device) -> anyhow::Result<()>;
 +    /// Puts the quieted function back to what was saved of it at a mark.
@@ -761,7 +818,18 @@ index 84ab044..f315d1f 100644
      /// The function is put in `slot`, which may not be the one it was made
      /// in: what it is known by there (its messages' device) follows it.
      fn relocate(&mut self, _slot: usize) {}
-@@ -558,6 +562,14 @@ impl Root {
+@@ -434,6 +442,10 @@ impl Root {
+         self.functions().for_each(|function| function.thaw());
+     }
+ 
++    pub fn thaw_untold(&mut self) {
++        self.functions().for_each(|function| function.thaw_untold());
++    }
++
+     pub fn save(&mut self) -> anyhow::Result<Vec<saved::Device>> {
+         self.save_timed(&mut Vec::new())
+     }
+@@ -558,6 +570,14 @@ impl Root {
          Ok(())
      }
  
@@ -778,10 +846,10 @@ index 84ab044..f315d1f 100644
              return None;
 diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
 new file mode 100644
-index 0000000..29064eb
+index 0000000..ef79ef2
 --- /dev/null
 +++ b/worker/vmm/src/vm/rewind.rs
-@@ -0,0 +1,403 @@
+@@ -0,0 +1,469 @@
 +//! Putting a running machine back, in place, to an instant it was marked at.
 +//!
 +//! A mark freezes the machine's memory: what is written after it lands in a
@@ -795,9 +863,10 @@ index 0000000..29064eb
 +use std::time::Instant;
 +
 +use anyhow::Context;
++use kvm_bindings::kvm_msr_entry;
 +use prost::Message;
 +use sha2::{Digest, Sha256};
-+use virtax_host_module::{Control, MemoryLayerName, MemoryName, PAGE, Pages};
++use virtax_host_module::{Control, Listed, MemoryLayerName, MemoryName, PAGE, Pages};
 +use vm_memory::{Bytes, GuestAddress, GuestMemoryBackend, GuestMemoryMmap, GuestMemoryRegion};
 +
 +use super::bus::lock;
@@ -821,28 +890,50 @@ index 0000000..29064eb
 +            Backing::Plain | Backing::File(_) => None,
 +        }
 +    }
++
++    /// The one region of the module's that the memory is, as it stands now.
++    fn region(&self, control: &Control) -> anyhow::Result<Listed> {
++        let regions = control.regions()?.context("the host module is of ABI 1")?;
++        let mut of_machine = regions
++            .into_iter()
++            .filter(|region| region.memory.as_ref() == Some(&self.name));
++        let (Some(region), None) = (of_machine.next(), of_machine.next()) else {
++            anyhow::bail!("the machine's memory is not one region of the host module");
++        };
++        anyhow::ensure!(
++            region.away.0 == 0,
++            "the host module has put memory of the machine away"
++        );
++        Ok(region)
++    }
 +}
 +
 +/// What a machine was at its mark.
 +pub struct Marked {
 +    state: saved::State,
++    msrs: Vec<kvm_msr_entry>,
 +    clocks: arch::Clocks,
 +    control: Control,
 +    /// The layer that takes what is written after the mark.
 +    own: MemoryLayerName,
++    /// Whether the machine was put back to it: it keeps this mark then.
++    used: bool,
++}
++
++/// What a rewind read of the machine before it changes anything.
++struct Now {
++    msrs: Vec<kvm_msr_entry>,
++    coverage: Vec<u8>,
 +}
 +
 +pub enum Failed {
-+    /// Nothing was changed.
++    /// Nothing was changed, and the machine runs on.
 +    Refused(String),
-+    /// The machine was changed in part: it must not run on.
-+    Broken(anyhow::Error),
-+}
-+
-+impl<E: Into<anyhow::Error>> From<E> for Failed {
-+    fn from(error: E) -> Self {
-+        Self::Broken(error.into())
-+    }
++    /// The machine is whole, where it was or at its mark, and cannot run on
++    /// yet: it stays paused.
++    Held(String),
++    /// The machine was changed in part: it can only be stopped.
++    Torn(String),
 +}
 +
 +/// What a device was saved as but for where its queues stand and its
@@ -952,12 +1043,19 @@ index 0000000..29064eb
 +    ///   the host's thread that reads it;
 +    /// - of KVM's clock, its flags and the host's own time and TSC beside it
 +    ///   (`realtime`, `host_tsc`); the clock is hashed as the TSC is.
-+    fn oracle(&self, clocks: &arch::Clocks) -> anyhow::Result<Vec<u8>> {
++    fn oracle(&self, marked: &Marked) -> anyhow::Result<Vec<u8>> {
 +        let vcpu = lock(&self.processors.vcpus()[0]);
 +        let mut processor = arch::save_processor(&vcpu, &self.host)?;
-+        processor.msrs.retain(|msr| !arch::runs_on(msr.index));
++        processor.msrs = arch::same_msrs(&vcpu, &marked.msrs)?
++            .into_iter()
++            .filter(|msr| !arch::runs_on(msr.index))
++            .map(|msr| saved::Msr {
++                index: msr.index,
++                data: msr.data,
++            })
++            .collect();
 +        let chips = arch::save_chips(&self.vm, &self.irqchip)?;
-+        let (tsc, clock) = clocks.shown(&self.vm, &vcpu)?;
++        let (tsc, clock) = marked.clocks.shown(&self.vm, &vcpu)?;
 +        let mut root = lock(&self.root);
 +        let devices = saved::State {
 +            devices: root.save()?,
@@ -978,82 +1076,93 @@ index 0000000..29064eb
 +        Ok(hash)
 +    }
 +
-+    /// Marks the instant the running machine is at and lets it run on.
-+    pub fn mark(&self, request: &proto::MarkRequest) -> Result<proto::MarkReply, Failed> {
-+        let refused = |why: &str| Err(Failed::Refused(why.to_owned()));
-+        let Some(module) = &self.module else {
-+            return refused("only a machine whose memory is the host module's can be marked");
-+        };
-+        if self.room.cpus != 1 {
-+            return refused("only a machine of one processor, and no room for more, can be marked");
-+        }
-+        if !lock(&self.root).queues_of(saved::Kind::Net).is_empty() {
-+            return refused(
-+                "a machine with a net cannot be marked: what it sent cannot be taken back",
-+            );
-+        }
-+        self.pause();
-+        let marked = self.marked(module, request.hash);
-+        if marked.is_ok() {
-+            self.forget_said();
-+        }
-+        self.go_on(false)
-+            .map_err(|lost| anyhow::anyhow!("lost {}", lost.join(", ")))?;
-+        // Whatever kept it from being marked changed nothing the machine sees.
-+        marked.map_err(|failed| match failed {
-+            Failed::Broken(error) => Failed::Refused(format!("{error:#}")),
-+            refused => refused,
++    /// Lets the machine run on, untold that it was held.
++    fn run_on(&self) -> Result<(), Failed> {
++        self.go_on(false).map_err(|lost| {
++            Failed::Held(format!(
++                "the storage server of {} cannot be had back",
++                lost.join(", ")
++            ))
 +        })
 +    }
 +
-+    fn marked(&self, module: &Module, hash: bool) -> Result<proto::MarkReply, Failed> {
-+        static MARKS: AtomicU64 = AtomicU64::new(0);
-+        let state = self.save()?;
-+        // Its devices go on from here as they will from every rewind.
-+        lock(&self.root).rewind(&state.devices)?;
-+        let clocks = arch::Clocks::of(&self.vm, &lock(&self.processors.vcpus()[0]))?;
-+        let control = Control::open()?;
-+        if control.held()?.put_away.0 != 0 {
-+            return Err(Failed::Refused(
-+                "the host module has put memory away, and a rewind does not bring it back".into(),
-+            ));
++    /// Marks the instant the running machine is at and lets it run on. What
++    /// keeps it from being marked changes nothing that the machine sees.
++    pub fn mark(&self, request: &proto::MarkRequest) -> Result<proto::MarkReply, Failed> {
++        self.markable()
++            .map_err(|why| Failed::Refused(format!("{why:#}")))?;
++        self.pause();
++        let marked = self.marked(request.hash);
++        if marked.is_ok() {
++            self.said.forget();
 +        }
-+        let regions = control.regions()?.context("a host module of ABI 1")?;
-+        let mut of_machine = regions
-+            .into_iter()
-+            .filter(|region| region.memory.as_ref() == Some(&module.name));
-+        let (Some(region), None) = (of_machine.next(), of_machine.next()) else {
-+            return Err(Failed::Refused(
-+                "only a machine whose memory is one region of the host module can be marked".into(),
-+            ));
-+        };
++        self.run_on()?;
++        marked.map_err(|why| Failed::Refused(format!("{why:#}")))
++    }
++
++    /// Fails for a machine that cannot be rewound however it stands.
++    fn markable(&self) -> anyhow::Result<()> {
++        anyhow::ensure!(
++            self.room.cpus == 1,
++            "only a machine of one processor, and no room for more, can be marked"
++        );
++        anyhow::ensure!(
++            self.kernel,
++            "a machine started by firmware cannot be marked: its ACPI timer is not put back"
++        );
++        anyhow::ensure!(
++            lock(&self.root).queues_of(saved::Kind::Net).is_empty(),
++            "a machine with a net cannot be marked: what it sent cannot be taken back"
++        );
++        let used = lock(&self.marked)
++            .as_ref()
++            .is_some_and(|marked| marked.used);
++        anyhow::ensure!(
++            !used,
++            "the machine was put back to its mark before, and keeps that one"
++        );
++        Ok(())
++    }
++
++    fn marked(&self, hash: bool) -> anyhow::Result<proto::MarkReply> {
++        static MARKS: AtomicU64 = AtomicU64::new(0);
++        let module = self
++            .module
++            .as_ref()
++            .context("only a machine in the host module's memory can be marked")?;
++        let state = self.save()?;
++        let vcpu = &self.processors.vcpus()[0];
++        let msrs = arch::all_msrs(&lock(vcpu), &self.host)?;
++        let processor = state.processors.first().context("no processor")?;
++        if let Some(why) = arch::unfit(processor, &msrs)? {
++            anyhow::bail!("the machine cannot be marked: {why}");
++        }
++        let clocks = arch::Clocks::of(&self.vm, &lock(vcpu))?;
++        let control = Control::open()?;
++        let region = module.region(&control)?;
 +        let own = MemoryLayerName::try_from(format!(
 +            "mark-{}-{}",
 +            std::process::id(),
 +            MARKS.fetch_add(1, Ordering::Relaxed)
 +        ))?;
 +        control.freeze(&region.region, &own)??;
-+        let state_hash = match hash {
-+            true => self.oracle(&clocks)?,
-+            false => Vec::new(),
-+        };
-+        *lock(&self.marked) = Some(Marked {
++        let marked = Marked {
 +            state,
++            msrs,
 +            clocks,
 +            control,
 +            own,
-+        });
++            used: false,
++        };
++        let state_hash = match hash {
++            true => self.oracle(&marked)?,
++            false => Vec::new(),
++        };
++        *lock(&self.marked) = Some(marked);
 +        Ok(proto::MarkReply {
 +            state_hash,
 +            pages_total: region.size.0 / PAGE,
 +        })
-+    }
-+
-+    /// Lets go of the bytes the machine wrote to its port before now.
-+    fn forget_said(&self) {
-+        if let Ok(mut said) = self.said.try_lock() {
-+            while said.try_recv().is_ok() {}
-+        }
 +    }
 +
 +    /// Puts the running machine back to its mark and lets it run on from
@@ -1065,18 +1174,17 @@ index 0000000..29064eb
 +        let rewound = self.rewound(request);
 +        let resuming = Instant::now();
 +        let mut reply = match rewound {
-+            Ok(reply) => reply,
++            Ok(reply) => {
++                self.said.forget();
++                reply
++            }
 +            Err(Failed::Refused(refused)) => proto::RewindReply {
 +                refused,
 +                ..Default::default()
 +            },
-+            Err(broken) => return Err(broken),
++            Err(failed) => return Err(failed),
 +        };
-+        if reply.refused.is_empty() {
-+            self.forget_said();
-+        }
-+        self.go_on(false)
-+            .map_err(|lost| anyhow::anyhow!("lost {}", lost.join(", ")))?;
++        self.run_on()?;
 +        let micros = reply.micros.get_or_insert_default();
 +        micros.pause = paused.as_micros() as u64;
 +        micros.resume = resuming.elapsed().as_micros() as u64;
@@ -1088,43 +1196,56 @@ index 0000000..29064eb
 +        let (Some(marked), Some(module)) = (&mut *marked, &self.module) else {
 +            return Err(Failed::Refused("the machine has no mark".into()));
 +        };
-+        let Giver::Release(memory) = &*module.giver else {
-+            return Err(Failed::Refused("the memory is not the module's".into()));
-+        };
-+        let mut last = Instant::now();
-+        let mut took = || {
-+            let now = Instant::now();
-+            now.duration_since(std::mem::replace(&mut last, now))
-+                .as_micros() as u64
-+        };
++        let mut steps = Steps(Instant::now());
 +        let mut micros = proto::Timing::default();
++        let now = self
++            .fits(marked, module, request)
++            .map_err(|why| Failed::Refused(format!("{why:#}")))?;
++        micros.devices = steps.took();
++        let held = self
++            .put_back(marked, module, &now.msrs, &mut steps, &mut micros)
++            .map_err(|why| Failed::Torn(format!("{why:#}")))?;
++        marked.used = true;
++        let mut reply = proto::RewindReply {
++            dirty_pages: held.iter().map(|run| run.size.0 / PAGE).sum(),
++            coverage: now.coverage,
++            micros: Some(micros),
++            ..Default::default()
++        };
++        if request.pages {
++            reply.runs = placed(&self.maker.guest, &held);
++        }
++        if request.hash {
++            reply.state_hash = self
++                .oracle(marked)
++                .map_err(|why| Failed::Held(format!("no hash can be taken: {why:#}")))?;
++        }
++        Ok(reply)
++    }
 +
++    /// Reads what a rewind needs of the machine, and fails when it cannot be
++    /// put back. Changes nothing.
++    fn fits(
++        &self,
++        marked: &Marked,
++        module: &Module,
++        request: &proto::RewindRequest,
++    ) -> anyhow::Result<Now> {
 +        let (devices, legacy, owed) = {
 +            let mut root = lock(&self.root);
 +            (root.save()?, self.legacy(root.address()), root.owed())
 +        };
 +        if let Some(why) = moved(&marked.state.devices, &devices) {
-+            return Err(Failed::Refused(why));
++            anyhow::bail!(why);
 +        }
-+        if marked.state.legacy.as_ref() != Some(&legacy) || marked.state.owed != owed {
-+            return Err(Failed::Refused(
-+                "the serial port, the clock's index, the PCI address or a slot changed since the mark".into(),
-+            ));
-+        }
-+        if marked.control.held()?.put_away.0 != 0 {
-+            return Err(Failed::Refused(
-+                "the host module has put memory away since the mark".into(),
-+            ));
-+        }
-+        let regions = marked
-+            .control
-+            .regions()?
-+            .context("a host module of ABI 1")?;
-+        if !regions.iter().any(|region| region.own == marked.own) {
-+            return Err(Failed::Refused(
-+                "a snapshot or a fork froze the memory since the mark".into(),
-+            ));
-+        }
++        anyhow::ensure!(
++            marked.state.legacy.as_ref() == Some(&legacy) && marked.state.owed == owed,
++            "the serial port, the clock's index, the PCI address or a slot changed since the mark"
++        );
++        anyhow::ensure!(
++            module.region(&marked.control)?.own == marked.own,
++            "a snapshot or a fork froze the memory since the mark"
++        );
 +        let mut coverage = Vec::new();
 +        if let Some(range) = &request.coverage {
 +            let there = self.maker.guest.iter().any(|region| {
@@ -1134,84 +1255,84 @@ index 0000000..29064eb
 +                    .and_then(|from| from.checked_add(range.size))
 +                    .is_some_and(|end| end <= region.len())
 +            });
-+            if !there {
-+                return Err(Failed::Refused("the coverage is not in memory".into()));
-+            }
++            anyhow::ensure!(
++                there,
++                "the coverage asked for is not in the machine's memory"
++            );
 +            coverage.resize(usize::try_from(range.size)?, 0);
 +            let at = GuestAddress(range.at);
 +            self.maker.guest.read_slice(&mut coverage, at)?;
 +        }
-+        micros.devices = took();
++        Ok(Now {
++            msrs: arch::same_msrs(&lock(&self.processors.vcpus()[0]), &marked.msrs)?,
++            coverage,
++        })
++    }
 +
-+        let vcpu = &self.processors.vcpus()[0];
-+        let processor = marked.state.processors.first().context("no processor")?;
-+        arch::restore_msrs_live(&lock(vcpu), processor, &self.host)?;
-+        micros.cpu = took();
++    /// Puts the machine back: the pages that were written since the mark.
++    fn put_back(
++        &self,
++        marked: &mut Marked,
++        module: &Module,
++        msrs: &[kvm_msr_entry],
++        steps: &mut Steps,
++        micros: &mut proto::Timing,
++    ) -> anyhow::Result<Vec<Pages>> {
++        let vcpu = lock(&self.processors.vcpus()[0]);
++        arch::restore_msrs_live(&vcpu, &marked.msrs, msrs)?;
++        micros.cpu = steps.took();
 +
++        let Giver::Release(memory) = &*module.giver else {
++            anyhow::bail!("the memory is not the host module's");
++        };
 +        let held = marked.control.holds(&marked.own)??;
 +        for run in &held {
 +            let count = run.size.0 / PAGE;
 +            let released = memory.release(run.from.0 / PAGE, count)?;
-+            if released != count {
-+                return Err(Failed::Broken(anyhow::anyhow!(
-+                    "the host module gave {released} of {count} pages back"
-+                )));
-+            }
++            anyhow::ensure!(
++                released == count,
++                "the host module gave {released} of {count} pages back"
++            );
 +        }
-+        micros.release = took();
++        micros.release = steps.took();
 +
 +        lock(&self.root).rewind(&marked.state.devices)?;
-+        micros.devices += took();
++        micros.devices += steps.took();
 +
 +        let chips = marked.state.chips.as_ref().context("no chips")?;
 +        arch::restore_chips_live(&self.vm, chips)?;
-+        marked.clocks.set(&self.vm, &lock(vcpu))?;
-+        arch::restore_processor_live(&lock(vcpu), processor)?;
-+        micros.cpu += took();
++        marked.clocks.set(&self.vm, &vcpu)?;
++        let processor = marked.state.processors.first().context("no processor")?;
++        arch::restore_processor_live(&vcpu, processor)?;
++        micros.cpu += steps.took();
++        Ok(held)
++    }
++}
 +
-+        Ok(proto::RewindReply {
-+            state_hash: match request.hash {
-+                true => self.oracle(&marked.clocks)?,
-+                false => Vec::new(),
-+            },
-+            dirty_pages: held.iter().map(|run| run.size.0 / PAGE).sum(),
-+            runs: match request.pages {
-+                true => placed(&self.maker.guest, &held),
-+                false => Vec::new(),
-+            },
-+            coverage,
-+            refused: String::new(),
-+            micros: Some(micros),
-+        })
++/// Tells what each step of a rewind took, in microseconds.
++struct Steps(Instant);
++
++impl Steps {
++    fn took(&mut self) -> u64 {
++        let now = Instant::now();
++        let took = now.duration_since(std::mem::replace(&mut self.0, now));
++        took.as_micros() as u64
 +    }
 +}
 diff --git a/worker/vmm/src/vm/virtio/mod.rs b/worker/vmm/src/vm/virtio/mod.rs
-index 6c958ec..7e5fac8 100644
+index 6c958ec..9fa8b74 100644
 --- a/worker/vmm/src/vm/virtio/mod.rs
 +++ b/worker/vmm/src/vm/virtio/mod.rs
-@@ -279,6 +279,9 @@ pub struct Transport {
-     label: Label,
-     stale: bool,
-     held: Option<Positions>,
-+    /// Whether the device was put back to a mark since it was quieted: its
-+    /// driver is told nothing when it goes on.
-+    rewound: bool,
-     /// Whether the device's backend was lost and could not be had back: the
-     /// machine must not run on with it as if it answered.
-     lost: bool,
-@@ -414,6 +417,7 @@ impl Transport {
-             label,
-             stale: false,
-             held: None,
-+            rewound: false,
-             lost: false,
-             unusable: false,
-             config,
-@@ -777,13 +781,14 @@ impl Transport {
+@@ -777,13 +777,19 @@ impl Transport {
      }
  
      pub fn thaw(&mut self) {
-+        let rewound = std::mem::take(&mut self.rewound);
++        self.go_on(true);
++    }
++
++    /// Sets the quieted device going again; a block's driver is told to look
++    /// at its queues only when `tell`.
++    fn go_on(&mut self, tell: bool) {
          let Some(positions) = self.held.take() else {
              return;
          };
@@ -1219,11 +1340,11 @@ index 6c958ec..7e5fac8 100644
              Ok(()) => {
                  self.lost = false;
 -                if self.label.kind == saved::Kind::Block {
-+                if self.label.kind == saved::Kind::Block && !rewound {
++                if self.label.kind == saved::Kind::Block && tell {
                      self.announce();
                  }
              }
-@@ -912,6 +917,42 @@ impl Transport {
+@@ -912,6 +918,41 @@ impl Transport {
          Ok(device)
      }
  
@@ -1259,14 +1380,24 @@ index 6c958ec..7e5fac8 100644
 +                })
 +                .collect::<Result<_, _>>()?;
 +        }
-+        self.rewound = true;
 +        Ok(())
 +    }
 +
      pub fn config_changed(&mut self) {
          self.generation = self.generation.wrapping_add(1);
          if self.config_vector != NO_VECTOR {
-@@ -1150,6 +1191,10 @@ impl Function for Transport {
+@@ -1142,6 +1183,10 @@ impl Function for Transport {
+         Self::thaw(self);
+     }
+ 
++    fn thaw_untold(&mut self) {
++        self.go_on(false);
++    }
++
+     fn save(&mut self) -> anyhow::Result<saved::Device> {
+         Self::save(self)
+     }
+@@ -1150,6 +1195,10 @@ impl Function for Transport {
          Self::restore(self, device)
      }
  

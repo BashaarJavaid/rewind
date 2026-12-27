@@ -1589,12 +1589,14 @@ name = "rewind"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "hyper-util",
  "libc",
  "sha2",
  "tempfile",
  "tokio",
  "tokio-stream",
  "tonic",
+ "tower",
  "virtax-host-module",
  "virtax-machine",
  "virtax-program",

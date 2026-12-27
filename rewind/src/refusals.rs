@@ -1,0 +1,330 @@
+//! Each refusal, brought about on purpose. The VMM is a build for tests,
+//! which hashes the machine before and after it refuses a rewind and begins
+//! its answer with what it found.
+
+use std::time::{Duration, Instant};
+
+use virtax_host_module::{Control, MemoryLayerName};
+use virtax_machine::{Bytes, HostFile};
+use virtax_vmm::*;
+
+use crate::standalone::{Files, Odd, Standalone, net};
+
+const TAP: &str = "rewind-tap0";
+const UNCHANGED: &str = "(unchanged) ";
+
+#[derive(Default)]
+struct Told {
+    wrong: u32,
+}
+
+impl Told {
+    fn check(&mut self, what: &str, wanted: &str, said: &str) {
+        let right = said.contains(wanted);
+        self.wrong += u32::from(!right);
+        println!("{} {what}: {said}", if right { "ok   " } else { "WRONG" });
+    }
+}
+
+async fn mark(machine: &mut Standalone) -> String {
+    match machine.client.mark(MarkRequest { hash: false }).await {
+        Ok(_) => "marked".into(),
+        Err(status) => status.message().to_owned(),
+    }
+}
+
+async fn rewind(machine: &mut Standalone, coverage: Option<Range>) -> String {
+    let request = RewindRequest {
+        hash: true,
+        coverage,
+        ..Default::default()
+    };
+    match machine.client.rewind(request).await {
+        Ok(reply) if reply.get_ref().refused.is_empty() => "rewound".into(),
+        Ok(reply) => reply.into_inner().refused,
+        Err(status) => format!("failed: {}", status.message()),
+    }
+}
+
+/// A machine that is refused its mark.
+async fn unmarked(told: &mut Told, files: &Files, what: &str, odd: Odd, wanted: &str) {
+    let mut machine = Standalone::boot_odd(files, &odd).await;
+    told.check(what, wanted, &mark(&mut machine).await);
+    machine.end().await;
+}
+
+pub async fn run(files: &Files) -> bool {
+    let mut told = Told::default();
+    let odd = Odd::default;
+    let two = Odd {
+        cpus: Some(2),
+        ..odd()
+    };
+    unmarked(&mut told, files, "two processors", two, "one processor").await;
+    let netted = Odd {
+        tap: Some(TAP),
+        ..odd()
+    };
+    unmarked(&mut told, files, "a net at the mark", netted, "with a net").await;
+    let firmware = Odd {
+        firmware: true,
+        ..odd()
+    };
+    unmarked(
+        &mut told,
+        files,
+        "started by firmware",
+        firmware,
+        "by firmware",
+    )
+    .await;
+    let counting = Odd {
+        append: "lapic=notscdeadline",
+        ..odd()
+    };
+    unmarked(
+        &mut told,
+        files,
+        "a timer that counts",
+        counting,
+        "counts down",
+    )
+    .await;
+
+    // One machine for what does not spoil its mark.
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let said = rewind(&mut machine, None).await;
+    told.check("no mark", "has no mark", &said);
+    machine
+        .run(
+            "listen",
+            "/tmp/rewind-work listen >/dev/null 2>&1 & sleep 0.5; cat /tmp/listen",
+        )
+        .await;
+    let (saying, said) = tokio::sync::mpsc::channel(1);
+    let mut client = machine.client.clone();
+    let calling = tokio::spawn(async move {
+        let _ = client
+            .call(tokio_stream::wrappers::ReceiverStream::new(said))
+            .await;
+    });
+    saying
+        .send(CallRequest {
+            method: "/rewind.Nothing/Answers".into(),
+            said: Some(Characters { bytes: Vec::new() }),
+        })
+        .await
+        .expect("the call goes out");
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let said = mark(&mut machine).await;
+    told.check("a stream open at the mark", "stream between", &said);
+    calling.abort();
+    drop(saying);
+    let said = mark(&mut machine).await;
+    told.check("(the stream ended)", "marked", &said);
+    let out = Range {
+        at: 1 << 40,
+        size: 4096,
+    };
+    let said = rewind(&mut machine, Some(out)).await;
+    told.check("coverage outside memory", "(unchanged) the coverage", &said);
+    let said = rewind(&mut machine, None).await;
+    told.check("(and then)", "rewound", &said);
+    let said = mark(&mut machine).await;
+    told.check("a mark after a rewind", "keeps that one", &said);
+    machine.end().await;
+
+    let growing = Odd {
+        growth: 512,
+        ..odd()
+    };
+    let mut machine = Standalone::boot_odd(files, &growing).await;
+    machine.ready().await;
+    told.check("(growing)", "marked", &mark(&mut machine).await);
+    let more = ResizeRequest {
+        cpus: None,
+        memory: Some(1280 << 20),
+    };
+    machine.client.resize(more).await.expect("it grows");
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "resized since",
+        &format!("{UNCHANGED}the machine's memory was"),
+        &said,
+    );
+    machine.end().await;
+
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    told.check("(a net to come)", "marked", &mark(&mut machine).await);
+    let plug = PlugRequest {
+        plug: Some(plug_request::Plug::Net(PlugNet {
+            net: Some(net("eth0")),
+            tap: TAP.into(),
+        })),
+    };
+    machine.client.plug(plug).await.expect("it is plugged in");
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "a net plugged in since",
+        &format!("{UNCHANGED}a device was"),
+        &said,
+    );
+    machine.end().await;
+
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    told.check("(a disk to be read)", "marked", &mark(&mut machine).await);
+    machine
+        .run(
+            "disk",
+            "dd if=/dev/vda of=/dev/null bs=4k count=1 skip=60000 2>&1 | tail -1",
+        )
+        .await;
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "a disk used since",
+        &format!("{UNCHANGED}the machine used its disk"),
+        &said,
+    );
+    machine.end().await;
+
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    told.check("(a freeze to come)", "marked", &mark(&mut machine).await);
+    let (control, region) = machine.memory();
+    let other = MemoryLayerName::try_from(format!("rewind-{}-other", std::process::id()));
+    control
+        .freeze(&region.name, &other.expect("a name"))
+        .expect("the module answers")
+        .expect("it is frozen");
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "frozen by another since",
+        &format!("{UNCHANGED}a snapshot"),
+        &said,
+    );
+    machine.end().await;
+
+    // A machine that does not look at its events leaves them pending.
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    machine
+        .run("deaf", "cd /sys/bus/platform/drivers/acpi-ged; for d in ACPI*; do echo $d > unbind; done; ls | grep -c ACPI")
+        .await;
+    told.check(
+        "(a power button to come)",
+        "marked",
+        &mark(&mut machine).await,
+    );
+    let mut client = machine.client.clone();
+    let stopping = tokio::spawn(async move { client.stop(StopRequest { grace: Some(3.0) }).await });
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "an event not taken yet",
+        &format!("{UNCHANGED}the machine was told"),
+        &said,
+    );
+    let _ = stopping.await;
+    machine.end().await;
+
+    println!("{} not as wanted", told.wrong);
+    told.wrong == 0
+}
+
+/// A rewind that fails part way: the machine is neither let run on nor saved.
+pub async fn torn(files: &Files) -> bool {
+    let mut told = Told::default();
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    told.check("(a rewind to fail)", "marked", &mark(&mut machine).await);
+    let said = rewind(&mut machine, None).await;
+    told.check("the rewind", "failed part way", &said);
+    let client = &mut machine.client;
+    let resumed = client.resume(ResumeRequest::default()).await;
+    let said = resumed.map_or_else(|status| status.message().to_owned(), |_| "resumed".into());
+    told.check("resume", "can only be stopped", &said);
+    let saved = client.save(SaveRequest::default()).await;
+    let said = saved.map_or_else(|status| status.message().to_owned(), |_| "saved".into());
+    told.check("save", "can only be stopped", &said);
+    let stopped = client.stop(StopRequest::default()).await;
+    let said = stopped.map_or_else(|status| status.message().to_owned(), |_| "stopped".into());
+    told.check("stop", "stopped", &said);
+    machine.end().await;
+    told.wrong == 0
+}
+
+/// A rewind once the host module has put memory written since the mark away,
+/// and one to the same mark when it does so no more. The module puts away
+/// for the whole host, what was untouched longest first: this is done only
+/// when it has nothing at all, not even a layer that something left behind.
+pub async fn put_away(files: &Files) -> bool {
+    let mut told = Told::default();
+    let control = Control::open().expect("the module's control opens");
+    let held = control.held().expect("the module says what it holds");
+    if held.layers + held.regions + held.room.0 > 0 {
+        println!("not run: the module has memory of others: {held:?}");
+        return false;
+    }
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let request = MarkRequest { hash: true };
+    let marked = machine.client.mark(request).await.expect("it is marked");
+    let marked = marked.into_inner().state_hash;
+
+    let directory = tempfile::tempdir().expect("a directory for the file");
+    let path = directory.path().join("away");
+    let file = std::fs::File::create(&path).expect("a file");
+    file.set_len(1 << 30).expect("a file of 1 GiB");
+    let file = HostFile::from(path);
+    let held = control.held().expect("the module says what it holds");
+    let keep = Some(Bytes(held.in_memory.0 - (64 << 20)));
+    control.put_away(Some(&file), keep).expect("it puts away");
+    let own = || {
+        let regions = control.regions().ok().flatten().unwrap_or_default();
+        regions
+            .iter()
+            .map(|region| region.away.0 >> 10)
+            .sum::<u64>()
+    };
+    let began = Instant::now();
+    while own() == 0 && began.elapsed() < Duration::from_secs(20) {
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    println!(
+        "put away, of what was written since the mark: {} KiB",
+        own()
+    );
+    let said = rewind(&mut machine, None).await;
+    let wanted = format!("{UNCHANGED}the host module has put memory of the machine away");
+    told.check("memory put away", &wanted, &said);
+
+    control
+        .put_away(Some(&file), None)
+        .expect("it puts no more away");
+    // The hash taken first reads all of the memory back.
+    let request = RewindRequest {
+        hash: true,
+        ..Default::default()
+    };
+    let said = match machine.client.rewind(request).await {
+        Err(status) => status.message().to_owned(),
+        Ok(reply) if !reply.get_ref().refused.is_empty() => reply.into_inner().refused,
+        Ok(reply) if reply.get_ref().state_hash == marked => "exact".into(),
+        Ok(_) => "MISMATCH".into(),
+    };
+    told.check("(the same mark, put away no more)", "exact", &said);
+
+    machine.end().await;
+    let off = || control.put_away(None, None).is_ok();
+    let ending = Instant::now();
+    while !off() && ending.elapsed() < Duration::from_secs(60) {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let held = control.held().expect("the module says what it holds");
+    let left = format!("{} of {}", held.put_away.0, held.room.0);
+    told.check("(the module's file)", "0 of 0", &left);
+    told.wrong == 0
+}

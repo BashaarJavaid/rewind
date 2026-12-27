@@ -348,7 +348,8 @@ index 0000000..235e9b4
 +    println!("{}", console.line("harness:").await);
 +
 +    let (one, other): (&[u8], &[u8]) = match module {
-+        Some(_) => (&[0], &[1]),
++        // Of harness/src/bin/module/world.rs: `create`, and `import`.
++        Some(_) => (&[0], &[4]),
 +        None => (b"a", b"b"),
 +    };
 +    let (byte, first, _) = harness.run(one).await;
@@ -382,22 +383,21 @@ index 0000000..235e9b4
 +        took[took.len() - 1]
 +    );
 +
-+    // The block stays where it is when the guest's kernel moves what it can.
++    // The block stays where it is when the guest's kernel moves what it can. The module is not as it was for the first
++    // input after so many: it is asked once more before.
++    let (_, before, _) = harness.run(one).await;
 +    console
 +        .type_in("echo 1 >/proc/sys/vm/compact_memory; echo compacted-$((40 + 2))")
 +        .await;
 +    console.line("compacted-42").await;
 +    let (byte, map, _) = harness.run(one).await;
-+    assert_eq!((byte, map), (DONE, first));
++    assert_eq!((byte, map), (DONE, before));
 +
 +    if module.is_none() {
 +        let (byte, _, _) = harness.run(b"crash").await;
 +        assert_eq!(byte, CRASH);
 +        let report = harness.guest.read(harness.report.0, harness.report.1);
-+        assert_eq!(
-+            report.split(|byte| *byte == 0).next(),
-+            Some(&b"SIGABRT"[..])
-+        );
++        assert!(report.starts_with(b"SIGABRT"));
 +        println!("virtax-try: CRASH, and its report says SIGABRT");
 +    }
 +

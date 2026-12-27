@@ -1,33 +1,52 @@
 #!/bin/bash
 # Runs the host tool in a patched Virtax checkout: from its top, with this folder in it as `rewind/`, as root's sudoer.
-#   rewind/run memory
-#   rewind/run cycle --pages 1000 --rewinds 1000 --hash
-#   rewind/run idle
-# VMM=FILE runs a VMM built before. With SKIP=memory|cpu|chips|tsc the VMM is the build for tests, told to leave that class out of its rewinds.
-# Needs the host module loaded and FILES (~/virtax-try), made by `worker/vmm/try/guest`.
+#   rewind/run memory                                       the host module alone, no machine
+#   rewind/run cycle --pages 1000 --rewinds 1000 --hash     a guest that waits at the harness port
+#   rewind/run working                                      a guest that works, marked wherever it is
+#   rewind/run devices                                      every device changed, and put back
+#   rewind/run refusals | torn | idle
+#   rewind/run put-away                                     alone on the host only: the module puts memory away
+#   rewind/run attach SOCKET                                a machine of a VMM that runs already
+# VMM=FILE runs a VMM built before. SKIP=CLASS has a build for tests leave that class out of its rewinds:
+# memory, cpu, chips, clock, tsc, devices, msix, vsock, legacy.
+# Needs the host module loaded, an installed Virtax (its guest kernel, or KERNEL=FILE) and FILES (~/virtax-try), made by
+# `worker/vmm/try/guest`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 files=${FILES:-$HOME/virtax-try}
+guest=/usr/share/virtax/guest
 export TMPDIR=${TMPDIR:-/tmp}
 
 cargo build --quiet --release --manifest-path rewind/Cargo.toml --target-dir target/rewind
 tool=target/rewind/release/rewind
-if [ "$1" = memory ]; then exec sudo "$tool" "$@"; fi
+command=$1; shift
+case $command in
+memory | attach) exec sudo "$tool" "$command" "$@" ;;
+torn) SKIP="all but memory" ;;
+esac
 
 if [ -n "${VMM:-}" ]; then
     vmm=$VMM
-elif [ -n "${SKIP:-}" ]; then
+elif [ -n "${SKIP:-}" ] || [[ $command = refusals || $command = put-away ]]; then
     vmm=target/testing/release/virtax-vmm
     cargo build --quiet --release --package virtax-vmm --features testing --target-dir target/testing
 else
     vmm=target/release/virtax-vmm
     cargo build --quiet --release --package virtax-vmm
 fi
-# The guest's loop goes into a copy of the root disk.
-rustc --edition 2024 -O -C target-feature=+crt-static -o target/rewind-loop rewind/guest/loop.rs
-cp "$files/root.ext4" target/rewind-root.ext4
-debugfs -w -R "write target/rewind-loop rewind-loop" target/rewind-root.ext4 2>/dev/null
-debugfs -w -R "sif rewind-loop mode 0100755" target/rewind-root.ext4 2>/dev/null
-command=$1; shift
-exec sudo env TMPDIR="$TMPDIR" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" "$tool" "$command" \
-    --vmm "$vmm" --kernel "$files/vmlinuz" --root target/rewind-root.ext4 "$@"
+# The guest's programs go into a copy of the root disk. The VMM is run as a copy too, by another name: swapping the
+# host's VMM ends every process named virtax-vmm.
+root=$(mktemp "$TMPDIR/rewind-root.XXXXXX")
+trap 'sudo rm -f "$root" "$root".*' EXIT
+cp "$files/root.ext4" "$root"
+cp "$vmm" "$root.vmm"
+for program in loop work; do
+    rustc --edition 2024 -O -C target-feature=+crt-static -o "$root.$program" "rewind/guest/$program.rs"
+    debugfs -w -R "write $root.$program rewind-$program" "$root" 2>/dev/null
+    debugfs -w -R "sif rewind-$program mode 0100755" "$root" 2>/dev/null
+done
+# In a network of its own, where the tap that some machines are refused for reaches nothing.
+sudo env TMPDIR="$TMPDIR" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" unshare --net sh -c \
+    'ip tuntap add rewind-tap0 mode tap vnet_hdr && ip link set rewind-tap0 up && exec "$@"' sh \
+    "$tool" "$command" --vmm "$root.vmm" --kernel "${KERNEL:-$guest/bzImage}" --firmware "$guest/firmware.fd" \
+    ${ASSETS---assets "$guest/assets"} --root "$root" "$@"

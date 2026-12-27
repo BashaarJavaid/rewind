@@ -1,10 +1,12 @@
 Negative controls for the oracle, in builds with the feature `testing` alone.
 
-VIRTAX_VMM_TEST_REWIND_SKIPS=memory|cpu|chips|tsc leaves that class out of
-every rewind; the oracle must then say so.
+VIRTAX_VMM_TEST_REWIND_SKIPS=memory|cpu|chips|clock|tsc|devices leaves that
+class out of every rewind; the oracle must then say so. "all but memory" fails
+a rewind part way. A refusal says whether the oracle found the machine as it
+was before the call.
 
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
-index d84fa48..e4141fc 100644
+index de0e05b..e1a23fe 100644
 --- a/worker/vmm/src/vm/arch/x86_64/live.rs
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
 @@ -13,6 +13,7 @@ use vmm_sys_util::ioctl_iow_nr;
@@ -15,39 +17,33 @@ index d84fa48..e4141fc 100644
  
  /// Hyper-V's reference time: KVM's clock divided by 100, which cannot be set.
  const REFERENCE_TIME: u32 = 0x4000_0020;
-@@ -150,13 +151,17 @@ impl Clocks {
-     /// for an attempt to synchronise processors, and changes nothing.
-     pub fn set(&mut self, vm: &VmFd, vcpu: &VcpuFd) -> anyhow::Result<()> {
-         let before = raw()?;
--        vm.set_clock(&kvm_clock_data {
--            clock: self.kvm,
--            ..Default::default()
--        })?;
-+        if !skips("chips") {
-+            vm.set_clock(&kvm_clock_data {
-+                clock: self.kvm,
-+                ..Default::default()
-+            })?;
-+        }
-         let after = raw()?;
+@@ -222,9 +223,14 @@ impl Clocks {
+             clock: self.kvm,
+             ..Default::default()
+         };
+-        let ((), raw) = closely(|| Ok(vm.set_clock(&back)?))?;
++        let ((), raw) = closely(|| match skips("clock") {
++            true => Ok(()),
++            false => Ok(vm.set_clock(&back)?),
++        })?;
          let tsc = host_tsc();
 -        set_offset(vcpu, self.tsc.wrapping_sub(tsc))?;
 +        if !skips("tsc") {
 +            set_offset(vcpu, self.tsc.wrapping_sub(tsc))?;
 +        }
-         self.at = Instant {
-             tsc,
-             raw: (before, after),
+         self.at = Instant { tsc, raw };
+         Ok(())
+     }
 diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
-index 29064eb..378b798 100644
+index ef79ef2..293da98 100644
 --- a/worker/vmm/src/vm/rewind.rs
 +++ b/worker/vmm/src/vm/rewind.rs
-@@ -21,6 +21,13 @@ use super::memory::{Backing, Giver};
+@@ -22,6 +22,13 @@ use super::memory::{Backing, Giver};
  use super::{Vm, arch};
  use crate::proto::{self, saved};
  
 +/// Whether a build for tests is told to leave `class` out of its rewinds
-+/// (memory, cpu, chips or tsc), so that the oracle can be seen to miss it.
++/// (VIRTAX_VMM_TEST_REWIND_SKIPS), so that the oracle can be seen to miss it.
 +pub(super) fn skips(class: &str) -> bool {
 +    cfg!(feature = "testing")
 +        && std::env::var("VIRTAX_VMM_TEST_REWIND_SKIPS").is_ok_and(|skipped| skipped == class)
@@ -56,39 +52,59 @@ index 29064eb..378b798 100644
  /// The host module's memory a machine runs in.
  pub struct Module {
      name: MemoryName,
-@@ -361,17 +368,21 @@ impl Vm {
- 
-         let vcpu = &self.processors.vcpus()[0];
-         let processor = marked.state.processors.first().context("no processor")?;
--        arch::restore_msrs_live(&lock(vcpu), processor, &self.host)?;
+@@ -346,9 +353,19 @@ impl Vm {
+         };
+         let mut steps = Steps(Instant::now());
+         let mut micros = proto::Timing::default();
+-        let now = self
+-            .fits(marked, module, request)
+-            .map_err(|why| Failed::Refused(format!("{why:#}")))?;
++        // What the machine is, for a build for tests to see that a refusal
++        // leaves it so.
++        let before = (cfg!(feature = "testing") && request.hash).then(|| self.oracle(marked));
++        let now = self.fits(marked, module, request).map_err(|why| {
++            let left = match before {
++                None => "",
++                Some(Ok(before)) if self.oracle(marked).is_ok_and(|now| now == before) => {
++                    "(unchanged) "
++                }
++                Some(_) => "(CHANGED) ",
++            };
++            Failed::Refused(format!("{left}{why:#}"))
++        })?;
+         micros.devices = steps.took();
+         let held = self
+             .put_back(marked, module, &now.msrs, &mut steps, &mut micros)
+@@ -427,14 +444,16 @@ impl Vm {
+         micros: &mut proto::Timing,
+     ) -> anyhow::Result<Vec<Pages>> {
+         let vcpu = lock(&self.processors.vcpus()[0]);
+-        arch::restore_msrs_live(&vcpu, &marked.msrs, msrs)?;
 +        if !skips("cpu") {
-+            arch::restore_msrs_live(&lock(vcpu), processor, &self.host)?;
++            arch::restore_msrs_live(&vcpu, &marked.msrs, msrs)?;
 +        }
-         micros.cpu = took();
+         micros.cpu = steps.took();
  
+         let Giver::Release(memory) = &*module.giver else {
+             anyhow::bail!("the memory is not the host module's");
+         };
          let held = marked.control.holds(&marked.own)??;
 -        for run in &held {
--            let count = run.size.0 / PAGE;
--            let released = memory.release(run.from.0 / PAGE, count)?;
--            if released != count {
--                return Err(Failed::Broken(anyhow::anyhow!(
--                    "the host module gave {released} of {count} pages back"
--                )));
-+        if !skips("memory") {
-+            for run in &held {
-+                let count = run.size.0 / PAGE;
-+                let released = memory.release(run.from.0 / PAGE, count)?;
-+                if released != count {
-+                    return Err(Failed::Broken(anyhow::anyhow!(
-+                        "the host module gave {released} of {count} pages back"
-+                    )));
-+                }
-             }
++        for run in held.iter().filter(|_| !skips("memory")) {
+             let count = run.size.0 / PAGE;
+             let released = memory.release(run.from.0 / PAGE, count)?;
+             anyhow::ensure!(
+@@ -443,15 +462,22 @@ impl Vm {
+             );
          }
-         micros.release = took();
-@@ -379,10 +390,14 @@ impl Vm {
-         lock(&self.root).rewind(&marked.state.devices)?;
-         micros.devices += took();
+         micros.release = steps.took();
++        anyhow::ensure!(!skips("all but memory"), "a test has it so");
+ 
+-        lock(&self.root).rewind(&marked.state.devices)?;
++        if !skips("devices") {
++            lock(&self.root).rewind(&marked.state.devices)?;
++        }
+         micros.devices += steps.took();
  
 -        let chips = marked.state.chips.as_ref().context("no chips")?;
 -        arch::restore_chips_live(&self.vm, chips)?;
@@ -96,11 +112,12 @@ index 29064eb..378b798 100644
 +            let chips = marked.state.chips.as_ref().context("no chips")?;
 +            arch::restore_chips_live(&self.vm, chips)?;
 +        }
-         marked.clocks.set(&self.vm, &lock(vcpu))?;
--        arch::restore_processor_live(&lock(vcpu), processor)?;
+         marked.clocks.set(&self.vm, &vcpu)?;
+         let processor = marked.state.processors.first().context("no processor")?;
+-        arch::restore_processor_live(&vcpu, processor)?;
 +        if !skips("cpu") {
-+            arch::restore_processor_live(&lock(vcpu), processor)?;
++            arch::restore_processor_live(&vcpu, processor)?;
 +        }
-         micros.cpu += took();
- 
-         Ok(proto::RewindReply {
+         micros.cpu += steps.took();
+         Ok(held)
+     }

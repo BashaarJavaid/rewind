@@ -1,0 +1,79 @@
+The host module: a release of many pages at a time.
+
+Each word of 64 pages is given back behind its one bucket lock, and each run of
+them unmapped at once, where every page took the lock and an unmapping of its
+own. Under worker/kernel/zig, so GPL-2.0-only (worker/kernel/zig/LICENSE).
+
+diff --git a/worker/kernel/zig/release.zig b/worker/kernel/zig/release.zig
+index 7059613..76fb9f9 100644
+--- a/worker/kernel/zig/release.zig
++++ b/worker/kernel/zig/release.zig
+@@ -3,29 +3,56 @@ const Chain = @import("Chain.zig");
+ const Memory = @import("Memory.zig");
+ const Region = @import("Region.zig");
+ 
+-fn releasePage(region: *Region, index: u64) bool {
++const word = 64;
++
++/// Gives back what the own layer has of `count` pages from `index` on, all of
++/// them behind the one bucket of their word of the region: each run of them
++/// is unmapped at once, and its pages freed only then.
++fn releaseSome(region: *Region, index: u64, count: u64) u64 {
+     const bucket = Region.bucketOf(index);
+     kernel.lock.holdBucket(region.table, bucket);
+     defer kernel.lock.releaseBucket(region.table, bucket);
+     const chain = @atomicLoad(*Chain, &region.chain, .acquire);
+     const own = chain.top();
+-    if (own.is != .own) return false;
+-    const away = kernel.store.slot(own.store, index) != 0;
+-    const page = kernel.store.take(own.store, index);
+-    if (page == null and !away) return false;
+-    region.markReleased(index);
+-    region.zap(index, 1);
+-    if (page) |taken| kernel.page.put(taken);
+-    return true;
++    if (own.is != .own) return 0;
++    var pages: [word]*kernel.Page = undefined;
++    var taken: usize = 0;
++    var released: u64 = 0;
++    var run: u64 = 0;
++    for (index..index + count) |at| {
++        const away = kernel.store.slot(own.store, at) != 0;
++        const page = kernel.store.take(own.store, at);
++        if (page == null and !away) {
++            if (run != 0) region.zap(at - run, run);
++            run = 0;
++            continue;
++        }
++        region.markReleased(at);
++        run += 1;
++        released += 1;
++        if (page) |one| {
++            pages[taken] = one;
++            taken += 1;
++        }
++    }
++    if (run != 0) region.zap(index + count - run, run);
++    for (pages[0..taken]) |page| kernel.page.put(page);
++    return released;
+ }
+ 
+ export fn virtax_release(memory: *Memory, first: u64, count: u64) callconv(.c) u64 {
++    const end = first + count;
+     var released: u64 = 0;
+     var offset = first;
+-    while (offset < first + count) : (offset += 1) {
++    while (offset < end) {
+         var index: u64 = 0;
+-        const region = memory.locate(offset, &index) orelse continue;
+-        if (releasePage(region, index)) released += 1;
++        const region = memory.locate(offset, &index) orelse {
++            offset += 1;
++            continue;
++        };
++        const some = @min(end - offset, region.pages - index, word - index % word);
++        released += releaseSome(region, index, some);
++        offset += some;
+     }
+     return released;
+ }

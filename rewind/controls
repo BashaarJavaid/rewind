@@ -1,0 +1,27 @@
+#!/bin/bash
+# The negative controls: for each class of state, a rewind that leaves it out has to be told by the oracle, and in that
+# class. From the top of a patched Virtax checkout with this folder in it: rewind/controls [CLASS...]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+wrong=0
+control() { # CLASS LEFT OUT, HASH THAT HAS TO DIFFER, COMMAND...
+    local skip=$1 class=$2 said; shift 2
+    [ -z "$only" ] || [[ " $only " == *" $skip "* ]] || return 0
+    said=$(SKIP=$skip timeout 300 rewind/run "$@" 2>&1)
+    echo "without $skip: $(grep -E '^(MISMATCH|ENDED|[0-9]+/[0-9]+ exact)' <<<"$said" | tr '\n' ';')"
+    grep -E '^MISMATCH in ' <<<"$said" | grep -qw "$class" || { echo "  NOT TOLD: $class"; tail -5 <<<"$said"; wrong=1; }
+}
+only=$*
+loop="cycle --pages 100 --rewinds 20 --hash"
+control memory memory $loop
+control cpu cpu $loop
+control tsc tsc $loop
+control clock chips $loop
+control chips chips devices --rounds 2
+control msix devices devices --rounds 2
+control vsock devices devices --rounds 2
+control balloon devices devices --rounds 2
+control legacy devices devices --rounds 2
+control devices devices devices --rounds 2
+[ $wrong = 0 ] && echo "every control was told"
+exit $wrong

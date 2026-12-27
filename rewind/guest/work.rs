@@ -1,0 +1,188 @@
+//! What a machine does while it is marked and rewound, each a program that
+//! goes on until it is ended and counts its rounds in /tmp/NAME:
+//!
+//!   work timer    sleeps a millisecond at a time and checks the clock
+//!   work alloc    takes memory, fills it, checks it and gives it back
+//!   work chat     opens a stream to the host, which refuses it
+//!
+//! and what a test has it do once:
+//!
+//!   work poke     sets the clock's index, the PCI address, a serial register and a PIC's
+//!   work listen   takes one stream from the host and says nothing, until it ends
+
+use std::arch::asm;
+use std::ffi::{c_int, c_long, c_uint, c_ulong, c_void};
+use std::io::Write;
+use std::time::{Duration, Instant, SystemTime};
+
+const VSOCK: c_int = 40;
+const HOST: c_uint = 2;
+const ANY: c_uint = u32::MAX;
+const INIT_PORT: c_uint = 7410;
+
+#[repr(C)]
+struct Address {
+    family: u16,
+    zero: u16,
+    port: c_uint,
+    cid: c_uint,
+    rest: [u8; 4],
+}
+
+unsafe extern "C" {
+    fn ioperm(from: c_ulong, count: c_ulong, on: c_int) -> c_int;
+    fn mmap(
+        at: *mut c_void,
+        size: usize,
+        prot: c_int,
+        flags: c_int,
+        fd: c_int,
+        from: c_long,
+    ) -> *mut c_void;
+    fn munmap(at: *mut c_void, size: usize) -> c_int;
+    fn socket(family: c_int, kind: c_int, protocol: c_int) -> c_int;
+    fn connect(socket: c_int, address: *const Address, size: c_uint) -> c_int;
+    fn bind(socket: c_int, address: *const Address, size: c_uint) -> c_int;
+    fn listen(socket: c_int, backlog: c_int) -> c_int;
+    fn accept(socket: c_int, address: *mut c_void, size: *mut c_uint) -> c_int;
+    fn read(file: c_int, into: *mut c_void, size: usize) -> isize;
+    fn close(file: c_int) -> c_int;
+}
+
+fn address(cid: c_uint, port: c_uint) -> Address {
+    Address {
+        family: VSOCK as u16,
+        zero: 0,
+        port,
+        cid,
+        rest: [0; 4],
+    }
+}
+
+/// Does `round` again and again, and counts how often in /tmp/`name`.
+fn count(name: &str, every: u64, mut round: impl FnMut(u64) -> Result<(), String>) {
+    let path = format!("/tmp/{name}");
+    for done in 1u64.. {
+        if let Err(wrong) = round(done) {
+            let mut errors = std::fs::File::options()
+                .append(true)
+                .create(true)
+                .open("/tmp/errors")
+                .expect("/tmp/errors");
+            writeln!(errors, "{name}, round {done}: {wrong}").expect("/tmp/errors");
+        }
+        if done % every == 0 {
+            std::fs::write(&path, format!("{done}\n")).expect("a count");
+        }
+    }
+}
+
+fn timer() {
+    let nap = Duration::from_millis(1);
+    let mut wall = SystemTime::now();
+    count("timer", 10, |_| {
+        let before = Instant::now();
+        std::thread::sleep(nap);
+        let slept = before.elapsed();
+        let now = SystemTime::now();
+        let back = now < wall;
+        wall = now;
+        match () {
+            () if slept < nap => Err(format!("slept {slept:?}")),
+            () if slept > Duration::from_secs(1) => Err(format!("slept {slept:?}")),
+            () if back => Err("the wall clock went back".into()),
+            () => Ok(()),
+        }
+    });
+}
+
+fn alloc() {
+    let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+    count("alloc", 1, |round| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        let words = (64 + seed as usize % 960) * 512;
+        let whole = unsafe {
+            let at = mmap(std::ptr::null_mut(), words * 8, 3, 0x22, -1, 0);
+            if at.addr() as isize == -1 {
+                return Err("no memory".into());
+            }
+            let memory = std::slice::from_raw_parts_mut(at.cast::<u64>(), words);
+            for (index, word) in memory.iter_mut().enumerate() {
+                std::ptr::write_volatile(word, seed ^ index as u64);
+            }
+            let whole = memory
+                .iter()
+                .enumerate()
+                .all(|(index, word)| std::ptr::read_volatile(word) == seed ^ index as u64);
+            munmap(at, words * 8);
+            whole
+        };
+        if round % 8 == 0 {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        whole
+            .then_some(())
+            .ok_or_else(|| "its memory is torn".into())
+    });
+}
+
+fn chat() {
+    count("chat", 1, |_| {
+        let refused = unsafe {
+            let stream = socket(VSOCK, 1, 0);
+            let refused = connect(stream, &address(HOST, 9), 16) != 0;
+            close(stream);
+            refused
+        };
+        std::thread::sleep(Duration::from_millis(3));
+        refused
+            .then_some(())
+            .ok_or_else(|| "the host took a stream".into())
+    });
+}
+
+fn poke() {
+    unsafe {
+        assert_eq!(
+            ioperm(0x70, 1, 1) | ioperm(0x3ff, 1, 1) | ioperm(0xcf8, 4, 1) | ioperm(0x4d0, 1, 1),
+            0,
+            "ioperm"
+        );
+        asm!("out dx, al", in("dx") 0x70u16, in("al") 0x32u8);
+        asm!("out dx, al", in("dx") 0x3ffu16, in("al") 0x5au8);
+        // The first PIC's trigger mode of line 7, which nothing has.
+        let mut modes: u8;
+        asm!("in al, dx", in("dx") 0x4d0u16, out("al") modes);
+        asm!("out dx, al", in("dx") 0x4d0u16, in("al") modes | 0x80);
+        asm!("out dx, eax", in("dx") 0xcf8u16, in("eax") 0x8000_5a00u32);
+    }
+    println!("poked");
+}
+
+fn hold() {
+    unsafe {
+        let listener = socket(VSOCK, 1, 0);
+        assert_eq!(bind(listener, &address(ANY, INIT_PORT), 16), 0, "bind");
+        assert_eq!(listen(listener, 1), 0, "listen");
+        std::fs::write("/tmp/listen", "0").expect("a count");
+        let stream = accept(listener, std::ptr::null_mut(), std::ptr::null_mut());
+        std::fs::write("/tmp/listen", "1").expect("a count");
+        let mut bytes = [0u8; 4096];
+        while read(stream, bytes.as_mut_ptr().cast(), bytes.len()) > 0 {}
+        close(stream);
+        std::fs::write("/tmp/listen", "2").expect("a count");
+    }
+}
+
+fn main() {
+    match std::env::args().nth(1).as_deref() {
+        Some("timer") => timer(),
+        Some("alloc") => alloc(),
+        Some("chat") => chat(),
+        Some("poke") => poke(),
+        Some("listen") => hold(),
+        _ => panic!("work timer|alloc|chat|poke|listen"),
+    }
+}

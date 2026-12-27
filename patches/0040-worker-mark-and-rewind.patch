@@ -1,0 +1,1096 @@
+Mark and Rewind for a machine the worker made: asked over Reach, done in place.
+
+A control node sends both to the machine's worker over Reach, as it does a
+console or an exec: nothing of them is agreed by the cluster, whose rules and
+their version are as they were. The worker does them in the machine's own
+work, so never while it is captured, hibernated, moved or changed.
+
+Two things of the worker keep every machine it makes from being marked. It
+keeps a call open into each oci machine, for how its command ends: it is let
+go for a mark and for a rewind and made again after. And it writes the
+kernel's command line itself: a machine made with the label `rewind=true` gets
+`no-kvmapf` on it, read as the machine starts; every other machine starts as
+before, and on one that is no oci machine the label does nothing. The label is how a caller asks for it because a field of the machine's
+shape would be a change of the cluster's rules.
+
+A mark freezes the machine's memory behind the worker's back. The worker
+therefore reads the host module's own list of regions after every mark, also
+one that failed, records the layer frozen and the layer made, and tells the
+cluster with the change it has for that (Change::Regions): what is captured,
+hibernated or moved next is the whole of the memory. This relies on the
+layer's name being one no other layer has, which 0002 sees to.
+
+A mark goes with the machine's vmm: nothing tells of it, and a machine
+stopped, hibernated and woken, moved, or restarted from inside has none. What
+init was told or given since the mark (variables, services), or was being told
+at it, it is told again after a rewind. A machine that is wanted anything but
+running, as one whose command ended, is neither marked nor put back.
+
+After a mark or a rewind the machine's other work has its turn before the next
+one, so that a caller without a pause does not keep a stop or a capture out.
+
+To read it: work/rewind.rs first.
+
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/bin/proto/virtax/worker/reach.proto b/worker/bin/proto/virtax/worker/reach.proto
+index 3cd8c21..e0b2201 100644
+--- a/worker/bin/proto/virtax/worker/reach.proto
++++ b/worker/bin/proto/virtax/worker/reach.proto
+@@ -9,6 +9,36 @@ service Reach {
+   // Whether this worker runs a machine: asked by a control node before it
+   // brings back a machine moved here.
+   rpc Runs(RunsRequest) returns (RunsAnswer);
++  // Marks the instant a machine that runs here is at, and puts it back to its
++  // mark, in place. The mark is this worker's and its vmm's alone: the
++  // cluster is not told of it, and it goes with the vmm.
++  rpc Mark(MarkRequest) returns (MarkAnswer);
++  rpc Rewind(RewindRequest) returns (RewindAnswer);
++}
++
++message MarkRequest {
++  string machine = 1;
++  // Hash the machine's memory and state at the mark.
++  bool hash = 2;
++}
++
++message MarkAnswer {
++  bytes state_hash = 1;
++}
++
++message RewindRequest {
++  string machine = 1;
++  // Hash the machine's memory and state once it is put back.
++  bool hash = 2;
++}
++
++message RewindAnswer {
++  // Equal to the mark's when the machine is exactly as it was marked.
++  bytes state_hash = 1;
++  // How much memory was written since the mark, in bytes.
++  uint64 written = 2;
++  // Microseconds the machine was held still.
++  uint64 held_still = 3;
+ }
+ 
+ message Chunk {
+diff --git a/worker/bin/src/main.rs b/worker/bin/src/main.rs
+index 8a94fbd..35e56f1 100644
+--- a/worker/bin/src/main.rs
++++ b/worker/bin/src/main.rs
+@@ -1059,6 +1059,7 @@ async fn serve<C: cluster::Cluster>(
+         }
+     };
+     let showing = peers.showing();
++    let asking = peers.asking();
+     let workers = {
+         let peers_layer = virtax_program::telemetry::grpc::GrpcServerLayer::new(
+             virtax_program::telemetry::grpc::GrpcTrust::Internal,
+@@ -1079,6 +1080,7 @@ async fn serve<C: cluster::Cluster>(
+                     sockets.clone(),
+                     landing.clone(),
+                     runs.clone(),
++                    asking,
+                     proof.check(),
+                 ))),
+             SocketAddr::new(own.listen, ports::WORKERS),
+diff --git a/worker/bin/src/peers.rs b/worker/bin/src/peers.rs
+index a11fa71..79867d4 100644
+--- a/worker/bin/src/peers.rs
++++ b/worker/bin/src/peers.rs
+@@ -79,6 +79,16 @@ pub enum Asked {
+         request: wire::PushedRequest,
+         followed: oneshot::Sender<Result<wire::PushedAnswer, String>>,
+     },
++    /// A machine that runs here is to be marked, or put back to its mark: by
++    /// a control node, not a worker.
++    Mark {
++        request: wire::MarkRequest,
++        marked: oneshot::Sender<Result<wire::MarkAnswer, String>>,
++    },
++    Rewind {
++        request: wire::RewindRequest,
++        rewound: oneshot::Sender<Result<wire::RewindAnswer, String>>,
++    },
+ }
+ 
+ #[derive(Debug)]
+@@ -308,6 +318,11 @@ fn send_assets(
+ }
+ 
+ impl Peers {
++    /// Where what is asked of a machine here goes.
++    pub fn asking(&self) -> mpsc::Sender<Asking> {
++        self.asking.clone()
++    }
++
+     pub fn showing(&self) -> Showing {
+         self.showing.clone()
+     }
+diff --git a/worker/bin/src/reach.rs b/worker/bin/src/reach.rs
+index 5905d1a..e4add16 100644
+--- a/worker/bin/src/reach.rs
++++ b/worker/bin/src/reach.rs
+@@ -1,14 +1,17 @@
+ use std::path::PathBuf;
+ 
++use tokio::sync::oneshot;
+ use tokio_stream::{Stream, StreamExt};
+ use tonic::{Request, Response, Status, Streaming};
+ use virtax_vmm as vmm;
+ 
+ use crate::names::MachineId;
++use crate::peers::{Asked, Asking};
+ use crate::proto::reach_server::{Reach, ReachServer};
+ use crate::proto::{
+-    CallRequest, CallStart, Chunk, ConsoleRequest, ConsoleStart, MoveProgress, NotMoving,
+-    ProgressRequest, call_request, console_request,
++    CallRequest, CallStart, Chunk, ConsoleRequest, ConsoleStart, MarkAnswer, MarkRequest,
++    MoveProgress, NotMoving, ProgressRequest, RewindAnswer, RewindRequest, call_request,
++    console_request,
+ };
+ use crate::work::Sockets;
+ 
+@@ -16,6 +19,7 @@ pub struct Reached {
+     sockets: Sockets,
+     landing: crate::work::Landing,
+     runs: crate::work::runs::Runs,
++    asking: tokio::sync::mpsc::Sender<Asking>,
+ }
+ 
+ /// The longest a request for a machine that is landing here waits for it to
+@@ -26,6 +30,7 @@ pub fn reach(
+     sockets: Sockets,
+     landing: crate::work::Landing,
+     runs: crate::work::runs::Runs,
++    asking: tokio::sync::mpsc::Sender<Asking>,
+     check: virtax_cluster::proof::Check,
+ ) -> tonic::service::interceptor::InterceptedService<
+     ReachServer<Reached>,
+@@ -36,6 +41,7 @@ pub fn reach(
+             sockets,
+             landing,
+             runs,
++            asking,
+         },
+         check,
+     )
+@@ -100,6 +106,31 @@ impl Reached {
+     async fn orders(&self, machine: &str) -> Result<crate::vmm::Orders, Status> {
+         Ok(crate::vmm::orders(&self.socket(machine).await?))
+     }
++
++    /// Has the work of `machine` do what `asked` makes of where its answer
++    /// goes, and answers that.
++    async fn work<T>(
++        &self,
++        machine: &str,
++        asked: impl FnOnce(oneshot::Sender<Result<T, String>>) -> Asked,
++    ) -> Result<Response<T>, Status> {
++        self.socket(machine).await?;
++        let stops = || Status::unavailable("this worker stops");
++        let (send, done) = oneshot::channel();
++        let (answer, _) = oneshot::channel();
++        self.asking
++            .send(Asking {
++                asked: asked(send),
++                answer,
++                since: std::time::Instant::now(),
++            })
++            .await
++            .map_err(|_| stops())?;
++        done.await
++            .map_err(|_| stops())?
++            .map(Response::new)
++            .map_err(Status::failed_precondition)
++    }
+ }
+ 
+ fn chunks(answer: impl Stream<Item = Result<vmm::Characters, Status>> + Send + 'static) -> Chunks {
+@@ -180,6 +211,23 @@ impl Reach for Reached {
+         Ok(Response::new(crate::proto::RunsAnswer { runs, view: None }))
+     }
+ 
++    async fn mark(&self, request: Request<MarkRequest>) -> Result<Response<MarkAnswer>, Status> {
++        let request = request.into_inner();
++        let machine = request.machine.clone();
++        self.work(&machine, |marked| Asked::Mark { request, marked })
++            .await
++    }
++
++    async fn rewind(
++        &self,
++        request: Request<RewindRequest>,
++    ) -> Result<Response<RewindAnswer>, Status> {
++        let request = request.into_inner();
++        let machine = request.machine.clone();
++        self.work(&machine, |rewound| Asked::Rewind { request, rewound })
++            .await
++    }
++
+     async fn progress(
+         &self,
+         request: Request<ProgressRequest>,
+@@ -362,6 +410,7 @@ mod tests {
+             sockets,
+             landing: crate::work::Landing::default(),
+             runs: crate::work::runs::Runs::default(),
++            asking: tokio::sync::mpsc::channel(1).0,
+         }
+     }
+ 
+@@ -570,6 +619,7 @@ mod tests {
+                         sockets,
+                         crate::work::Landing::default(),
+                         crate::work::runs::Runs::default(),
++                        tokio::sync::mpsc::channel(1).0,
+                         virtax_cluster::proof::NodeProof::default().check(),
+                     )),
+                     "127.0.0.1:7403".parse().unwrap(),
+diff --git a/worker/bin/src/real.rs b/worker/bin/src/real.rs
+index cbda554..6f23550 100644
+--- a/worker/bin/src/real.rs
++++ b/worker/bin/src/real.rs
+@@ -82,8 +82,19 @@ pub struct Inside {
+     pub library: String,
+ }
+ 
++/// The label of a machine that can be marked and rewound, with the value true:
++/// it is read as the machine starts, and of an oci machine only.
++const REWINDS: &str = "rewind";
++
+ impl Fitted {
+-    fn boot(&self, kind: i32) -> Boot {
++    /// How a machine of `kind` whose label [`REWINDS`] is `rewinds` boots. The
++    /// kernel of one to be rewound takes no page faults that KVM ends later: a
++    /// mark of the machine would not have them.
++    fn boot(&self, kind: i32, rewinds: Option<&String>) -> Boot {
++        let faults = match rewinds.map(String::as_str) {
++            Some("true") => " no-kvmapf",
++            _ => "",
++        };
+         match (model::Kind::try_from(kind), &self.inside, &self.firmware) {
+             (Ok(model::Kind::Efi), _, Some(firmware)) => Boot::Firmware {
+                 firmware: firmware.clone(),
+@@ -91,7 +102,7 @@ impl Fitted {
+             (Ok(model::Kind::Oci), Some(inside), _) => Boot::Kernel {
+                 kernel: self.kernel.clone(),
+                 command_line: format!(
+-                    "console=ttyS0 quiet panic=-1 root=/dev/pmem0 rootfstype=erofs rootflags=dax ro init=/init/root -- --library {}",
++                    "console=ttyS0 quiet panic=-1 root=/dev/pmem0 rootfstype=erofs rootflags=dax ro init=/init/root{faults} -- --library {}",
+                     inside.library
+                 ),
+                 assets: Some(inside.assets.clone()),
+@@ -3246,7 +3257,10 @@ fn machine_of(
+                 cpus: most.cpus,
+                 memory: most.memory,
+             }),
+-        boot: fitted.boot(placed.shape.as_ref().map_or(0, |shape| shape.kind)),
++        boot: fitted.boot(
++            placed.shape.as_ref().map_or(0, |shape| shape.kind),
++            placed.labels.get(REWINDS),
++        ),
+         disks,
+         on: placed.on.as_deref().map(NodeName::from),
+         phase: phase(placed.phase),
+@@ -3325,7 +3339,7 @@ fn listed_point(agreed: &Agreed, point: &model::Point, fitted: &Fitted) -> Point
+         of: point.of.as_str().into(),
+         kept: Kept::ForCallers,
+         shape,
+-        boot: fitted.boot(point.shape.as_ref().map_or(0, |shape| shape.kind)),
++        boot: fitted.boot(point.shape.as_ref().map_or(0, |shape| shape.kind), None),
+         taken: found.and_then(|found| found.taken.as_ref()).map(made_of),
+         kept_in_pool: found.is_some_and(|found| found.kept),
+         segments: Vec::new(),
+@@ -3377,7 +3391,10 @@ fn taken_point(
+         of: placed.id.as_str().into(),
+         kept,
+         shape,
+-        boot: fitted.boot(placed.shape.as_ref().map_or(0, |shape| shape.kind)),
++        boot: fitted.boot(
++            placed.shape.as_ref().map_or(0, |shape| shape.kind),
++            placed.labels.get(REWINDS),
++        ),
+         taken: found.taken.as_ref().map(made_of),
+         kept_in_pool: found.kept,
+         segments: Vec::new(),
+@@ -4369,17 +4386,17 @@ mod tests {
+             ..fitted()
+         };
+         assert_eq!(
+-            with.boot(model::Kind::Efi.into()),
++            with.boot(model::Kind::Efi.into(), None),
+             Boot::Firmware {
+                 firmware: "/firmware.fd".into()
+             }
+         );
+         assert!(matches!(
+-            with.boot(model::Kind::Oci.into()),
++            with.boot(model::Kind::Oci.into(), None),
+             Boot::Kernel { .. }
+         ));
+         assert!(matches!(
+-            fitted().boot(model::Kind::Efi.into()),
++            fitted().boot(model::Kind::Efi.into(), None),
+             Boot::Kernel { .. }
+         ));
+     }
+@@ -4394,13 +4411,20 @@ mod tests {
+             ..fitted()
+         };
+         assert_eq!(
+-            with.boot(model::Kind::Oci.into()),
++            with.boot(model::Kind::Oci.into(), None),
+             Boot::Kernel {
+                 kernel: "/kernel".into(),
+                 command_line: "console=ttyS0 quiet panic=-1 root=/dev/pmem0 rootfstype=erofs rootflags=dax ro init=/init/root -- --library 0123abcd".into(),
+                 assets: Some("/assets".into()),
+             }
+         );
++        let rewinds = |label: &str| match with.boot(model::Kind::Oci.into(), Some(&label.into())) {
++            Boot::Kernel { command_line, .. } => {
++                command_line.contains("init=/init/root no-kvmapf -- --library")
++            }
++            Boot::Firmware { .. } => false,
++        };
++        assert!(rewinds("true") && !rewinds("false"));
+     }
+ 
+     fn image_volume(name: &str, layer: &str) -> cluster::Volume {
+diff --git a/worker/bin/src/work.rs b/worker/bin/src/work.rs
+index f18b5c7..f06288a 100644
+--- a/worker/bin/src/work.rs
++++ b/worker/bin/src/work.rs
+@@ -682,6 +682,9 @@ struct Running {
+     /// How many times the machine's init library was replaced: an init that
+     /// did not know how the command ended is asked again once it is.
+     replaced: Arc<std::sync::atomic::AtomicU64>,
++    /// What init had been told at the machine's mark, once it has one from
++    /// this worker's program.
++    marked: Option<rewind::Told>,
+ }
+ 
+ /// The asks of how an oci machine's command ended, made of its init while
+@@ -1478,6 +1481,9 @@ struct Slot {
+     /// The machine's vmm ended as the machine started, before it ran.
+     ended: Option<EndedStarting>,
+     stopping: CancellationToken,
++    /// Its last work was a mark or a rewind: another waits until what else
++    /// there is to do for the machine had its turn.
++    rewound: bool,
+ }
+ 
+ /// A machine whose vmm ended as it started, `times` times since `since`: it
+@@ -2161,6 +2167,7 @@ fn found_running(
+         ends: None,
+         told_begin: Arc::default(),
+         replaced: Arc::default(),
++        marked: None,
+     }
+ }
+ 
+@@ -2701,6 +2708,8 @@ fn asked_about(asked: &crate::peers::Asked) -> MachineId {
+         Asked::Pushed { request, .. } => MachineId::from(request.machine.as_str()),
+         Asked::Redirect { request, .. } => MachineId::from(request.machine.as_str()),
+         Asked::Carry { request, .. } => MachineId::from(request.machine.as_str()),
++        Asked::Mark { request, .. } => MachineId::from(request.machine.as_str()),
++        Asked::Rewind { request, .. } => MachineId::from(request.machine.as_str()),
+     }
+ }
+ 
+@@ -3481,7 +3490,11 @@ impl<C: Cluster, P: Processes> Worker<C, P> {
+                 )));
+                 return None;
+             }
+-            asked @ (Asked::Expect { .. } | Asked::Bring(_) | Asked::Forget { .. }) => {
++            asked @ (Asked::Expect { .. }
++            | Asked::Bring(_)
++            | Asked::Forget { .. }
++            | Asked::Mark { .. }
++            | Asked::Rewind { .. }) => {
+                 return Some(crate::peers::Asking {
+                     asked,
+                     answer,
+@@ -4268,6 +4281,7 @@ impl<C: Cluster, P: Processes> Worker<C, P> {
+             Job::Reconcile { wanted, .. } => Some(Box::new(asked(wanted))),
+             Job::Ask(_) | Job::Leave | Job::SendAgain { .. } => None,
+         };
++        slot.rewound = matches!(&job, Job::Ask(asking) if rewind::asked(asking));
+         slot.stopping = CancellationToken::new();
+         let done = Arc::new(AtomicBool::new(false));
+         slot.done = Arc::clone(&done);
+@@ -4486,7 +4500,19 @@ impl<C: Cluster, P: Processes> Worker<C, P> {
+             {
+                 continue;
+             }
+-            let job = match self.asks.get_mut(&id).and_then(VecDeque::pop_front) {
++            let waits = self
++                .slots
++                .get_mut(&id)
++                .is_some_and(|slot| std::mem::take(&mut slot.rewound));
++            let asks = self
++                .asks
++                .get_mut(&id)
++                .filter(|asks| !(waits && asks.front().is_some_and(rewind::asked)));
++            if waits {
++                // For the one that waits, when there is nothing else to do.
++                let _ = self.shared.wake.send(());
++            }
++            let job = match asks.and_then(VecDeque::pop_front) {
+                 Some(asking) => Job::Ask(Box::new(asking)),
+                 None if self.send_again.contains_key(&id) => {
+                     let Some((to, why)) = self.send_again.remove(&id) else {
+@@ -7814,6 +7840,21 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+                 )
+             }
+             Asked::Pages(_) => bail!("a machine's pages are written by a task of their own"),
++            // What nobody waits for any more is not done.
++            Asked::Mark { request, marked } => {
++                if !marked.is_closed() {
++                    let answer = self.mark(&request).await;
++                    let _ = marked.send(answer.map_err(|error| format!("{error:#}")));
++                }
++                Ok(())
++            }
++            Asked::Rewind { request, rewound } => {
++                if !rewound.is_closed() {
++                    let answer = self.rewind(&request).await;
++                    let _ = rewound.send(answer.map_err(|error| format!("{error:#}")));
++                }
++                Ok(())
++            }
+         }
+     }
+ 
+@@ -9896,6 +9937,7 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+             ends: None,
+             told_begin: Arc::default(),
+             replaced: Arc::default(),
++            marked: None,
+         })
+     }
+ 
+@@ -10023,6 +10065,7 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+                 ends: None,
+                 told_begin: Arc::default(),
+                 replaced: Arc::default(),
++                marked: None,
+             }),
+             Err(error) => {
+                 socket.end().await?;
+@@ -12822,6 +12865,7 @@ mod laying;
+ mod left_over;
+ mod module_calls;
+ mod redirect;
++mod rewind;
+ pub mod runs;
+ mod stopping;
+ mod straight;
+diff --git a/worker/bin/src/work/rewind.rs b/worker/bin/src/work/rewind.rs
+new file mode 100644
+index 0000000..ee8bb3b
+--- /dev/null
++++ b/worker/bin/src/work/rewind.rs
+@@ -0,0 +1,212 @@
++//! The mark of a machine that runs here, and its going back to it, in place.
++//!
++//! Both are done by the machine's vmm, at the word of whoever asks this worker
++//! through a control node, and in the machine's own work: never while it is
++//! captured, hibernated, moved or changed. A mark freezes the machine's
++//! memory as a capture does, so its layers are recorded here and told the
++//! cluster; that the machine has a mark is told nobody, and the mark goes
++//! with the vmm, or as the machine restarts itself in it.
++
++use super::*;
++use crate::proto::{MarkAnswer, MarkRequest, RewindAnswer, RewindRequest};
++
++/// The most layers the memory of a machine has as it is marked. A mark's layer
++/// is not in the pool, so it is not merged before a capture or a hibernation
++/// has put it there, and that has to freeze the memory once more: marks leave
++/// it the room. It is over the half of [`MOST_LAYERS`] up to which the
++/// machine's own points keep their layers from being merged ([`mergeable`]).
++const MOST_MARKED: usize = MOST_LAYERS / 4 * 3;
++
++/// What a machine's init had been told, and given, at one time.
++#[derive(Debug, Clone, PartialEq)]
++pub(super) struct Told {
++    /// None while init has not answered the last it is told: it may hear that
++    /// after the mark, and has not heard it once it is put back.
++    begin: Option<virtax_init_proto::init::BeginRequest>,
++    given: BTreeSet<String>,
++    replaced: u64,
++}
++
++impl Told {
++    fn now(running: &Running) -> Self {
++        Self {
++            begin: running
++                .telling
++                .as_ref()
++                .filter(|telling| telling.answered.load(Ordering::Acquire))
++                .map(|telling| telling.told.clone()),
++            given: lock(&running.given).clone(),
++            replaced: running.replaced.load(Ordering::Acquire),
++        }
++    }
++}
++
++/// Whether `asking` is for a mark or a rewind.
++pub(super) fn asked(asking: &crate::peers::Asking) -> bool {
++    use crate::peers::Asked;
++    matches!(asking.asked, Asked::Mark { .. } | Asked::Rewind { .. })
++}
++
++/// The vmm's own words, as it says why a machine is not marked or put back.
++fn said(status: tonic::Status) -> anyhow::Error {
++    let why = status.message();
++    match why.contains("no-kvmapf") {
++        true => anyhow!("{why}, as a machine made with the label `rewind=true` is"),
++        false => anyhow!("{why}"),
++    }
++}
++
++impl<C: Cluster, P: Processes> Hand<C, P> {
++    /// The running machine `id`, to be marked or put back to its mark.
++    fn here(&mut self, id: &MachineId) -> anyhow::Result<&mut Running> {
++        if let Some(why) = self.parts.cluster.held() {
++            bail!("this worker cannot follow the cluster: {why}");
++        }
++        let state = self.parts.cluster.state();
++        let found = state
++            .machines
++            .get(id)
++            .filter(|machine| machine.on.as_ref() == Some(&self.node()))
++            .ok_or_else(|| anyhow!("the machine is not on this worker"))?;
++        if found.moving.is_some() || found.arriving.is_some() {
++            bail!("the machine is on its way between two workers");
++        }
++        // Also once its command has ended: it goes off whatever it is put back to.
++        if found.wanted != Phase::Running {
++            bail!(
++                "the machine is not to run on: its command ended, or it was told to stop, pause or hibernate"
++            );
++        }
++        self.running
++            .as_mut()
++            .filter(|running| running.phase == Phase::Running)
++            .ok_or_else(|| anyhow!("the machine does not run"))
++    }
++
++    pub(super) async fn mark(&mut self, request: &MarkRequest) -> anyhow::Result<MarkAnswer> {
++        let id = MachineId::from(request.machine.as_str());
++        let running = self.here(&id)?;
++        if !running.told_begin.load(Ordering::Acquire) {
++            bail!("the machine's init has not begun what it runs yet");
++        }
++        let (layers, unsure) = self.layers(&id);
++        if unsure {
++            bail!(
++                "this worker could not read which layers the machine's memory has: capture it first"
++            );
++        }
++        if layers >= MOST_MARKED {
++            bail!(
++                "its memory on this worker has {layers} layers, and a mark adds one: they are merged only once a capture has put them in the pool, and only those no other machine or its point has"
++            );
++        }
++        let running = self.here(&id)?;
++        // The ask of how the machine's command ends is a stream that is open
++        // all the time, and a mark takes none: it is made again after it.
++        running.ends = None;
++        let told = Told::now(running);
++        let marked = running
++            .orders
++            .mark(vmm::MarkRequest { hash: request.hash })
++            .await;
++        if marked.is_ok() {
++            running.marked = Some(told);
++        }
++        // Whatever the vmm answered: it may have failed after its freeze.
++        self.layers_again(&id).await;
++        let marked = marked.map_err(said)?.into_inner();
++        tracing::info!(%id, "the machine is marked");
++        Ok(MarkAnswer {
++            state_hash: marked.state_hash,
++        })
++    }
++
++    pub(super) async fn rewind(&mut self, request: &RewindRequest) -> anyhow::Result<RewindAnswer> {
++        let id = MachineId::from(request.machine.as_str());
++        let running = self.here(&id)?;
++        // As for a mark. An end not reported yet is taken back too: the ends
++        // are asked again from the first.
++        running.ends = None;
++        let rewound = running
++            .orders
++            .rewind(vmm::RewindRequest {
++                hash: request.hash,
++                ..vmm::RewindRequest::default()
++            })
++            .await
++            .map_err(said)?
++            .into_inner();
++        if !rewound.refused.is_empty() {
++            bail!(rewound.refused);
++        }
++        // Init knows what it did at the mark: it is told again what changed
++        // since, as one of a machine carried on from a point is.
++        let now = Told::now(running);
++        if !matches!(&running.marked, Some(then) if then.begin.is_some() && *then == now) {
++            *lock(&running.given) = running
++                .marked
++                .as_ref()
++                .map(|then| then.given.clone())
++                .unwrap_or_default();
++            running.telling = None;
++            running.library_checked = Arc::default();
++        }
++        let micros = rewound.micros.unwrap_or_default();
++        let held_still =
++            micros.pause + micros.release + micros.devices + micros.cpu + micros.resume;
++        tracing::info!(%id, pages = rewound.dirty_pages, held_still_us = held_still, "the machine is back at its mark");
++        Ok(RewindAnswer {
++            state_hash: rewound.state_hash,
++            written: rewound.dirty_pages * virtax_host_module::PAGE,
++            held_still,
++        })
++    }
++
++    /// How many layers the memory of `id` has here, and whether that is not sure.
++    fn layers(&self, id: &MachineId) -> (usize, bool) {
++        lock(&self.held)
++            .0
++            .get(id)
++            .into_iter()
++            .flat_map(|held| &held.regions)
++            .fold((0, false), |(most, unsure), region| {
++                (most.max(region.under.len() + 1), unsure || region.unsure)
++            })
++    }
++
++    /// Records the layers of `id` as the host module has them now: its vmm
++    /// may have frozen its memory once more, for a mark. A worker stopped
++    /// before it is through finds the same as it starts ([`Held::take_up`]).
++    async fn layers_again(&self, id: &MachineId) {
++        let listed = self.with_memory(|memory| memory.regions()).await;
++        let regions = {
++            let mut held = lock(&self.held);
++            let Some(machine) = held.0.get_mut(id) else {
++                return;
++            };
++            let before = machine.regions.clone();
++            for region in &mut machine.regions {
++                match &listed {
++                    Ok(Some(listed)) => {
++                        if let Some((_, own)) = listed.iter().find(|(name, _)| *name == region.name)
++                            && *own != region.own
++                        {
++                            let frozen = std::mem::replace(&mut region.own, own.clone());
++                            region.under.push(frozen);
++                        }
++                    }
++                    Ok(None) | Err(_) => region.unsure = true,
++                }
++            }
++            if machine.regions == before {
++                return;
++            }
++            machine.regions.iter().map(HeldRegion::region).collect()
++        };
++        self.keep_held(durable::Keeping::Synced);
++        self.parts.cluster.register(Change::Regions {
++            machine: id.clone(),
++            regions,
++        });
++    }
++}
+diff --git a/worker/bin/src/work/tests.rs b/worker/bin/src/work/tests.rs
+index 60a0580..173816e 100644
+--- a/worker/bin/src/work/tests.rs
++++ b/worker/bin/src/work/tests.rs
+@@ -433,6 +433,7 @@ mod last;
+ mod layers;
+ mod let_go;
+ mod machines;
++mod marked;
+ mod overtaken;
+ mod own_points;
+ mod pages;
+@@ -1512,6 +1513,18 @@ impl Vmm for FakeVmm {
+         self.to(machine::Phase::Stopped)
+     }
+ 
++    async fn mark(&self, _: Request<vmm::MarkRequest>) -> Result<Response<vmm::MarkReply>, Status> {
++        marked::mark(&self.0.lock().unwrap().holding)
++    }
++
++    async fn rewind(
++        &self,
++        _: Request<vmm::RewindRequest>,
++    ) -> Result<Response<vmm::RewindReply>, Status> {
++        tokio::time::sleep(Duration::from_millis(20)).await;
++        marked::rewind(&self.0.lock().unwrap().holding)
++    }
++
+     async fn pause(&self, _: Request<vmm::PauseRequest>) -> Result<Response<vmm::Busy>, Status> {
+         self.0.lock().unwrap().pauses += 1;
+         let paused = self.to(machine::Phase::Paused);
+@@ -6861,6 +6874,8 @@ struct Bench {
+     kept: Arc<Mutex<BTreeMap<String, Vec<u8>>>>,
+     stop: CancellationToken,
+     working: tokio::task::JoinHandle<anyhow::Result<()>>,
++    /// Where what is asked of a machine here goes, as Reach has it.
++    asking: tokio::sync::mpsc::Sender<crate::peers::Asking>,
+ }
+ 
+ impl Bench {
+@@ -6931,7 +6946,8 @@ impl Bench {
+         .unwrap()
+         .with_silences(silences);
+         let runs = crate::work::runs::Runs::default();
+-        let worker = worker.with_runs(runs.clone()).unwrap();
++        let (peers, asked) = crate::peers::peers();
++        let worker = worker.with_runs(runs.clone()).unwrap().answering(asked);
+         let shared = Arc::clone(&worker.shared);
+         let working = tokio::spawn(worker.work(stop.clone()));
+         Self {
+@@ -6945,6 +6961,7 @@ impl Bench {
+             kept,
+             stop,
+             working,
++            asking: peers.asking(),
+         }
+     }
+ 
+diff --git a/worker/bin/src/work/tests/marked.rs b/worker/bin/src/work/tests/marked.rs
+new file mode 100644
+index 0000000..26840c3
+--- /dev/null
++++ b/worker/bin/src/work/tests/marked.rs
+@@ -0,0 +1,312 @@
++//! A machine marked and put back by its vmm: the worker's record of its
++//! memory, what its init is told again, and the machine's other work.
++
++use std::sync::LazyLock;
++
++use super::*;
++
++/// The host module of each machine whose vmm marks it, and whether the vmm
++/// then answers that it did.
++static MARKS: LazyLock<Mutex<BTreeMap<String, (FakeMemory, bool)>>> = LazyLock::new(Mutex::default);
++
++/// Freezes the memory of the machine a stand-in vmm holds, as a mark does.
++pub(super) fn mark(
++    holding: &Option<(machine::Machine, i32)>,
++) -> Result<Response<vmm::MarkReply>, Status> {
++    let (machine, _) = holding.as_ref().expect("the vmm has a machine");
++    let (memory, answers) = MARKS.lock().unwrap()[&machine.id].clone();
++    let (region, own) = {
++        let module = memory.0.lock().unwrap();
++        let (region, (under, _)) = module.regions.iter().next().expect("the machine's region");
++        (region.clone(), format!("lyr_mark_{}", under.len()))
++    };
++    crate::memory::Memory::freeze(&memory, &region, &own.as_str().into())
++        .expect("the mark's freeze");
++    match answers {
++        true => Ok(Response::new(vmm::MarkReply::default())),
++        false => Err(Status::unavailable("no hash can be taken")),
++    }
++}
++
++/// How many times each machine was put back.
++static REWINDS: LazyLock<Mutex<BTreeMap<String, usize>>> = LazyLock::new(Mutex::default);
++
++pub(super) fn rewind(
++    holding: &Option<(machine::Machine, i32)>,
++) -> Result<Response<vmm::RewindReply>, Status> {
++    let (machine, _) = holding.as_ref().expect("the vmm has a machine");
++    *REWINDS
++        .lock()
++        .unwrap()
++        .entry(machine.id.clone())
++        .or_default() += 1;
++    Ok(Response::new(vmm::RewindReply::default()))
++}
++
++fn rewinds(id: &str) -> usize {
++    REWINDS.lock().unwrap().get(id).copied().unwrap_or_default()
++}
++
++/// A bench with the running machine `id`, whose vmm answers a mark so.
++async fn running(id: &str, answers: bool) -> Bench {
++    let bench = Bench::new().await;
++    MARKS
++        .lock()
++        .unwrap()
++        .insert(id.to_owned(), (bench.memory.clone(), answers));
++    want(
++        &bench.local,
++        Want::Volume {
++            volume: "m.root".into(),
++            size: 64 * MIB,
++            over: Vec::new(),
++        },
++    )
++    .await;
++    want(
++        &bench.local,
++        Want::Create {
++            machine: id.into(),
++            shape: Shape {
++                cpus: 1,
++                memory: 64 * MIB,
++                boot: "root".into(),
++                nets: Vec::new(),
++            },
++            boot: Boot::Kernel {
++                kernel: "/kernel".into(),
++                command_line: String::new(),
++                assets: None,
++            },
++            disks: vec![Disk {
++                name: "root".into(),
++                volume: "m.root".into(),
++            }],
++            begin: Some(begin_of(id, &[])),
++        },
++    )
++    .await;
++    want(&bench.local, phase_of(id, Phase::Running)).await;
++    bench
++}
++
++async fn asked_to_mark(bench: &Bench, id: &str) -> Result<crate::proto::MarkAnswer, String> {
++    let (marked, answer) = tokio::sync::oneshot::channel();
++    let request = crate::proto::MarkRequest {
++        machine: id.into(),
++        hash: false,
++    };
++    bench
++        .asking
++        .send(crate::peers::Asking {
++            asked: crate::peers::Asked::Mark { request, marked },
++            answer: tokio::sync::oneshot::channel().0,
++            since: std::time::Instant::now(),
++        })
++        .await
++        .unwrap();
++    answer.await.expect("the worker answers")
++}
++
++type Rewound = tokio::sync::oneshot::Receiver<Result<crate::proto::RewindAnswer, String>>;
++
++async fn ask_to_rewind(bench: &Bench, id: &str) -> Rewound {
++    let (rewound, answer) = tokio::sync::oneshot::channel();
++    let request = crate::proto::RewindRequest {
++        machine: id.into(),
++        hash: false,
++    };
++    bench
++        .asking
++        .send(crate::peers::Asking {
++            asked: crate::peers::Asked::Rewind { request, rewound },
++            answer: tokio::sync::oneshot::channel().0,
++            since: std::time::Instant::now(),
++        })
++        .await
++        .unwrap();
++    answer
++}
++
++async fn put_back(bench: &Bench, id: &str) {
++    let answer = ask_to_rewind(bench, id).await.await;
++    answer.expect("the worker answers").expect("it is put back");
++}
++
++/// Changes what the cluster has of the machine.
++fn change(bench: &Bench, id: &str, change: impl FnOnce(&mut Machine)) {
++    bench
++        .local
++        .change(|state| change(state.machines.get_mut(&MachineId::from(id)).unwrap()))
++        .unwrap();
++}
++
++async fn captured(bench: &Bench, id: &str, point: &str) {
++    let (machine, point) = (id.into(), PointId::from(point));
++    let capture = Want::Capture {
++        machine,
++        point: point.clone(),
++    };
++    want(&bench.local, capture).await;
++    want(&bench.local, until(Awaited::Ready { point })).await;
++}
++
++/// The layers of the machine's memory, as the cluster has them and as this
++/// worker does.
++fn layers(bench: &Bench, id: &str) -> [Vec<MemoryLayerName>; 2] {
++    let id = MachineId::from(id);
++    let told = bench.local.state().machines[&id].regions[0].layers.clone();
++    let held = lock(&bench.shared.held).0[&id].regions[0].region().layers;
++    [told, held]
++}
++
++/// A mark freezes the machine's memory in its vmm: the worker's record and
++/// the cluster's name the layer it froze and the one it made, so that what is
++/// read of the machine next is the whole of it, also when the vmm froze it
++/// and says that it failed.
++async fn marked(id: &str, answers: bool) {
++    let bench = running(id, answers).await;
++    let [mut after, _] = layers(&bench, id);
++    let answer = asked_to_mark(&bench, id).await;
++    assert_eq!(answer.is_ok(), answers, "{answer:?}");
++    after.push("lyr_mark_0".into());
++    assert_eq!(layers(&bench, id), [after.clone(), after]);
++    bench.end().await;
++}
++
++#[tokio::test]
++async fn a_mark_s_layers_are_recorded_and_told() {
++    marked("marked", true).await;
++}
++
++#[tokio::test]
++async fn a_mark_that_fails_after_its_freeze_is_recorded_too() {
++    marked("marked-not-hashed", false).await;
++}
++
++/// Nothing merges the layers of marks before the pool has them, and what puts
++/// them there freezes the memory once more: a mark that would leave no room
++/// for it is refused.
++#[tokio::test]
++async fn marks_leave_a_capture_its_layer() {
++    let bench = running("marked-often", true).await;
++    let refused = loop {
++        if let Err(refused) = asked_to_mark(&bench, "marked-often").await {
++            break refused;
++        }
++    };
++    assert!(
++        refused.contains("once a capture has put them in the pool"),
++        "{refused}"
++    );
++    let [told, held] = layers(&bench, "marked-often");
++    assert_eq!(told, held);
++    assert_eq!(held.len(), super::super::MOST_LAYERS / 4 * 3);
++    captured(&bench, "marked-often", "pt_often").await;
++    bench.end().await;
++}
++
++/// Once the worker could not read what a mark made of the machine's layers,
++/// its record may miss one: it is not marked over that.
++#[tokio::test]
++async fn a_machine_whose_layers_are_not_sure_is_not_marked() {
++    let id = "marked-unsure";
++    let bench = running(id, true).await;
++    asked_to_mark(&bench, id).await.unwrap();
++    lock(&bench.shared.held)
++        .0
++        .get_mut(&MachineId::from(id))
++        .unwrap()
++        .regions[0]
++        .unsure = true;
++    let refused = asked_to_mark(&bench, id).await.unwrap_err();
++    assert!(refused.contains("capture it first"), "{refused}");
++    captured(&bench, id, "pt_unsure").await;
++    asked_to_mark(&bench, id).await.unwrap();
++    bench.end().await;
++}
++
++/// Init is told nothing again by a rewind that takes nothing back of what it
++/// was told, and is told again what changed since the mark. The ends of the
++/// command are asked again, from the first, after each mark and rewind.
++#[tokio::test]
++async fn what_changed_since_the_mark_is_told_again_after_a_rewind() {
++    let id = "marked-told";
++    ended::has(id, vec![ended::end(1, 0, false)]);
++    let from_the_first = || ended::asks(id).iter().filter(|after| **after == 0).count();
++    let bench = running(id, true).await;
++    let begun = &bench.processes.begun;
++    let a_while = Duration::from_millis(700);
++    tokio::time::sleep(a_while).await;
++    assert_eq!((begun_of(begun, id).len(), from_the_first()), (1, 1));
++    asked_to_mark(&bench, id).await.unwrap();
++    tokio::time::sleep(a_while).await;
++    assert_eq!((begun_of(begun, id).len(), from_the_first()), (1, 2));
++    put_back(&bench, id).await;
++    tokio::time::sleep(a_while).await;
++    assert_eq!((begun_of(begun, id).len(), from_the_first()), (1, 3));
++
++    change(&bench, id, |machine| {
++        machine.begin = Some(begin_of(id, &["since"]));
++    });
++    told_times(begun, id, 2).await;
++    tokio::time::sleep(a_while).await;
++    put_back(&bench, id).await;
++    let told = told_times(begun, id, 3).await;
++    assert_eq!(told[2], told[1]);
++    bench.end().await;
++}
++
++/// What init was being told as the machine was marked, and heard only after,
++/// it is told again after a rewind.
++#[tokio::test]
++async fn what_init_heard_only_after_the_mark_is_told_again() {
++    let id = "marked-as-told";
++    let bench = running(id, true).await;
++    let begun = &bench.processes.begun;
++    told_times(begun, id, 1).await;
++    ended::begin_later(id, true);
++    change(&bench, id, |machine| {
++        machine.begin = Some(begin_of(id, &["at the mark"]));
++    });
++    tokio::time::sleep(Duration::from_millis(700)).await;
++    asked_to_mark(&bench, id).await.unwrap();
++    ended::begin_later(id, false);
++    told_times(begun, id, 2).await;
++    tokio::time::sleep(Duration::from_millis(300)).await;
++    put_back(&bench, id).await;
++    let told = told_times(begun, id, 3).await;
++    assert_eq!(told[2], told[1]);
++    bench.end().await;
++}
++
++/// A machine whose command ended goes off: it is not said to be back at its
++/// mark.
++#[tokio::test]
++async fn a_machine_that_is_not_to_run_on_is_not_put_back() {
++    let id = "marked-ended";
++    let bench = running(id, true).await;
++    asked_to_mark(&bench, id).await.unwrap();
++    change(&bench, id, |machine| machine.wanted = Phase::Stopped);
++    let answer = ask_to_rewind(&bench, id).await.await.unwrap();
++    assert!(answer.is_err(), "{answer:?}");
++    assert_eq!(rewinds(id), 0);
++    bench.end().await;
++}
++
++/// Rewinds asked for without a pause leave the machine's other work its turn.
++#[tokio::test]
++async fn a_machine_put_back_again_and_again_is_still_captured() {
++    const ASKED: usize = 300;
++    let id = "marked-busy";
++    let bench = running(id, true).await;
++    asked_to_mark(&bench, id).await.unwrap();
++    let mut answers = Vec::new();
++    for _ in 0..ASKED {
++        answers.push(ask_to_rewind(&bench, id).await);
++    }
++    captured(&bench, id, "pt_busy").await;
++    let done = rewinds(id);
++    assert!(done < ASKED, "captured only after {done} rewinds");
++    bench.end().await;
++}
+diff --git a/worker/bin/src/work/tests/two_workers.rs b/worker/bin/src/work/tests/two_workers.rs
+index 9ff0280..298f722 100644
+--- a/worker/bin/src/work/tests/two_workers.rs
++++ b/worker/bin/src/work/tests/two_workers.rs
+@@ -654,6 +654,7 @@ impl Side {
+                     sockets.clone(),
+                     landing.clone(),
+                     runs.clone(),
++                    tokio::sync::mpsc::channel(1).0,
+                     proof.check(),
+                 )),
+             SocketAddr::new(IpAddr::V4(self.at), ports::WORKERS),

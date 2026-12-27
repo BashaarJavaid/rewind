@@ -1,0 +1,386 @@
+MachineHandle::mark and ::rewind in the Rust SDK; `vx machine mark` and `rewind`.
+
+The Python and TypeScript SDKs do not have the two calls.
+
+Licence: that of the files it changes, Apache-2.0 (REUSE.toml).
+Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/cli/src/machine.rs b/cli/src/machine.rs
+index 20379c6..833d3e3 100644
+--- a/cli/src/machine.rs
++++ b/cli/src/machine.rs
+@@ -56,6 +56,12 @@ pub enum Machine {
+     Wait(Wait),
+     #[command(about = "Capture a point: the machine's memory and disks at one instant")]
+     Capture(Capture),
++    #[command(
++        about = "Mark the instant a running machine is at, for rewind to put it back to; the machine has no net, and was created with --label rewind=true"
++    )]
++    Mark(Marks),
++    #[command(about = "Put a running machine back to its mark, in place")]
++    Rewind(Marks),
+     #[command(about = "Move a running machine to another worker without stopping it")]
+     Move(Move),
+     #[command(about = "Bring back a machine that was moved to a worker which has not run it")]
+@@ -120,6 +126,8 @@ impl Machine {
+             Self::Wake(id) => lifecycle(Lifecycle::Wake, id, cx).await,
+             Self::Wait(command) => command.run(cx).await,
+             Self::Capture(command) => command.run(cx).await,
++            Self::Mark(command) => command.mark(cx).await,
++            Self::Rewind(command) => command.rewind(cx).await,
+             Self::Move(command) => command.run(cx).await,
+             Self::Back(command) => command.run(cx).await,
+             Self::Resize(command) => command.run(cx).await,
+@@ -887,6 +895,64 @@ impl Capture {
+     }
+ }
+ 
++#[derive(Args)]
++pub struct Marks {
++    #[arg(help = "the machine", add = completion::thing(Thing::Machine))]
++    pub machine: String,
++    #[arg(
++        long,
++        help = "also show hashes of its memory and state, taken while it is held still: a rewind that is exact has its mark's"
++    )]
++    pub hash: bool,
++}
++
++impl Marks {
++    async fn mark(self, cx: &mut Cx) -> Ran {
++        let mut mark = cx.client().await?.machine(self.machine).mark();
++        if self.hash {
++            mark = mark.hash();
++        }
++        let marked = mark.await?;
++        let view = format!(
++            "The machine {} is marked.{}",
++            marked.machine,
++            hashed(&marked.state_hash)
++        );
++        cx.out.answer(answer(&marked), View::Text(view));
++        Ok(0)
++    }
++
++    async fn rewind(self, cx: &mut Cx) -> Ran {
++        let mut rewind = cx.client().await?.machine(self.machine).rewind();
++        if self.hash {
++            rewind = rewind.hash();
++        }
++        let rewound = rewind.await?;
++        let view = format!(
++            "The machine {} is back at its mark: {} written since were put back, and it was held still {:.1} ms.{}",
++            rewound.machine,
++            shown::bytes(rewound.written.get()),
++            rewound.held_still.as_secs_f64() * 1e3,
++            hashed(&rewound.state_hash)
++        );
++        cx.out.answer(answer(&rewound), View::Text(view));
++        Ok(0)
++    }
++}
++
++/// The hash of a machine's state on lines of its own, one for each of its
++/// parts, in the order the vmm hashes them.
++fn hashed(state: &[u8]) -> String {
++    ["memory", "processor", "tsc", "chips", "devices"]
++        .iter()
++        .zip(state.chunks(32))
++        .map(|(part, hash)| {
++            let hash: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
++            format!("\n{part:<10}{hash}")
++        })
++        .collect()
++}
++
+ #[derive(Args)]
+ pub struct Back {
+     #[arg(help = "the machine", add = completion::thing(Thing::Machine))]
+diff --git a/cli/tests/machine.rs b/cli/tests/machine.rs
+index ca44675..9821b52 100644
+--- a/cli/tests/machine.rs
++++ b/cli/tests/machine.rs
+@@ -364,6 +364,34 @@ impl c::cluster_server::Cluster for Fake {
+ 
+ #[async_trait]
+ impl m::machine_server::Machine for Fake {
++    async fn mark(&self, request: Request<m::MarkRequest>) -> Result<Response<m::Marked>, Status> {
++        let request = request.into_inner();
++        let state_hash = match request.hash {
++            Some(true) => [[0xab; 32], [0xcd; 32]].concat(),
++            _ => Vec::new(),
++        };
++        Ok(Response::new(m::Marked {
++            machine: request.machine,
++            state_hash,
++        }))
++    }
++
++    async fn rewind(
++        &self,
++        request: Request<m::RewindRequest>,
++    ) -> Result<Response<m::Rewound>, Status> {
++        let machine = request.into_inner().machine;
++        if machine == "m-unmarked" {
++            return Err(Status::failed_precondition("the machine has no mark"));
++        }
++        Ok(Response::new(m::Rewound {
++            machine,
++            state_hash: Vec::new(),
++            written: 2 << 20,
++            held_still: 4_300,
++        }))
++    }
++
+     async fn remove(
+         &self,
+         request: Request<m::RemoveRequest>,
+@@ -843,6 +871,8 @@ fn the_group_lists_its_commands() {
+         "hibernate",
+         "wake",
+         "capture",
++        "mark",
++        "rewind",
+         "move",
+         "resize",
+         "plug",
+@@ -1925,6 +1955,30 @@ async fn a_move_waited_for_says_where_the_machine_is() {
+     assert!(text(&output.stderr).contains("Moving machine m-go\n"));
+ }
+ 
++#[tokio::test(flavor = "multi_thread")]
++async fn a_mark_and_a_rewind_say_what_was_done_and_why_not() {
++    let api = serve(77).await;
++    let output = vx(api, &["machine", "mark", "m-1"], b"").await;
++    assert_eq!(text(&output.stdout), "The machine m-1 is marked.\n");
++    let output = vx(api, &["machine", "mark", "m-1", "--hash"], b"").await;
++    assert_eq!(
++        text(&output.stdout),
++        format!(
++            "The machine m-1 is marked.\nmemory    {}\nprocessor {}\n",
++            "ab".repeat(32),
++            "cd".repeat(32)
++        )
++    );
++    let output = vx(api, &["machine", "rewind", "m-1"], b"").await;
++    assert_eq!(
++        text(&output.stdout),
++        "The machine m-1 is back at its mark: 2 MiB written since were put back, and it was held still 4.3 ms.\n"
++    );
++    let output = vx(api, &["machine", "rewind", "m-unmarked"], b"").await;
++    assert_ne!(output.status.code(), Some(0));
++    assert!(text(&output.stderr).contains("the machine has no mark"));
++}
++
+ #[tokio::test(flavor = "multi_thread")]
+ async fn without_wait_nothing_changes() {
+     let api = serve(55).await;
+diff --git a/sdk/rust/src/json.rs b/sdk/rust/src/json.rs
+index 583c973..ea1ed89 100644
+--- a/sdk/rust/src/json.rs
++++ b/sdk/rust/src/json.rs
+@@ -340,6 +340,26 @@ impl Serialize for Wanted {
+     }
+ }
+ 
++impl Serialize for crate::Marked {
++    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        let mut out = object(serializer)?;
++        out.field("machine", &self.machine)?;
++        out.field("stateHash", &Base64(&self.state_hash))?;
++        out.end()
++    }
++}
++
++impl Serialize for crate::Rewound {
++    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        let mut out = object(serializer)?;
++        out.field("machine", &self.machine)?;
++        out.field("stateHash", &Base64(&self.state_hash))?;
++        out.field("written", &self.written)?;
++        out.field("heldStill", &(self.held_still.as_micros() as u64))?;
++        out.end()
++    }
++}
++
+ impl Serialize for ImageSays {
+     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+         let mut out = object(serializer)?;
+diff --git a/sdk/rust/src/lib.rs b/sdk/rust/src/lib.rs
+index 7e27d41..ce60b9c 100644
+--- a/sdk/rust/src/lib.rs
++++ b/sdk/rust/src/lib.rs
+@@ -18,6 +18,7 @@ mod json;
+ mod license;
+ mod machine;
+ mod machines;
++mod mark;
+ mod moving;
+ mod network;
+ mod nodes;
+@@ -77,9 +78,10 @@ pub use machine::{
+ };
+ pub use machines::{
+     AddBlock, AddNet, Back, Capture, CreateEfi, CreateFromPoint, CreateOci, Lifecycle,
+-    ListMachines, MachineHandle, Machines, Move, RemoveDisks, RemoveMachine, Removed, Resize, Stop,
+-    UpdateMachine,
++    ListMachines, MachineHandle, Machines, Mark, Move, RemoveDisks, RemoveMachine, Removed, Resize,
++    Rewind, Stop, UpdateMachine,
+ };
++pub use mark::{Marked, Rewound};
+ pub use moving::{MoveProgress, MoveStep};
+ pub use network::{
+     CreateNetwork, Evpn, EvpnChange, EvpnSeen, Extern, ExternChange, ExternSeen, ListNetworks,
+diff --git a/sdk/rust/src/machines.rs b/sdk/rust/src/machines.rs
+index b463c58..dfae6d8 100644
+--- a/sdk/rust/src/machines.rs
++++ b/sdk/rust/src/machines.rs
+@@ -409,6 +409,30 @@ impl MachineHandle {
+         }
+     }
+ 
++    /// Marks the instant a running machine is at, for [`rewind`](Self::rewind) to put it back to. The machine's worker
++    /// alone knows of the mark, which goes with the machine's memory there: a machine stopped, hibernated, moved or
++    /// restarted from inside has none. A machine keeps one mark: another takes its place until the machine was put back
++    /// to it, and is refused after that. The machine has one processor and no net, and was started with the label
++    /// `rewind=true`.
++    pub fn mark(&self) -> Mark {
++        Mark {
++            client: self.client.clone(),
++            id: self.id.clone(),
++            hash: false,
++        }
++    }
++
++    /// Puts a running machine back to its mark, in place: its memory, processor, clocks and devices are as they were,
++    /// and it runs on from there as the same machine. What it sent, showed or wrote to a disk is not taken back, and a
++    /// machine that used a disk since is refused.
++    pub fn rewind(&self) -> Rewind {
++        Rewind {
++            client: self.client.clone(),
++            id: self.id.clone(),
++            hash: false,
++        }
++    }
++
+     /// Moves a running or a paused machine to another worker without stopping it; the cluster picks the worker
+     /// unless [`Move::to`] names one. The answer comes at once, with where it is going.
+     pub fn move_(&self) -> Move {
+@@ -1281,6 +1305,58 @@ sends!(Capture => Point, |this| {
+     Point::from_wire(point.into_inner())
+ });
+ 
++/// Marks a machine: [`MachineHandle::mark`].
++#[derive(Clone, Debug)]
++#[must_use = "nothing is marked until this is awaited"]
++pub struct Mark {
++    client: Client,
++    id: MachineId,
++    hash: bool,
++}
++
++impl Mark {
++    /// Has the machine's memory and state hashed, held still for it.
++    pub fn hash(mut self) -> Self {
++        self.hash = true;
++        self
++    }
++}
++
++sends!(Mark => crate::Marked, |this| {
++    let request = api::MarkRequest {
++        machine: this.id.into(),
++        hash: this.hash.then_some(true),
++    };
++    let marked = this.client.services.machine.clone().mark(request).await?;
++    Ok(crate::Marked::from_wire(marked.into_inner()))
++});
++
++/// Puts a machine back to its mark: [`MachineHandle::rewind`].
++#[derive(Clone, Debug)]
++#[must_use = "nothing is put back until this is awaited"]
++pub struct Rewind {
++    client: Client,
++    id: MachineId,
++    hash: bool,
++}
++
++impl Rewind {
++    /// Has the machine's memory and state hashed, held still for it: the hash of the mark when it is exactly as it was.
++    pub fn hash(mut self) -> Self {
++        self.hash = true;
++        self
++    }
++}
++
++sends!(Rewind => crate::Rewound, |this| {
++    let request = api::RewindRequest {
++        machine: this.id.into(),
++        hash: this.hash.then_some(true),
++    };
++    let rewound = this.client.services.machine.clone().rewind(request).await?;
++    Ok(crate::Rewound::from_wire(rewound.into_inner()))
++});
++
+ /// Moves a machine to another worker: [`MachineHandle::move_`]. `.await` it for the answer, or
+ /// [`wait`](Self::wait) until it runs where it went.
+ #[derive(Clone, Debug)]
+diff --git a/sdk/rust/src/mark.rs b/sdk/rust/src/mark.rs
+new file mode 100644
+index 0000000..33efd65
+--- /dev/null
++++ b/sdk/rust/src/mark.rs
+@@ -0,0 +1,53 @@
++//! A machine's mark, and its going back to it.
++
++use std::time::Duration;
++
++use virtax_client::api::machine as api;
++
++use crate::ids::MachineId;
++use crate::units::Bytes;
++
++/// A marked machine: [`MachineHandle::mark`](crate::MachineHandle::mark).
++#[derive(Clone, Debug, PartialEq, Eq)]
++#[non_exhaustive]
++pub struct Marked {
++    /// The machine.
++    pub machine: MachineId,
++    /// A hash of its memory and state at the mark; empty unless asked for.
++    pub state_hash: Vec<u8>,
++}
++
++impl Marked {
++    pub(crate) fn from_wire(marked: api::Marked) -> Self {
++        Self {
++            machine: marked.machine.into(),
++            state_hash: marked.state_hash,
++        }
++    }
++}
++
++/// A machine back at its mark: [`MachineHandle::rewind`](crate::MachineHandle::rewind).
++#[derive(Clone, Debug, PartialEq, Eq)]
++#[non_exhaustive]
++pub struct Rewound {
++    /// The machine.
++    pub machine: MachineId,
++    /// A hash of its memory and state once it was put back: the mark's own when the machine is exactly as it was
++    /// marked. Empty unless asked for.
++    pub state_hash: Vec<u8>,
++    /// The memory it had written since the mark, which was put back.
++    pub written: Bytes,
++    /// How long it was held still, a hash left out.
++    pub held_still: Duration,
++}
++
++impl Rewound {
++    pub(crate) fn from_wire(rewound: api::Rewound) -> Self {
++        Self {
++            machine: rewound.machine.into(),
++            state_hash: rewound.state_hash,
++            written: Bytes::new(rewound.written),
++            held_still: Duration::from_micros(rewound.held_still),
++        }
++    }
++}

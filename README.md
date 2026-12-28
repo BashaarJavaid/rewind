@@ -132,7 +132,7 @@ The results, all on the nested host ([§1](MEASUREMENTS.md#1-is-a-rewind-exact),
 | 22 refusals; a rewind that fails half way; the 14 controls | passed <!-- number: MEASUREMENTS.md §1 nested, refusals, torn, controls, release --> | passed <!-- number: MEASUREMENTS.md §1 nested, refusals, torn, controls, copy-back --> |
 | What kept pages mean for all else | | passed <!-- number: MEASUREMENTS.md §1 nested, after copy-back --> |
 
-**In the fuzz loop** the oracle looks at one rewind in 1,000 unless told otherwise, and a mismatch ends the campaign and keeps the inputs. The first two legs of our campaigns, with copy-back and coverage steering, ran 188,913 executions. The oracle looked at 181 of the rewinds, and all 181 were exact (nested, [§9](MEASUREMENTS.md#9-campaigns)). <!-- number: MEASUREMENTS.md §9 nested, all: Executions, and Rewinds looked at that were exact --> It did not look at the others.
+**In the fuzz loop** the oracle looks at one rewind in 1,000 unless told otherwise, and a mismatch ends the campaign and keeps the inputs. Our campaigns, with copy-back, ran 1,159,452 executions. The oracle looked at 1,111 of the rewinds, and all 1,111 were exact (nested, [§9](MEASUREMENTS.md#9-campaigns)). <!-- number: MEASUREMENTS.md §9 nested, all: Executions, and Rewinds looked at that were exact --> It did not look at the others.
 
 **The refusals.** A refused rewind changes nothing, and in a build for tests the oracle is asked whether that is so. 24 refusals were brought about on a machine: 22 by `rewind/check`, and the two for memory put away by `rewind/run put-away`, which needs the host to itself and is not in the table above. 3 were seen in a unit test only, and 9 never.
 

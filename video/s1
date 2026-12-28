@@ -1,0 +1,22 @@
+#!/bin/bash
+# Exact: the oracle hashes the machine after every rewind, and two broken rewinds are told by it. A standalone VMM.
+. "$(dirname "$0")/lib.sh"
+on_stage
+ready
+caption "mark: the memory is frozen into a layer; processor, clocks, interrupt chips and devices are read and kept"
+(
+    sleep 5
+    caption "rewind: the pages written since are given back; processor, clocks, chips and devices are set back, on the same VM"
+    sleep 5
+    caption "Is it exact? One mark, then 20 rewinds. After each: a SHA-256 of memory, processor, TSC, chips and devices, against the mark"
+) &
+cmd 'rewind/run cycle --pages 1000 --rewinds 20 --hash 2>&1 | grep -vE "INFO|inode"'
+wait
+frame
+hold 4
+say
+caption "Now rewinds broken on purpose: one leaves out a single written page, one the time stamp counter. The oracle has to name each"
+cmd "rewind/controls page tsc"
+frame
+hold 5
+over

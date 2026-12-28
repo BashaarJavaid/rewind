@@ -1,0 +1,59 @@
+#!/bin/bash
+# The claim: a machine of a real worker is marked, changed from its own console, and put back; the shell on the console
+# goes on. Wants the programs of patches/ in place (video/prepare patched).
+. "$(dirname "$0")/lib.sh"
+on_stage
+needs patched
+. ~/cluster/env
+PATH=$programs:$PATH
+clean() {
+    [ -z "${M:-}" ] || { vx machine stop "$M" --force --wait; vx machine remove "$M" --disks all; } >/dev/null 2>&1 || true
+}
+trap clean EXIT
+echo "a machine is made"
+disk=$(vx disk copy "$(cat ~/boot.disk)" --json 2>/dev/null | jq -r .id)
+vx disk wait "$disk" >/dev/null 2>&1
+M=$(vx machine create "$disk" --label rewind=true --wait --json -- sleep infinity 2>/dev/null | jq -r .id)
+# Nothing may use the disk after the mark: what will run is read first, and the root is made read-only. Then a shell
+# on the console, whose prompt says how long the machine has been up.
+inside() { timeout 60 vx machine exec "$M" -- sh -c "$1" </dev/null; }
+inside 'dmesg -n 1; sync; mount -o remount,ro /; cat /bin/busybox /lib/* >/dev/null 2>&1; find /bin /sbin /etc >/dev/null; cat /etc/* >/dev/null 2>&1
+    printf "stty cols 138; PS1='\''machine, up \$(cut -d. -f1 /proc/uptime) s # '\''; clear\n" >/dev/shm/rc
+    ENV=/dev/shm/rc setsid -c sh -i </dev/ttyS0 >/dev/ttyS0 2>&1 &
+    sleep 1'
+host_pane=$TMUX_PANE
+console=$("${tmux[@]}" split-window -b -d -P -F '#{pane_id}' -l 17 -t "$host_pane" \
+    "bash -c '. ~/cluster/env; exec $programs/vx machine console $M 2>/dev/null'")
+"${tmux[@]}" select-pane -t "$console" -T "inside the machine: a shell on its console, open all the time"
+"${tmux[@]}" select-pane -t "$host_pane" -T "the host"
+"${tmux[@]}" set -g pane-border-status top
+types() { "${tmux[@]}" send-keys -t "$console" -l "$1"; sleep 0.5; "${tmux[@]}" send-keys -t "$console" Enter; sleep "${2:-1}"; }
+# The VMM that has a machine's memory: there is one machine.
+vmm=$(for pid in $(pgrep -x virtax-vmm); do ! sudo grep -q /dev/virtax-memory "/proc/$pid/maps" || echo "$pid"; done)
+sleep 2
+types clear
+ready
+caption "One running machine: a file, a process and a shell variable. Then its mark"
+types "echo 'written before the mark' >/dev/shm/note" 0.5
+types "sleep 9999 &" 0.5
+types "word=before" 1.5
+cmd 'ps -o pid,etime,comm -p $vmm'
+cmd 'vx machine mark $M --hash'
+frame
+hold 2
+caption "After the mark: the file is deleted, the process is killed, the variable is changed"
+types "rm /dev/shm/note; kill %1; word=after" 1
+types 'cat /dev/shm/note; jobs; echo $word' 4.5
+types "" 0.5
+frame
+caption "rewind: this same machine is put back in place. No new machine is started"
+clear
+cmd 'vx machine rewind $M --hash'
+cmd 'ps -o pid,etime,comm -p $vmm'
+hold 1
+caption "File, process and variable are back, in the same shell. The machine's own clock went back too"
+types "" 1
+types 'cat /dev/shm/note; jobs; echo $word' 1
+frame
+hold 7
+over

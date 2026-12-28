@@ -1,0 +1,69 @@
+#!/bin/bash
+# Gets a host ready for the scenes, so that none waits for a build. On the host, from the top of a patched Virtax checkout
+# with this repository's folders and its MEASUREMENTS.md in it, alone on the host:
+#   video/prepare built VALKEY VALKEY-STOCK VALKEY-PLANTED PROGRAMS
+#                            the tools are built and what was built before is copied: `targets/valkey/build DIR [planted]`,
+#                            `fuzz/bin/build-stock DIR` and `ci/measure/build programs DIR` made the four
+#   video/prepare stock      the release's programs are in place: for s1 s2 s4 s5 s6
+#   video/prepare patched    those of patches/ are, and the point that s3 starts from is made: for s0 s3
+# video/restore puts the release's back and removes the point.
+. "$(dirname "$0")/lib.sh"
+. ~/cluster/env
+
+swap() { # DIRECTORY VMM
+    local unit
+    [ -z "$(vx machine list --json | jq -r '.machines[].id')" ] || { echo "there are machines on this cluster"; exit 1; }
+    # Under 20 GiB the storage server has the disks' writes wait.
+    [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge 24 ] || { echo "less than 24 GiB free"; exit 1; }
+    for unit in worker control; do
+        [ -f $stock/virtax-$unit ] || sudo install -m 755 /usr/local/bin/virtax-$unit $stock/virtax-$unit
+        cmp -s "$1/virtax-$unit" /usr/local/bin/virtax-$unit && continue
+        sudo systemctl stop virtax-$unit
+        sudo install -m 755 "$1/virtax-$unit" /usr/local/bin/virtax-$unit.new
+        sudo mv -f /usr/local/bin/virtax-$unit.new /usr/local/bin/virtax-$unit
+        sudo systemctl start virtax-$unit
+    done
+    for _ in $(seq 60); do vx machine list >/dev/null 2>&1 && break; sleep 1; done
+    ~/setup-host.sh vmm "$2" | grep 'is now' | cut -c1-120
+    for _ in $(seq 60); do vx node list 2>/dev/null | grep -qi ready && break; sleep 1; done
+}
+forget() { # the point of s3
+    [ ! -f $state/base ] || vx point remove "$(cat $state/base)" >/dev/null || true
+    rm -f $state/base
+}
+
+case ${1:-} in
+built)
+    [ $# = 5 ] || { sed -n '4,9p' "$0" >&2; exit 2; }
+    mkdir -p "$programs"
+    cp "$5"/{virtax-worker,virtax-control,virtax-vmm,vx} "$programs/"
+    rm -rf $state/valkey $state/valkey-stock $state/valkey-planted
+    cp -r "$2" $state/valkey
+    cp -r "$3" $state/valkey-stock
+    cp -r "$4" $state/valkey-planted
+    ci/measure/build tools
+    fuzz/points/fuzz build
+    # A search of one queen builds what s5 runs.
+    harness/amb/run solve "queens 1" >/dev/null 2>&1
+    ;;
+stock)
+    in_place stock || swap $stock stock
+    in_place stock && echo "the release's own programs are in place"
+    ;;
+patched)
+    in_place patched || swap "$programs" "$programs/virtax-vmm"
+    in_place patched && echo "the programs of patches/ are in place"
+    forget
+    fuzz/points/fuzz base $state/valkey-planted | sed -n 's/^base point: //p' >$state/base
+    echo "s3 starts from $(cat $state/base)"
+    ;;
+restore)
+    forget
+    in_place stock || swap $stock stock
+    in_place stock && echo "the release's own programs are in place"
+    sha256sum /usr/local/bin/virtax-{vmm,worker,control} | cut -c1-16,65-
+    vx machine list
+    vx point list
+    ;;
+*) sed -n '2,10p' "$0" >&2; exit 2 ;;
+esac

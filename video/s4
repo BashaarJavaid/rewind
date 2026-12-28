@@ -1,0 +1,19 @@
+#!/bin/bash
+# What one request wrote: the pages that a rewind put back, drawn over the machine's memory. A standalone VMM.
+. "$(dirname "$0")/lib.sh"
+on_stage
+export TARGET=$state/valkey
+picture=$(mktemp)
+trap 'rm -f "$picture"' EXIT
+ready
+caption "What did one request to Valkey write? A rewind knows: it put those pages back"
+cmd 'view/run show --request "SET greeting hello" --times 1 2>&1 | grep -vE "INFO|inode" >$picture'
+cmd 'head -35 $picture'
+frame
+hold 5
+caption "Whose the pages were at the mark: the server's by region, the guest kernel's, or unknown, which is always shown"
+clear
+cmd 'tail -n +37 $picture | head -30'
+frame
+hold 6
+over

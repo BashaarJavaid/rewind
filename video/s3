@@ -1,0 +1,37 @@
+#!/bin/bash
+# A campaign on a cluster's machine finds a crash and keeps it as a point; one command opens the crash in a new machine.
+# The bug is one we planted in a copy of Valkey, and its input is among the seeds. Wants video/prepare patched.
+. "$(dirname "$0")/lib.sh"
+on_stage
+needs patched
+. ~/cluster/env
+PATH=$programs:$PATH
+out=$(mktemp -d /tmp/campaign.XXXX)
+clean() {
+    local id
+    for id in $(vx machine list --json | jq -r '.machines[] | select(.labels.fuzz) | .id'); do
+        { vx machine stop "$id" --force --wait; vx machine remove "$id" --disks all; } >/dev/null 2>&1 || true
+    done
+    [ ! -f "$out/crash/crash-1" ] || vx point remove "$(head -1 "$out/crash/crash-1")" >/dev/null 2>&1 || true
+    sudo rm -rf "$out"
+}
+trap clean EXIT
+base=$(cat $state/base)
+campaign=$out/crash
+mkdir "$out/planted"
+cp targets/valkey/planted.input "$out/planted/"
+seeds="--seeds targets/valkey/seeds --seeds $out/planted"
+ready
+caption "A fuzz campaign. The bug is one WE PLANTED in a copy of Valkey, and its input is among the seeds. Watch edges= climb"
+cmd 'fuzz/points/fuzz run --point $base --seconds 12 --check 10 --dir $campaign $seeds'
+frame
+# Only the planted crash may be shown.
+[ "$(find "$campaign" -name 'crash-*' ! -name '*.input' | wc -l)" = 1 ] && grep -q 'xpendingCommand' "$campaign/crash-1" ||
+    { clear; echo "not the planted crash: do not use this take"; frame "ANOTHER CRASH"; sleep 5; exit 1; }
+hold 2
+clear
+caption "The planted crash was kept as a Virtax point: the instant before its input. One command opens it in a new machine"
+cmd 'fuzz/points/fuzz open --check $campaign/crash-1'
+frame
+hold 5
+over

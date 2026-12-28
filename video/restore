@@ -1,0 +1,3 @@
+#!/bin/bash
+# After the recording: the release's own programs back in place, and the point that s3 starts from removed.
+exec "$(dirname "$0")/prepare" restore

@@ -1,0 +1,16 @@
+#!/bin/bash
+# The limits, and the time of a rewind as MEASUREMENTS.md has it.
+. "$(dirname "$0")/lib.sh"
+on_stage
+ready
+caption "Limits and numbers"
+row() { printf '  %-14s release %-26s copy-back %s\n' "$1 pages" "$(measured rewind "| $1 | release" 11)" "$(measured rewind "| $1 | copy-back" 11)"; }
+say "One rewind, as its caller sees it: us, median of 5 runs (lowest to highest); $(measured_on rewind), MEASUREMENTS.md section 2"
+row 100
+row 1,000
+row 10,000
+say
+cat video/limits.txt
+frame
+hold 20
+over

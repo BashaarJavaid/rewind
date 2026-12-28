@@ -1,4 +1,4 @@
-What a machine has to be    one vCPU, x86-64, run on AMD only, no network device, no-kvmapf, label rewind=true
+What a machine has to be    one vCPU, x86-64, supported on AMD only, no network device, no-kvmapf, label rewind=true
 Not rewound                 the disk: a machine that used it since the mark is refused, not put back
 Not new                     fast snapshot resets for fuzzing: Nyx, Snapchange, syzkaller's snapshot mode
 New here                    in place, inside Virtax's own VMM, worker and API, on the memory layers it already has

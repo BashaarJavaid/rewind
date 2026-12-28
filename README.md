@@ -81,7 +81,7 @@ Copy-back is asked for with each rewind (`RewindRequest.copy_back`).
 
 ### The state, row by row
 
-A rewind restores each row or refuses, but for the two that say otherwise: the balloon's counter, and a vsock stream opened since the mark. Paths are in `worker/vmm/src/vm/` of v0.1.21 unless they say more.
+A rewind restores each row or refuses, but for the two that say otherwise: the balloon's counter, and a vsock stream opened since the mark. This is for AMD: on Intel the registers did not come back exact ([limits](#limits)). Paths are in `worker/vmm/src/vm/` of v0.1.21 unless they say more.
 
 | State | Where Virtax has it | What a rewind does |
 |---|---|---|
@@ -188,7 +188,7 @@ Five places, in this order, carry the mechanism.
 
 ## How to run it
 
-You need an x86-64 host with Ubuntu 24.04, Linux 6.17 or later, `/dev/kvm`, `sudo` without a password, and 32 GiB free. With less free than 20 GiB or 2% of the disk, whichever is more, [Virtax's storage server holds disk writes back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/storage/src/vhost/room.rs#L46-L57). Use a host that does nothing else: this installs Virtax, and the tests load machines of their own. No test machine has a network device.
+You need an x86-64 host with an AMD processor, Ubuntu 24.04, Linux 6.17 or later, `/dev/kvm`, `sudo` without a password, and 32 GiB free. With less free than 20 GiB or 2% of the disk, whichever is more, [Virtax's storage server holds disk writes back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/storage/src/vhost/room.rs#L46-L57). Use a host that does nothing else: this installs Virtax, and the tests load machines of their own. No test machine has a network device.
 
 **1. The host, and Virtax with the patches**
 
@@ -210,9 +210,9 @@ vx disk wait "$(cat ~/boot.disk)"       # for the machines of steps 3 and 4
 **2. The proof**
 
 ```sh
-rewind/run cycle --pages 1000 --rewinds 1000 --hash     # one machine; wants "1000/1000 exact"
+rewind/run cycle --pages 1000 --rewinds 1000 --hash     # one machine; wants "1000/1000 exact", on AMD
 rewind/controls                                         # wants "every control was told"
-rewind/check                                            # all suites, which takes a while; COPY_BACK=1 for the other mode
+rewind/check                                            # all suites, expected to pass on AMD; takes a while; COPY_BACK=1 for the other mode
 ```
 
 **3. The fuzz loop**
@@ -287,9 +287,9 @@ Not ours, and used as it is:
 
 **What a machine has to be**
 
-- One vCPU, with no room to grow; x86-64; started by a kernel and not by firmware; memory in Virtax's host module; no network device; `no-kvmapf` on the kernel's command line.
+- One vCPU, with no room to grow; x86-64, AMD; started by a kernel and not by firmware; memory in Virtax's host module; no network device; `no-kvmapf` on the kernel's command line.
 - Everything is pinned to Virtax v0.1.21.
-- **Run on AMD only,** and only nested so far. <!-- number: MEASUREMENTS.md, hosts; change if bare metal was run --> Intel was not run. On Intel the last-branch stack and the SGX key hash are neither restored nor noticed.
+- **Supported on AMD only,** and only nested so far. <!-- number: MEASUREMENTS.md, hosts; change if bare metal was run --> In a short nested trial on one Intel host (Linux 7.0, 2026-12-28), the oracle reported the processor as different after every rewind it looked at. In the one rewind we compared field by field, the only difference was the "accessed" bit of four unused data segments (DS, ES, FS, GS), which [KVM sets itself on Intel](https://github.com/torvalds/linux/blob/v7.0/arch/x86/kvm/vmx/vmx.c#L3816-L3828) when [the registers are written back](patches/0002-mark-and-rewind.patch#L433). By our reading of Intel's manual and KVM that bit has no meaning for an unused segment, but we did not test that, and the mismatch would hide any other in the processor's state. So we claim no exact rewind on Intel, and nothing refuses a rewind for being on Intel. The last-branch stack and the SGX key hash are neither restored nor noticed there.
 - Refused as well: more than one vCPU, a machine that uses a shadow stack or is ready to run machines of its own, a processor timer that counts by itself, a TSC of another rate than the host's, a device that needs a reset, an open vsock stream, and, since the mark, resized memory, a device plugged in, a disk used, or a snapshot or fork. [The whole list](#the-proof) says which of these were run.
 - Arm is not supported: the VMM answers a mark there with ["not on this processor"](patches/0002-mark-and-rewind.patch#L219).
 

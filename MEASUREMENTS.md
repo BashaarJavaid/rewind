@@ -291,23 +291,31 @@ Not run yet.
 
 ## 9. Campaigns
 
-Coverage steering on, copy-back, one rewind in 1,000 looked at by the oracle, eight machines side by side, run by `ci/measure/campaign`. Not a benchmark: other work runs on the host beside it. An input over its time budget is cut off and kept to be looked at; since the second leg that is 1.5 s for Valkey, or its slowest inputs fill the time.
+Coverage steering on, copy-back, one rewind in 1,000 looked at by the oracle, run by `ci/measure/campaign`. Not a benchmark: other work runs on the host beside it. An input over its time budget is cut off and kept to be looked at; since the second leg that is 1.5 s for Valkey, or its slowest inputs fill the time.
+
+Machines side by side on 2026-12-28 (UTC): eight, four of each target, from 00:43 to 01:03 and from 01:12 to 01:22; seven, three of them Valkey, from 04:40 to 07:04; six until 07:44, as one module machine had ended on files that our own script took for seeds; seven since then. The campaigns go on: a leg that has not ended yet is not in the table.
 
 <!-- nested campaigns -->
-| Target | Machines | Hours of machines | Executions | A second, each machine | Most edges in a leg | Over the time budget | Rewinds looked at that were exact |
-|---|---|---|---|---|---|---|---|
-| module | 4 | 3.3 | 153,884 | 12.8 | 2,169 | 5 | 147 of 147 |
-| valkey | 4 | 3.0 | 141,543 | 13.1 | 11,470 | 1,262 | 137 of 137 |
-| **all** | 8 | 6.3 | 295,427 |  |  | 1,267 | 284 of 284 |
+| Target | Machines, at most | Hours of machines | Executions | A second, each machine | Most edges in a leg | Crashes | Over the time budget | Rewinds looked at that were exact |
+|---|---|---|---|---|---|---|---|---|
+| module | 4 | 14.7 | 451,585 | 8.5 | 2,184 | 7 | 125 | 427 of 427 |
+| valkey | 4 | 12.0 | 555,870 | 12.9 | 12,267 | 0 | 5,698 | 537 of 537 |
+| **all** | 8 | 26.7 | 1,007,455 |  |  | 7 | 5,823 | 964 of 964 |
 
-23 legs, that ended from 2026-12-28T01:03:04Z to 2026-12-28T05:00:39Z. The newest start of each target:
+**Host:** nested; AMD EPYC, 16 vCPUs, 31GiB, kernel 6.18.0-boxd6.
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:40:11Z; `LEG=1200 ci/measure/campaign start ~/campaigns valkey 3 ~/bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500`*
+**Crashes:** the campaigns found one crash, in our own test harness, since fixed; none in Virtax or Valkey. A leg counts a crash once, and seven legs had this one. That it is the same one is told by its key; the input of each leg was not run again, and only the smallest one was kept.
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:40:11Z; `LEG=1200 ci/measure/campaign start ~/campaigns module 4 ~/bundle/targets/module ~/bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000`*
+**Most edges, module:** the 45 legs that ended before 2026-12-28T07:44:23Z are left out of this one number, and of no other. 3 of them ended before their first input; the most that one of the others says is 65,536. Until then our own harness could write over its coverage map, which then counts as edges, 65,536 when all of it is full. Six legs are plainly wrong (2,601, 11,884, and four with a full map). But any leg on that harness could be, so all of them are left out. Once its map was full, a leg could see nothing new and went on without steering. It is fixed in dbc7ca0. The Valkey legs are not affected: their harness is another program, `harness/src/bin/valkey.rs`, without the code that did it, `harness/src/bin/module/world.rs`.
+
+87 legs, that ended from 2026-12-28T01:03:04Z to 2026-12-28T08:04:48Z. The newest start of each target:
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T07:44:23Z; `LEG=1200 ci/measure/campaign start ~/campaigns valkey 3 ~/bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500`*
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T07:44:23Z; `LEG=1200 ci/measure/campaign start ~/campaigns module 4 ~/bundle/targets/module ~/bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000`*
 <!-- end -->
 
-The totals are of all legs, those of earlier starts too: legs of 10 and of 20 minutes, three or four Valkey machines, and in the first start no time budget of its own for Valkey.
+The totals are of all legs, those of earlier starts too, on the same host: legs of 10 and of 20 minutes, and in the first start no time budget of its own for Valkey.
 
 ## 10. Earlier runs of the fuzzer
 

@@ -6,7 +6,8 @@
 HOST is a word of ours for a host, such as nested, and LOGS a directory of what the scripts here printed there, a file
 for each: exact.log, rewind.log, tlb.log, oracle.log, module.log, view.log, public.log, baseline.log, blind-*.log,
 feedback-*.log, and campaign.tsv and campaign.log (a campaign's legs.tsv and campaign.log), and
-campaign.crashes, written by hand: how many of its crashes were looked at, and a sentence on what they are. Logs of runs before these
+two files written by hand: campaign.crashes, how many of its crashes were looked at and what they are, and campaign.edges,
+a line `TARGET TIME REASON` for each target whose legs that ended before TIME say nothing true about edges. Logs of runs before these
 scripts, for the tables `planted` and `states`, are planted-*.DATE.log and states-*.DATE.log. Every block of the file
 between `<!-- HOST NAME -->` and `<!-- end -->` is replaced by the table of that name, worked out here from the lines
 that begin with `@`. Runs that were not clean are counted and left out. "median (lowest to highest)" is over the clean
@@ -248,15 +249,21 @@ def campaigns(logs):
         log.command = re.sub(r"^RUNS=\d+ ", "", log.command)  # no table of runs
     totals = defaultdict(lambda: defaultdict(float))
     dates = []
+    untrue = {line.split(" ", 2)[0]: line.split(" ", 2)[1:] for line in logs.get("edges", "").splitlines()}
+    left_out = defaultdict(list)
     for line in logs["legs"]:
         at, who, _, _, seconds, execs, edges, crashes, hangs, exact, looked = line.split("\t")
-        of = totals[re.sub(r"-\d+$", "", who)]
+        target = re.sub(r"-\d+$", "", who)
+        of = totals[target]
         dates.append(at)
         of["legs"] += 1
         of["machines"] = max(of["machines"], int(who.rsplit("-", 1)[1]))
         of["seconds"] += float(seconds.rstrip("s") or 0)
         of["execs"] += int(execs)
-        of["edges"] = max(of["edges"], int(edges))
+        if target in untrue and at < untrue[target][0]:
+            left_out[target].append(int(edges))
+        else:
+            of["edges"] = max(of["edges"], int(edges))
         of["crashes"] += int(crashes)
         of["hangs"] += int(hangs)
         of["exact"] += int(exact)
@@ -276,8 +283,16 @@ def campaigns(logs):
     note = f"\n\n{words.strip()}" if words and every["crashes"] else ""
     if every["crashes"] > int(known):
         note += f"\n\nNot looked at yet: {number(every['crashes'] - int(known))} of the crashes."
-    return (table(["Target", "Machines", "Hours of machines", "Executions", "A second, each machine", "Most edges in a leg",
+    for target, edges in left_out.items():
+        until, reason = untrue[target]
+        note += (f"\n\n**Most edges, {target}:** the {len(edges)} legs that ended before {until} are left out of this one number, "
+                 f"and of no other. {edges.count(0)} of them ended before their first input; the most that one of the others "
+                 f"says is {number(max(edges))}. {reason}")
+    hosts = {f"{log.host.get('kind')}; {log.cpu}, {log.host.get('cpus')} vCPUs, {log.host.get('memory')}, "
+             f"kernel {log.host.get('kernel')}" for log in starts}
+    return (table(["Target", "Machines, at most", "Hours of machines", "Executions", "A second, each machine", "Most edges in a leg",
                    "Crashes", "Over the time budget", "Rewinds looked at that were exact"], rows)
+            + f"\n\n**Host:** {' and '.join(sorted(hosts))}."
             + note
             + f"\n\n{len(dates)} legs, that ended from {min(dates)} to {max(dates)}. The newest start of each target:\n\n"
             # A start for each target; of several, the newest.
@@ -382,8 +397,9 @@ def main():
                     hosts[host][name].command = command + " (RUNS=5)"
         if (where / "campaign.tsv").exists():
             hosts[host]["legs"] = (where / "campaign.tsv").read_text().splitlines()
-        if (where / "campaign.crashes").exists():
-            hosts[host]["crashes"] = (where / "campaign.crashes").read_text()
+        for name in ("crashes", "edges"):
+            if (where / f"campaign.{name}").exists():
+                hosts[host][name] = (where / f"campaign.{name}").read_text()
 
     def fill(match):
         host, name = match.groups()

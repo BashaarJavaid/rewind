@@ -11,7 +11,7 @@
 . ~/cluster/env
 
 swap() { # DIRECTORY VMM
-    local unit
+    local unit try
     [ -z "$(vx machine list --json | jq -r '.machines[].id')" ] || { echo "there are machines on this cluster"; exit 1; }
     # Under 20 GiB the storage server has the disks' writes wait.
     [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge 24 ] || { echo "less than 24 GiB free"; exit 1; }
@@ -23,9 +23,16 @@ swap() { # DIRECTORY VMM
         sudo mv -f /usr/local/bin/virtax-$unit.new /usr/local/bin/virtax-$unit
         sudo systemctl start virtax-$unit
     done
-    for _ in $(seq 60); do vx machine list >/dev/null 2>&1 && break; sleep 1; done
+    for try in $(seq 60); do
+        vx machine list >/dev/null 2>&1 && break
+        [ "$try" -lt 60 ] || { echo "the control node does not answer after 60 tries: see systemctl status virtax-control" >&2; exit 1; }
+        sleep 1
+    done
     ~/setup-host.sh vmm "$2" | grep 'is now' | cut -c1-120
-    for _ in $(seq 60); do vx node list 2>/dev/null | grep -qi ready && break; sleep 1; done
+}
+serving() { # looked at with no swap too: the one before may have left a worker that does not start
+    timeout 60 sh -c 'until sudo ss -ltnpH "sport = :53" | grep -q "pid=$(systemctl show -p MainPID --value virtax-worker),"; do sleep 1; done' ||
+        { echo "the worker is not serving after 60 s: see systemctl status virtax-worker" >&2; exit 1; }
 }
 forget() { # the point of s3
     [ ! -f $state/base ] || vx point remove "$(cat $state/base)" >/dev/null || true
@@ -48,10 +55,12 @@ built)
     ;;
 stock)
     in_place stock || swap $stock stock
+    serving
     in_place stock && echo "the release's own programs are in place"
     ;;
 patched)
     in_place patched || swap "$programs" "$programs/virtax-vmm"
+    serving
     in_place patched && echo "the programs of patches/ are in place"
     forget
     fuzz/points/fuzz base $state/valkey-planted | sed -n 's/^base point: //p' >$state/base
@@ -60,6 +69,7 @@ patched)
 restore)
     forget
     in_place stock || swap $stock stock
+    serving
     in_place stock && echo "the release's own programs are in place"
     sha256sum /usr/local/bin/virtax-{vmm,worker,control} | cut -c1-16,65-
     vx machine list

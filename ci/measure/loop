@@ -3,8 +3,8 @@
 #   ci/measure/loop baseline DIRECTORY STOCK-DIRECTORY SEEDS    fuzz/bin/bench, both ways to rewind, 1 and 4 machines
 #   ci/measure/loop blind NAME DIRECTORY SEEDS                  the same with no baseline (KERNEL=FILE for the module's)
 #   ci/measure/loop feedback NAME DIRECTORY SEEDS               coverage steers, so no two runs have the same inputs
-# SECONDS_EACH=60 is how long each run is. On a host of 64 processors or more the baseline has a third setting, 32 inputs at a
-# time and 112 machines, and 64 machines are rewound side by side too: a whole host against a whole host.
+# SECONDS_EACH=60 is how long each run is. With WHOLE_HOST=yes, for a host of 64 processors or more, the baseline has a third
+# setting, 32 inputs at a time and 112 machines, and 64 machines are rewound side by side too: a whole host against a whole host.
 . "$(dirname "$0")/lib.sh"
 facts "$@"
 how=$1
@@ -16,7 +16,7 @@ trap 'rm -f "$said"; sudo rm -rf "$TMPDIR"' EXIT
 [ -x target/fuzz/release/fuzz ] || cargo build --quiet --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
 
 stock="2/8 8/28" counts="1 4"
-if [ "$(nproc)" -ge 64 ]; then
+if [ "${WHOLE_HOST:-}" = yes ]; then
     stock+=" 32/112"
     # How long fuzz/bin/many gives its machines to boot before all begin: 20 s and 3 for each machine, unless it takes LEAD.
     ! grep -q LEAD fuzz/bin/many || { export LEAD=25; counts+=" 64"; }

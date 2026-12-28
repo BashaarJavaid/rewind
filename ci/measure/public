@@ -20,15 +20,20 @@ swap() { # DIRECTORY VMM
     done
     for _ in $(seq 60); do vx machine list >/dev/null 2>&1 && break; sleep 1; done
     ~/setup-host.sh vmm "$2" | tail -2
-    for _ in $(seq 60); do vx node list 2>/dev/null | grep -qi ready && break; sleep 1; done
+    # `vx node list` calls a worker alive for up to 30 s after its last word. The new process has the socket for names (port 53)
+    # when it is through with its start.
+    timeout 60 sh -c 'until sudo ss -ltnpH "sport = :53" | grep -q "pid=$(systemctl show -p MainPID --value virtax-worker),"; do sleep 1; done' ||
+        { echo "the worker is not serving after 60 s: see systemctl status virtax-worker"; return 1; }
 }
 machine=
 restore() {
     [ -z "$machine" ] || { vx machine stop "$machine" --force --wait; vx machine remove "$machine" --disks all; } >/dev/null 2>&1 || true
-    swap $stock stock
+    local wrong=
+    swap $stock stock || wrong=1
     for program in vmm worker control; do cmp /usr/local/bin/virtax-$program $stock/virtax-$program || echo "NOT STOCK: $program"; done
     vx machine list
     rm -f "$said"
+    [ -z "$wrong" ] || exit 1
 }
 if [ "$1" = restore ]; then restore; exit; fi
 from=$(realpath "$1") rewinds=${2:-100}

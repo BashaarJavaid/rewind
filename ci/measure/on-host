@@ -27,9 +27,7 @@ echo "measure since $(date -u +%FT%TZ)" >"$lock"
 
 # The patched worker and control node, which `public` needs, are built beside `exact`, which measures no time.
 # NAME, usual minutes, most minutes, command. The first six make the host ready, and nothing goes on without them.
-loop=25 last="blind-module 17 30 SECONDS_EACH=30 KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds"
-# More settings of the baseline and more machines there (ci/measure/loop), and the module target's loop is left out for them.
-[ "$(nproc)" -lt 64 ] || loop=44 last=
+# The module target's harness is built here, from the source beside this, outside of the checkout, or cargo refuses.
 steps() { cat <<STEPS
 host 1 2 host
 virtax 6 15 install
@@ -39,14 +37,14 @@ build 5 30 ci/measure/build tools
 disk 1 5 disk
 exact 25 45 ci/measure/build programs $programs >$logs/programs.out 2>&1 & ci/measure/exact release copy-back controls; code=\$?; wait; exit \$code
 rewind 15 40 ci/measure/rewind
-baseline $loop 60 SECONDS_EACH=30 ci/measure/loop baseline $T/valkey $T/valkey-stock $seeds
+baseline 25 60 SECONDS_EACH=30 ci/measure/loop baseline $T/valkey $T/valkey-stock $seeds
 feedback-valkey 30 45 ci/measure/loop feedback valkey $T/valkey $seeds
 public 4 12 ci/measure/public $programs
 oracle 5 12 ci/measure/oracle
 view 9 20 ci/measure/view 50
 tlb 2 10 ci/measure/tlb
 module 18 40 ci/measure/module \$(ls target/release/build/virtax-host-module/*/out/module/virtax_host.ko)
-$last
+blind-module 17 30 rm -rf ~/module-harness && cp -r harness ~/module-harness && ~/module-harness/build $T/module/harness module && sha256sum $T/module/harness && SECONDS_EACH=30 KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds
 STEPS
 }
 

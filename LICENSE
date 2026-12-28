@@ -1,0 +1,57 @@
+Rewind is under more than one licence, because part of it is changes to Virtax.
+Which one applies depends on the file. The full texts are in LICENSES/, and
+NOTICE has the notices that go with them. REUSE.toml says the same for tools.
+
+1. Our own code: Apache-2.0
+
+   Everything in this repository that is not named below: rewind/ (but for one
+   file), fuzz/, harness/, targets/ (but for two files), view/, ci/, .github/,
+   patches/apply.sh and the documents. harness/src/bin/module/abi.rs has layouts
+   of Virtax's in it, which are used under MIT (LICENSES/MIT.txt).
+
+   Copyright 2026 Malik Bashaar Javaid
+   Licence: LICENSES/Apache-2.0.txt
+
+2. Changes to Virtax's core: PolyForm Noncommercial 1.0.0 with the Virtax Small
+   Company Exception
+
+   patches/0001, 0002, 0003, 0004, 0010, 0022 and 0040, the part of 0041 that
+   changes control/bin/, and rewind/src/standalone.rs, which follows a test of
+   Virtax's. This is source-available, not open source. Whoever passes any of it
+   on has to pass on the terms, or their address, and the line that begins with
+   "Required Notice:".
+
+   Licences: LICENSES/PolyForm-Noncommercial-1.0.0.md
+             (https://polyformproject.org/licenses/noncommercial/1.0.0)
+             and LICENSES/LicenseRef-Virtax-Small-Company-Exception.md
+
+   Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+3. Changes to Virtax's API, SDK and CLI: Apache-2.0
+
+   patches/0042, and the part of 0041 that changes control/api/.
+
+   Copyright (c) 2026 Azin Tech Operating Company B.V.
+   Licence: LICENSES/Apache-2.0.txt
+
+4. Changes to Virtax's host kernel module: GPL-2.0-only
+
+   patches/0021 and targets/module/planted.patch.
+
+   Copyright (c) 2026 Azin Tech Operating Company B.V.
+   Licence: LICENSES/GPL-2.0-only.txt
+
+5. A change to Valkey: BSD-3-Clause
+
+   targets/valkey/planted.patch.
+
+   Copyright (c) 2024-present, Valkey contributors
+   Copyright (c) 2006-2020, Redis Ltd.
+   Copyright (c) 2017, Redis Ltd. (src/t_stream.c, the file it changes)
+   Licence: LICENSES/BSD-3-Clause.txt, which is Valkey 9.2.2's COPYING
+
+A program built from this repository can hold parts under several of these. The
+host tools (rewind/, fuzz/, view/, targets/try/, harness/amb/) are built with
+crates of Virtax's core, so what they build to is under its terms too.
+
+This summary is not the licence. The texts in LICENSES/ are what apply.

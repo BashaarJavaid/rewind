@@ -10,11 +10,11 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 - **The machine** is always one processor and 1 GiB, with no network device. "Ours" is Virtax v0.1.21 with `patches/`; "stock" is the release as installed, compared by sha256 before each run.
 - **Two ways to rewind.** *Release* gives every written page back to the host module (the default). *Copy-back* copies the pages that are written again and again, 1,500 at most, back in place, and has KVM flush the TLB.
 
-To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all T-XX BUNDLE LOGS`; one table: the command under it, in the checkout, under `ci/on-host.sh --exclusive`. Then `ci/measure/report MEASUREMENTS.md bare=LOGS`.
+To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all T-XX BUNDLE LOGS`, with a patched checkout in `work/T-XX`; one table: the command under it, in the checkout, under `ci/on-host.sh --exclusive`. Then `ci/measure/report MEASUREMENTS.md bare=LOGS`.
 
 ## 1. Is a rewind exact?
 
-"Exact" means that five SHA-256s (memory, processor, TSC, interrupt chips and clock, devices) are the same after the rewind as at the mark. The suites `refusals`, `torn` and `after copy-back` pass or fail as a whole; `controls` passes when each of its 14 broken rewinds is told by the oracle.
+"Exact" means that five SHA-256s (memory, processor, TSC, interrupt chips and clock, devices) are the same after the rewind as at the mark. The suites `refusals`, `torn` and `after copy-back` pass or fail as a whole; `controls` passes when each of its 14 broken rewinds is told: 13 by the oracle, in the class of state that was left out, and `tlb` by the flush counter that KVM keeps, as no hash sees a TLB.
 
 **Bare metal**
 
@@ -34,8 +34,8 @@ Not run yet.
 | refusals | PASS | PASS |
 | torn | PASS | PASS |
 | after copy-back |  | PASS |
-| controls | PASS, told by the oracle | PASS, told by the oracle |
-| control-cpu |  | PASS, told by the oracle |
+| controls | PASS, each told | PASS, each told |
+| control-cpu |  | PASS, each told |
 
 *nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T01:41:39Z; `ci/measure/exact release copy-back controls (RUNS=5)`*
 
@@ -63,6 +63,10 @@ Not run yet.
 | 1,000 | copy-back | 5 x 1,000 | 1,032 | 36 | 416 | 410 | 31 | 111 | 1,037 (929 to 1,207) | 1,325 (1,198 to 1,465) | 2,380 (2,150 to 2,713) | 755 |
 | 10,000 | release | 5 x 100 | 10,116 | 57 | 21,786 | 792 | 38 | 146 | 22,853 (22,666 to 24,231) | 23,607 (23,208 to 24,789) | 54,917 (51,831 to 60,953) | 42 |
 | 10,000 | copy-back | 5 x 100 | 10,062 | 62 | 21,413 | 776 | 43 | 145 | 22,426 (21,417 to 23,519) | 23,217 (22,032 to 24,155) | 53,162 (50,197 to 57,081) | 43 |
+
+**The worst tail:** a 99th percentile of 61.0 ms for the call, in a run of 10,000 pages, release.
+
+**A mark**, with no hash and nothing marked before, took 6.7 (5.0 to 11.2) ms: 30 machines, one mark each, as its caller sees it.
 
 *nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:04:29Z; `ci/measure/rewind (RUNS=5)`*
 <!-- end -->
@@ -92,7 +96,7 @@ Not run yet.
 | rewind, release | 4 | 39.7 (38.6 to 40.9) | 4.7 (4.3 to 5.4) |
 | rewind, copy-back | 4 | 95.5 (89.7 to 98.6) | 10.9 (10.7 to 12.6) |
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:23:43Z; `SECONDS_EACH=30 ci/measure/loop baseline /home/boxd/measure-bundle/targets/valkey /home/boxd/measure-bundle/targets/valkey-stock targets/valkey/seeds (RUNS=5)`*
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:23:43Z; `SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds (RUNS=5)`*
 
 **module**, no feedback: 5 rounds, 30 s for each run
 
@@ -103,14 +107,14 @@ Not run yet.
 | rewind, release | 4 | 108.1 (106.3 to 109.8) | 1.0 (1.0 to 1.0) |
 | rewind, copy-back | 4 | 407.5 (398.0 to 409.3) | 3.8 (3.7 to 3.8) |
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:02:48Z; `SECONDS_EACH=30 KERNEL=/home/boxd/measure-bundle/targets/bzImage-module ci/measure/loop blind module /home/boxd/measure-bundle/targets/module targets/module/seeds (RUNS=5)`*
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:02:48Z; `SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds (RUNS=5)`*
 <!-- end -->
 
 Not the same on both sides: ours runs on a standalone VMM with no worker, and gets further down the list of inputs in the same time. Of four rewound machines, three have other mutations. The kernel-module target has no baseline, as its kernel would have to replace the worker's.
 
 ### Where an input's time goes
 
-One machine, microseconds. `run` is the guest at work, page faults on the pages given back included; `pages` is how many were written (release) or changed (copy-back).
+One machine, microseconds: the median of a run's inputs, as median (lowest to highest) over the runs, and behind it the mean. `run` is the guest at work, page faults on the pages given back included; `pages` is how many were written (release) or changed (copy-back).
 
 **Bare metal**
 
@@ -123,18 +127,22 @@ Not run yet.
 <!-- nested phases -->
 | us, median / mean | valkey, release | valkey, copy-back | module, release | module, copy-back |
 |---|---|---|---|---|
-| input | 16 / 19 | 0 / 0 | 15 / 18 | 0 / 0 |
-| run | 25,478 / 49,301 | 3,169 / 18,551 | 15,992 / 24,860 | 1,091 / 4,833 |
-| pause | 54 / 55 | 40 / 41 | 47 / 50 | 36 / 38 |
-| release | 2,264 / 3,502 | 1,235 / 2,109 | 1,510 / 2,325 | 800 / 1,130 |
-| devices | 596 / 612 | 428 / 462 | 523 / 551 | 385 / 417 |
-| cpu | 35 / 38 | 32 / 36 | 32 / 37 | 34 / 37 |
-| resume | 116 / 126 | 92 / 105 | 109 / 125 | 89 / 102 |
-| order | 455 / 473 | 321 / 349 | 414 / 434 | 280 / 306 |
-| pages, a count | 552 / 912 | 323 / 570 | 321 / 494 | 217 / 271 |
-| kept, a count | 0 / 0 | 1,500 / 1,461 | 0 / 0 | 1,500 / 1,481 |
-| **the rewind, sum of the medians** | 3,520 | 2,148 | 2,635 | 1,624 |
+| input | 16 (15 to 17) / 19 | 0 (0 to 0) / 0 | 15 (14 to 16) / 18 | 0 (0 to 0) / 0 |
+| run | 25,478 (25,314 to 25,716) / 49,301 | 3,169 (3,130 to 3,552) / 18,551 | 15,992 (15,838 to 16,283) / 24,860 | 1,091 (1,020 to 1,145) / 4,833 |
+| pause | 54 (52 to 54) / 55 | 40 (38 to 44) / 41 | 47 (46 to 50) / 50 | 36 (34 to 36) / 38 |
+| release | 2,264 (2,183 to 2,407) / 3,502 | 1,235 (1,131 to 1,710) / 2,109 | 1,510 (1,393 to 1,557) / 2,325 | 800 (758 to 929) / 1,130 |
+| devices | 596 (585 to 599) / 612 | 428 (402 to 511) / 462 | 523 (504 to 553) / 551 | 385 (373 to 407) / 417 |
+| cpu | 35 (33 to 35) / 38 | 32 (31 to 40) / 36 | 32 (30 to 35) / 37 | 34 (34 to 35) / 37 |
+| resume | 116 (109 to 123) / 126 | 92 (90 to 116) / 105 | 109 (103 to 114) / 125 | 89 (86 to 93) / 102 |
+| order | 455 (442 to 463) / 473 | 321 (307 to 349) / 349 | 414 (393 to 429) / 434 | 280 (277 to 289) / 306 |
+| pages, a count | 552 (537 to 556) / 912 | 323 (316 to 327) / 570 | 321 (318 to 324) / 494 | 217 (213 to 230) / 271 |
+| kept, a count | 0 (0 to 0) / 0 | 1,500 (1,500 to 1,500) / 1,461 | 0 (0 to 0) / 0 | 1,500 (1,500 to 1,500) / 1,481 |
+| **the rewind, sum of a run's medians** | 3,493 (3,446 to 3,642) | 2,146 (2,001 to 2,770) | 2,653 (2,475 to 2,726) | 1,615 (1,564 to 1,786) |
 | **the machine's own run, of the mean input** | 91% | 86% | 88% | 70% |
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:23:43Z; `SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds (RUNS=5)`*
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:02:48Z; `SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds (RUNS=5)`*
 <!-- end -->
 
 ### With coverage steering
@@ -155,7 +163,7 @@ Not run yet.
 | valkey | 1 | 5 x 60 s | 19.4 (18.5 to 20.2) | 30.1 (25.7 to 35.2) | 1.6 |
 | valkey | 4 | 5 x 60 s | 37.9 (37.0 to 44.6) | 87.2 (82.9 to 91.6) | 2.3 |
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:49:08Z; `ci/measure/loop feedback valkey /home/boxd/measure-bundle/targets/valkey targets/valkey/seeds (RUNS=5)`*
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T02:49:08Z; `ci/measure/loop feedback valkey ~/measure-bundle/targets/valkey targets/valkey/seeds (RUNS=5)`*
 <!-- end -->
 
 ## 4. `vx machine rewind`
@@ -179,7 +187,7 @@ Not run yet.
 
 5 runs of 100 rewinds, 1,184 pages back each time (median).
 
-*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T03:19:26Z; `ci/measure/public /home/boxd/measure-programs (RUNS=5)`*
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T03:19:26Z; `ci/measure/public ~/measure-programs (RUNS=5)`*
 <!-- end -->
 
 ## 5. What the oracle costs
@@ -258,7 +266,7 @@ Not run yet.
 
 ## 8. The module's batched release
 
-`patches/0021` against the release's own host module, loaded in turn on the same host, in release mode. This guest's pages follow each other, which is what the patch is good at. All other tables here are with the stock module.
+`patches/0021` against the release's own host module, loaded in turn on the same host, in release mode. This guest's pages follow each other, which is what the patch is good at. Pages that each lie alone get slower by it, by 3 to 15%: that is from an earlier run of 2026-12-27 of the module alone in a guest, nested, which is in the patch's header. No log of it was kept and it was not measured again here. All other tables here are with the stock module.
 
 **Bare metal**
 
@@ -283,19 +291,57 @@ Not run yet.
 
 ## 9. Campaigns
 
-Coverage steers, copy-back, one rewind in 1,000 looked at by the oracle, eight machines side by side, run by `ci/measure/campaign`. Not a benchmark: other work runs on the host beside it. An input over its time budget is cut off and kept to be looked at; since the second leg that is 1.5 s for Valkey, or its slowest inputs fill the time.
+Coverage steering on, copy-back, one rewind in 1,000 looked at by the oracle, eight machines side by side, run by `ci/measure/campaign`. Not a benchmark: other work runs on the host beside it. An input over its time budget is cut off and kept to be looked at; since the second leg that is 1.5 s for Valkey, or its slowest inputs fill the time.
 
 <!-- nested campaigns -->
 | Target | Machines | Hours of machines | Executions | A second, each machine | Most edges in a leg | Over the time budget | Rewinds looked at that were exact |
 |---|---|---|---|---|---|---|---|
-| module | 4 | 2.0 | 103,192 | 14.3 | 2,154 | 1 | 98 of 98 |
-| valkey | 4 | 2.0 | 85,721 | 11.9 | 10,966 | 726 | 83 of 83 |
-| **all** | 8 | 4.0 | 188,913 |  |  | 727 | 181 of 181 |
+| module | 4 | 3.3 | 153,884 | 12.8 | 2,169 | 5 | 147 of 147 |
+| valkey | 4 | 3.0 | 141,543 | 13.1 | 11,470 | 1,262 | 137 of 137 |
+| **all** | 8 | 6.3 | 295,427 |  |  | 1,267 | 284 of 284 |
 
-*legs that ended from 2026-12-28T01:03:04Z to 2026-12-28T01:22:14Z*
+23 legs, that ended from 2026-12-28T01:03:04Z to 2026-12-28T05:00:39Z. The newest start of each target:
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:40:11Z; `LEG=1200 ci/measure/campaign start ~/campaigns valkey 3 ~/bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500`*
+
+*nested; AMD EPYC, 16 processors, 31GiB, kernel 6.18.0-boxd6; 2026-12-28T04:40:11Z; `LEG=1200 ci/measure/campaign start ~/campaigns module 4 ~/bundle/targets/module ~/bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000`*
 <!-- end -->
 
-## 10. What is worse than hoped, and what is not here
+The totals are of all legs, those of earlier starts too: legs of 10 and of 20 minutes, three or four Valkey machines, and in the first start no time budget of its own for Valkey.
+
+## 10. Earlier runs of the fuzzer
+
+From logs of 2026-12-27, before the scripts here and before the final build: all nested, on the same host as the other nested tables, in release mode. Not run again since.
+
+**Is a planted bug found from the seeds?** Campaigns with coverage steering, side by side, each until its first crash or its end (`fuzz/bin/many ... --until-crash`). The Valkey campaigns ran for up to 480 seconds, or 1,400 inputs.
+
+<!-- earlier planted -->
+| Planted in | Campaigns that found it | After, s | After, executions | Executions of all | Run on |
+|---|---|---|---|---|---|
+| module | **8 of 8** | 41 (26 to 66) | 573 (334 to 1,279) | 5,059 | 2026-12-27 |
+| valkey | **1 of 26** | 178 | 1,325 | 39,275 | 2026-12-27 |
+<!-- end -->
+
+So each campaign on the module found its bug, and the one in Valkey cannot be counted on.
+
+**Does it help to start from a state that a campaign found?** (`fuzz/points/scenario TARGET state`, Valkey with the planted bug.) A campaign of 60 s keeps the state after an input that opens many new edges. Then a campaign runs from that state for 120 s, and two from the base for 180 s, one of them with other random numbers, to see what chance alone is worth.
+
+<!-- earlier states -->
+| Round | New edges of the state's input | Edges from the state | from the base | from the base again | State, and not base | Base again, and not base (chance) | State, and in neither base |
+|---|---|---|---|---|---|---|---|
+| 1 | 139, at 58 s | 8,389 | 8,452 | 8,595 | 276 | 620 | 141 |
+| 2 | 135, at 42 s | 8,684 | 8,400 | 8,793 | 514 | 910 | 234 |
+| 3 | 55, at 57 s | 8,350 | 8,778 | 8,800 | 95 | 639 | 58 |
+| 4 | 50, at 45 s | 8,787 | 8,606 | 8,665 | 503 | 672 | 235 |
+
+The state led to more new edges than chance did in **0 of 4** rounds.
+
+*nested; 2026-12-27*
+<!-- end -->
+
+So this is no evidence that a state picked by the rule helps coverage on this target.
+
+## 11. What is worse than hoped, and what is not here
 
 - **Copy-back stops helping when a rewind has many pages.** It keeps 1,500 pages at most; at 10,000 the two ways take the same time (section 2).
 - **The tail is long.** The 99th percentile of a rewind is about twice its median (section 2).

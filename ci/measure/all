@@ -2,32 +2,33 @@
 # Every measurement on a host, from nothing, in one command. Run from anywhere in this repository:
 #   REWIND_HOST=ubuntu@ADDRESS ci/measure/all T-XX BUNDLE LOGS     on that host, over SSH
 #   REWIND_HOST=local ci/measure/all T-XX BUNDLE LOGS              on this one
-# work/T-XX is a Virtax v0.1.21 checkout with patches/ applied (patches/apply.sh). BUNDLE is a directory here that
+# work/T-XX is a Virtax v0.1.21 checkout with patches/ applied (patches/apply.sh); its name is `T-` and a number, as for
+# ci/on-host.sh. BUNDLE is a directory here that
 # ci/measure/bundle made. LOGS, here, gets every log every 20 seconds, so the host may go away at any time after.
 # The work goes on there if this script or the line is cut off. Run it again: it looks on, or goes on where that stopped, without
 # doing a finished table again. LIMIT, ONLY and OWN_HOST are those of ci/measure/on-host.
 set -euo pipefail
 usage="usage: REWIND_HOST=HOST|local ci/measure/all T-XX BUNDLE LOGS"
-ticket=${1:?$usage}
+tree=${1:?$usage}
 bundle=$(cd "${2:?$usage}" && pwd)
 mkdir -p "${3:?$usage}"
 logs=$(cd "$3" && pwd)
 host=${REWIND_HOST:-rewind-dev.boxd}
 cd "$(dirname "$0")/../.."
-[ -d "work/$ticket" ] || { echo "all: no work/$ticket" >&2; exit 1; }
+[ -d "work/$tree" ] || { echo "all: no work/$tree" >&2; exit 1; }
 there() { if [ "$host" = local ]; then bash -c "$1"; else ssh -o ServerAliveInterval=15 "$host" "$1"; fi; }
 at() { if [ "$host" = local ]; then echo "$HOME/$1"; else echo "$host:$1"; fi; }
 
-for folder in rewind fuzz harness targets view; do rsync -a --delete --exclude target "$folder/" "work/$ticket/$folder/"; done
-mkdir -p "work/$ticket/ci"
-rsync -a --delete ci/measure/ "work/$ticket/ci/measure/"
-there "command -v rsync >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq rsync; }; mkdir -p work/$ticket measure-bundle measure-logs"
+for folder in rewind fuzz harness targets view; do rsync -a --delete --exclude target "$folder/" "work/$tree/$folder/"; done
+mkdir -p "work/$tree/ci"
+rsync -a --delete ci/measure/ "work/$tree/ci/measure/"
+there "command -v rsync >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq rsync; }; mkdir -p work/$tree measure-bundle measure-logs"
 if ! there 'pgrep -f "[c]i/measure/on-host /" >/dev/null'; then
-    rsync -az --delete --exclude /target --exclude /.git "work/$ticket/" "$(at "work/$ticket/")"
+    rsync -az --delete --exclude /target --exclude /.git "work/$tree/" "$(at "work/$tree/")"
     rsync -az --delete "$bundle/" "$(at measure-bundle/)"
     rsync -a ci/setup-host.sh "$(at setup-host.sh)"
     there "cd measure-bundle && sha256sum --check --quiet SHA256SUMS"
-    there "rm -f measure-logs/finished; LIMIT='${LIMIT:-150}' ONLY='${ONLY:-}' OWN_HOST='${OWN_HOST:-}' nohup setsid ~/work/$ticket/ci/measure/on-host ~/measure-bundle ~/measure-logs >~/measure-logs/on-host.out 2>&1 </dev/null & sleep 1"
+    there "rm -f measure-logs/finished; LIMIT='${LIMIT:-150}' ONLY='${ONLY:-}' OWN_HOST='${OWN_HOST:-}' nohup setsid ~/work/$tree/ci/measure/on-host ~/measure-bundle ~/measure-logs >~/measure-logs/on-host.out 2>&1 </dev/null & sleep 1"
 fi
 rm -f "$logs/finished"
 seen=0

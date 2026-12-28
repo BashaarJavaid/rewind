@@ -1,6 +1,6 @@
 #!/bin/bash
-# T-22's scenario on a worker with the programs of patches/ in place, from the top of a patched checkout, with nothing
-# else on the host. Every machine and every point it makes is removed at the end.
+# The scenario of points as corpus, on a worker with the programs of patches/ in place, from the top of a patched
+# checkout, with nothing else on the host. Every machine and every point it makes is removed at the end.
 #   fuzz/points/scenario TARGET [PART...]     TARGET: a planted Valkey (targets/valkey/build DIR planted); the parts:
 #   crash   a campaign whose seeds have the planted input: the crash is kept as a point, and opened twice
 #   fan     four machines from one point with one corpus, and what the cluster says of each

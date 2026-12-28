@@ -1,0 +1,58 @@
+version = 1
+SPDX-PackageName = "Rewind"
+SPDX-PackageSupplier = "Malik Bashaar Javaid"
+SPDX-PackageDownloadLocation = "https://github.com/BashaarJavaid/rewind"
+
+# Which licence each file is under; LICENSE says the same in words. When more than one entry matches a file, the last
+# one wins.
+
+# Our own code.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Malik Bashaar Javaid"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Changes to Virtax's core, and one file that follows a test of it.
+[[annotations]]
+path = [
+  "patches/0001-harness-port-and-wait.patch",
+  "patches/0002-mark-and-rewind.patch",
+  "patches/0003-rewind-test-controls.patch",
+  "patches/0004-rewind-copy-back.patch",
+  "patches/0010-harness-port.patch",
+  "patches/0022-module-release-test.patch",
+  "patches/0040-worker-mark-and-rewind.patch",
+  "rewind/src/standalone.rs",
+]
+SPDX-FileCopyrightText = ["2026 Azin Tech Operating Company B.V.", "2026 Malik Bashaar Javaid"]
+SPDX-License-Identifier = "PolyForm-Noncommercial-1.0.0 AND LicenseRef-Virtax-Small-Company-Exception"
+
+# Its changes to control/api are Apache-2.0, those to control/bin the core's.
+[[annotations]]
+path = "patches/0041-control-mark-and-rewind.patch"
+SPDX-FileCopyrightText = ["2026 Azin Tech Operating Company B.V.", "2026 Malik Bashaar Javaid"]
+SPDX-License-Identifier = "PolyForm-Noncommercial-1.0.0 AND LicenseRef-Virtax-Small-Company-Exception AND Apache-2.0"
+
+# Changes to Virtax's SDK and CLI.
+[[annotations]]
+path = "patches/0042-sdk-and-vx-mark-and-rewind.patch"
+SPDX-FileCopyrightText = ["2026 Azin Tech Operating Company B.V.", "2026 Malik Bashaar Javaid"]
+SPDX-License-Identifier = "Apache-2.0"
+
+# Changes to Virtax's host kernel module.
+[[annotations]]
+path = ["patches/0021-module-batched-release.patch", "targets/module/planted.patch"]
+SPDX-FileCopyrightText = ["2026 Azin Tech Operating Company B.V.", "2026 Malik Bashaar Javaid"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+# Our code, with the layouts of the host module's interface, which Virtax gives under GPL-2.0-only OR MIT.
+[[annotations]]
+path = "harness/src/bin/module/abi.rs"
+SPDX-FileCopyrightText = ["2026 Malik Bashaar Javaid", "2026 Azin Tech Operating Company B.V."]
+SPDX-License-Identifier = "Apache-2.0 AND MIT"
+
+# A change to Valkey.
+[[annotations]]
+path = "targets/valkey/planted.patch"
+SPDX-FileCopyrightText = ["2024-present Valkey contributors", "2006-2020 Redis Ltd.", "2017 Redis Ltd.", "2026 Malik Bashaar Javaid"]
+SPDX-License-Identifier = "BSD-3-Clause"

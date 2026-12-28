@@ -20,7 +20,7 @@ module() {
 
 facts() {
     local set= name
-    for name in SECONDS_EACH MACHINES KERNEL COPY_BACK; do [ -z "${!name:-}" ] || set+="$name=${!name} "; done
+    for name in SECONDS_EACH MACHINES KERNEL COPY_BACK LEG; do [ -z "${!name:-}" ] || set+="$name=${!name} "; done
     echo "command: RUNS=$RUNS ${set}ci/measure/${0##*/}$([ $# = 0 ] || printf ' %q' "$@")"
     echo "date: $(date -u +%FT%TZ)"
     # A processor that is itself in a machine says so.

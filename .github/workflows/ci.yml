@@ -71,9 +71,8 @@ jobs:
       - name: One machine on our VMM build
         run: ci/machine-on.sh work/ci/target/release/virtax-vmm
 
-      # T-01 PLUGS IN HERE: replace this step's test with the rewind check, at a small count.
-      # Until then upstream's own frozen.rs stands in: the same setting (our VMM and the loaded host module, no
-      # worker), without a rewind.
+      # Upstream's own test on our VMM and the loaded host module, with no worker. It has no rewind in it: the rewind's
+      # own tests are rewind/check, which is not run here.
       - name: Standalone VMM and host module (upstream's frozen.rs)
         working-directory: work/ci
         run: |

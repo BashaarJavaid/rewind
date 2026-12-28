@@ -29,7 +29,7 @@ echo "measure since $(date -u +%FT%TZ)" >"$lock"
 # NAME, usual minutes, most minutes, command. The first six make the host ready, and nothing goes on without them.
 loop=25 last="blind-module 17 30 SECONDS_EACH=30 KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds"
 # More settings of the baseline and more machines there (ci/measure/loop), and the module target's loop is left out for them.
-[ "$(nproc)" -lt 64 ] || loop=34 last=
+[ "$(nproc)" -lt 64 ] || loop=44 last=
 steps() { cat <<STEPS
 host 1 2 host
 virtax 6 15 install

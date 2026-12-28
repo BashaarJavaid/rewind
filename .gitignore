@@ -18,14 +18,14 @@ target/
 .idea/
 .vscode/
 
-# Fuzzing working data (crash inputs for unfixed bugs never go public)
+# Local inputs
 corpus/
 crashes/
 
 # Video working files
 video/raw/
 
-# Internal planning docs and agent configs (kept locally, not published)
+# Local notes
 CLAUDE.md
 PLAN.md
 DESIGN.md

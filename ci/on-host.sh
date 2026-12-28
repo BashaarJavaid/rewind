@@ -1,5 +1,6 @@
 #!/bin/bash
-# Copies work/T-XX to the development host, into its own folder there, and runs a command in it.
+# Copies a Virtax checkout, work/T-XX, to the development host, into its own folder there, and runs a command in it.
+# T-XX is the work folder's name: `T-` and a number.
 #   ci/on-host.sh [--exclusive] T-XX COMMAND...
 # COMMAND is one shell line for a login shell. Build output (target/) stays on the host between runs.
 # --exclusive holds the host-wide lock while the command runs: always use it to swap the VMM binary, reload the

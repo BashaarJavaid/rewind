@@ -1,7 +1,7 @@
 //! One campaign on several machines from one point. Each machine has its own fuzzer and its own random numbers; what one
 //! finds the others take over with its map, as an input does the same on each, and a directory keeps all of it. A crash
 //! and a state worth starting from are saved as points beside
-//! it, each taken of one more machine from the same point: a point ends the mark of the machine it is taken of (T-21).
+//! it, each taken of one more machine from the same point: a point ends the mark of the machine it is taken of.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

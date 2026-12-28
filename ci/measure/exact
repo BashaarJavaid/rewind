@@ -1,6 +1,6 @@
 #!/bin/bash
 # The proof on this host: the engine's suites with the oracle, in both ways to rewind, and the controls that must fail.
-#   ci/measure/exact release|copy-back|controls...     MACHINES=20 is how many are marked at a random moment (T-10 had 100)
+#   ci/measure/exact release|copy-back|controls...     MACHINES=20 is how many are marked at a random moment
 # What each suite said goes to EACH (target/exact).
 . "$(dirname "$0")/lib.sh"
 facts "$@"

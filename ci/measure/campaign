@@ -10,8 +10,9 @@
 # an entry 128 turns, so in one long run most entries would never have theirs. An input that opens no edge any more is
 # dropped, so the corpus stays small.
 #
-# In OUT: legs.tsv (a line for each leg), crashes/ (each key with its smallest input), hangs/ (300 of a target at most), STOPPED (a
-# campaign that the oracle or a refused rewind ended: that machine starts no other leg, and its inputs are kept).
+# In OUT: legs.tsv (a line for each leg), crashes/ (each key with its smallest input), hangs/ (300 of a target at most),
+# campaign.log (host, date and command of each start), STOPPED (a campaign that the oracle or a refused rewind ended:
+# that machine starts no other leg, and its inputs are kept).
 set -euo pipefail
 
 usage() { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -79,6 +80,8 @@ start)
     mkdir -p "$out/crashes" "$out/hangs"
     out=$(cd "$out" && pwd)
     rm -f "$out/stop"
+    # What runs where, for ci/measure/report.
+    (. "$(dirname "$0")/lib.sh"; facts start "$out" "$@") >>"$out/campaign.log"
     name=$1 machines=$2
     shift 2
     [ -x target/fuzz/release/fuzz ] || cargo build --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz

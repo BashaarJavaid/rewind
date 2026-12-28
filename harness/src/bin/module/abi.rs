@@ -1,5 +1,8 @@
-//! The host module's calls, as worker/kernel/src/abi.rs has them (ABI 2, v0.1.21). Every struct is integers only, so
-//! that all zeroes is a value of it.
+//! The host module's calls, as worker/kernel/zig/abi.zig and, for the memory device's, worker/kernel/c/abi.h have them
+//! (ABI 2, v0.1.21). Every struct is integers only, so that all zeroes is a value of it.
+//!
+//! Virtax gives those two files under GPL-2.0-only OR MIT. The layouts are taken from them under MIT (LICENSES/MIT.txt):
+//! Copyright (c) 2026 Azin Tech Operating Company B.V.
 
 use std::fs::File;
 use std::os::fd::AsRawFd;

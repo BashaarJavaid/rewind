@@ -31,6 +31,8 @@ tools() {
     # Upstream's own pinned setup, in the form its release build uses. The Go modules are for worker/images only.
     say "upstream's toolchain"
     "$source/setup" --release --without-go-modules
+    # AddressSanitizer's runtime, for targets/valkey/build, from the apt.llvm.org source that setup added.
+    sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq libclang-rt-22-dev >/dev/null
 }
 
 # virtax-install reaches every host over SSH, this one too: an sshd on loopback only, for this user's own key.

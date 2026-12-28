@@ -180,7 +180,7 @@ impl Here {
         self.cluster.on.block_on(self.shell(command))
     }
 
-    /// Marks the machine through its worker, which has to know (T-21), and hashes it: a mark is refused for a moment
+    /// Marks the machine through its worker, which has to know, and hashes it: a mark is refused for a moment
     /// after a command ran in it.
     pub fn mark(&self) -> Result<Vec<u8>, String> {
         self.cluster.on.block_on(async {

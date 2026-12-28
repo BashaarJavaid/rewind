@@ -1,6 +1,9 @@
 A bug planted in a copy of Valkey, for the fuzzer to find: XGROUP DELCONSUMER frees the consumer's pending messages and
 leaves them in the group's list, so that what looks at that list next reads freed memory.
 
+Licence: that of the file it changes, src/t_stream.c of Valkey 9.2.2: BSD-3-Clause (LICENSES/BSD-3-Clause.txt).
+Copyright (c) 2017, Redis Ltd. (that file's own line)
+
 --- a/src/t_stream.c
 +++ b/src/t_stream.c
 @@ -2707,7 +2707,6 @@

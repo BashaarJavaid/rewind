@@ -1,0 +1,81 @@
+Rewind
+Copyright 2026 Malik Bashaar Javaid
+
+This repository holds changes to Virtax v0.1.21, which are not endorsed by its
+authors, and programs that use it. LICENSE says which part is under which
+licence.
+
+Virtax
+======
+
+Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+Source: https://github.com/boxd-sh/virtax, tag v0.1.21, commit
+defc4b89c7bf02fb8206424f1e828d8444fabe9f. It is not copied into this
+repository: patches/apply.sh applies our changes to a checkout of it.
+
+All that is a change to Virtax here, or follows a file of it, was made in December
+2026 by Malik Bashaar Javaid, who is "the Rewind authors" of the patches' headers.
+Each part keeps the licence that Virtax's REUSE.toml gives the file it changes:
+
+  patches/0001-harness-port-and-wait.patch       core
+  patches/0002-mark-and-rewind.patch             core
+  patches/0003-rewind-test-controls.patch        core
+  patches/0004-rewind-copy-back.patch            core
+  patches/0010-harness-port.patch                core
+  patches/0021-module-batched-release.patch      GPL-2.0-only
+  patches/0022-module-release-test.patch         core
+  patches/0040-worker-mark-and-rewind.patch      core
+  patches/0041-control-mark-and-rewind.patch     control/api: Apache-2.0
+                                                 control/bin: core
+  patches/0042-sdk-and-vx-mark-and-rewind.patch  Apache-2.0
+  rewind/src/standalone.rs                       core (it follows
+                                                 worker/vmm/tests/frozen.rs)
+  targets/module/planted.patch                   GPL-2.0-only
+
+  "core" is PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception.
+
+harness/src/bin/module/abi.rs restates the numbers and layouts of the host
+module's calls, in code of its own. Virtax gives that interface (worker/kernel/c/abi.h and
+worker/kernel/zig/abi.zig) under GPL-2.0-only OR MIT; it is taken here under MIT
+(LICENSES/MIT.txt).
+
+Valkey
+======
+
+Copyright (c) 2024-present, Valkey contributors
+Copyright (c) 2006-2020, Redis Ltd.
+Copyright (c) 2017, Redis Ltd. (src/t_stream.c)
+
+License: BSD-3-Clause (LICENSES/BSD-3-Clause.txt, which is its COPYING).
+targets/valkey/planted.patch has a few lines of its source. The rest is not
+here: see below.
+
+Fetched when something is built, and not in this repository
+===========================================================
+
+  Virtax v0.1.21, source and release            as above
+    ci/setup-host.sh, .github/workflows/ci.yml
+  Valkey 9.2.2, commit c949477343c6fcdd984530d905f8b73f35951da8,
+    with the libraries in its deps/, each under its own licence
+    targets/valkey/build                        BSD-3-Clause
+  Linux 6.18.66, the guest kernel for the module target, from
+    cdn.kernel.org, by the sha256 that Virtax's guest/linux/build has.
+    Virtax's own configuration (GPL-2.0-only) and
+    targets/kernel/x86-64.delta are put together for it
+    targets/kernel/build                        GPL-2.0-only, with the
+                                                Linux-syscall-note
+  An Ubuntu kernel and an Alpine root file system, for guests, by
+    Virtax's own worker/vmm/try/guest           each package's own
+  A container image of Alpine Linux, for machines and for the baseline
+    ci/machine-on.sh, ci/measure/on-host        each package's own
+  Rust, Zig, clang and LLVM, by Virtax's setup  each its own
+  The Rust crates that the Cargo.lock files name. Each third-party one is in
+    Virtax's own Cargo.lock too, in the same version
+                                                each its own
+
+A build of the Valkey target also puts the host's C library and its loader into
+the output directory, beside the program (targets/valkey/build). No built
+program is in this repository.

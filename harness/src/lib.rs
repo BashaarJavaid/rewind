@@ -1,4 +1,4 @@
-//! The in-guest half of the fuzzer (DESIGN.md §9): hands a target the inputs
+//! The in-guest half of the fuzzer: hands a target the inputs
 //! the host writes into guest memory, and tells the host what became of each
 //! by one byte written to an I/O port. Needs root, and no device of any kind.
 //!

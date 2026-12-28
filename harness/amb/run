@@ -1,0 +1,79 @@
+#!/bin/bash
+# `guess` and `fail` in a Virtax machine, from the top of a patched Virtax checkout that has this repository's `harness/`
+# and `rewind/` in it, as root's sudoer.
+#   harness/amb/run solve "queens 6" [WORDS...]    a program of guest/, in a machine of our own VMM (VMM=FILE)
+#   harness/amb/run stock [--n 6]                  the same search on the installed Virtax (~/cluster/env)
+#   harness/amb/run check                          the search, its controls and what the host refuses
+# WORDS: --check 1 has the oracle look at every rewind; --copy-back has them copy pages back in place.
+# FILES has root.ext4, made by worker/vmm/try/guest (~/virtax-try). BUILT=1 builds nothing. `solve` needs the host module.
+set -euo pipefail
+usage="usage: harness/amb/run solve PROGRAM [WORDS...] | stock [--n N] | check"
+how=${1:?$usage}
+shift
+export TMPDIR=${TMPDIR:-/tmp}
+out=target/amb
+tool=$out/release/amb
+if [ -z "${BUILT:-}" ]; then
+    cargo build --quiet --release --locked --manifest-path harness/amb/Cargo.toml --target-dir "$out"
+    for program in queens odd; do
+        rustc --edition 2024 -O -C target-feature=+crt-static -o "$out/$program" "harness/amb/guest/$program.rs"
+    done
+fi
+
+solve() {
+    local program=$1 root vmm failed=0
+    shift
+    root=$(mktemp "$TMPDIR/amb-root.XXXXXX")
+    vmm=$(mktemp "$out/vmm.XXXXXX")
+    cp "${FILES:-$HOME/virtax-try}/root.ext4" "$root"
+    # A copy, by another name: swapping the host's VMM ends every process named virtax-vmm.
+    install -m 755 "${VMM:-target/release/virtax-vmm}" "$vmm"
+    debugfs -w -R "mkdir amb" "$root" >/dev/null 2>&1
+    for name in queens odd; do
+        debugfs -w -R "write $out/$name amb/$name" "$root" >/dev/null 2>&1
+        debugfs -w -R "sif amb/$name mode 0100755" "$root" >/dev/null 2>&1
+    done
+    sudo env TMPDIR="$TMPDIR" "$tool" solve --vmm "$PWD/$vmm" --root "$root" \
+        --kernel "${KERNEL:-/usr/share/virtax/guest/bzImage}" --program "$program" "$@" || failed=1
+    sudo rm -f "$root" "$vmm"
+    return $failed
+}
+
+# Whether `solve PROGRAM` ends well or not, as WANTED says, and says each of SENTENCES.
+passes() {
+    local wanted=$1 program=$2 said ended=well sentence
+    shift 2
+    said=$(solve "$program" --check 1 ${COPY_BACK:+--copy-back} 2>&1) || ended=badly
+    grep -E '^(search|amb|put back|  (queens|odd)):?|^the program' <<<"$said" | sed 's/^/    /' || true
+    for sentence in "$@" "put back to the first guess at the end: exact"; do
+        grep -qF -- "$sentence" <<<"$said" || ended="without: $sentence"
+    done
+    if [ "$ended" = "$wanted" ]; then echo "PASS  $program"; return; fi
+    echo "FAIL  $program: $ended"
+    echo "$said" | tail -40
+    failures=$((failures + 1))
+}
+
+case $how in
+solve) solve "${1:?$usage}" "${@:2}" ;;
+stock)
+    . ~/cluster/env
+    image=$(vx disk list --json | jq -r '[.disks[] | select(.name == "boot" and .ready) | .id][0]')
+    exec "$tool" stock --image "$image" --queens "$out/queens" "$@"
+    ;;
+check)
+    failures=0
+    passes well "queens 6" "the program printed 1 lines" "queens: solution 1 3 5 0 2 4; 18 files, 6 processes"
+    # The control: with something left over from before, the program has to say so.
+    passes badly "queens 6 litter" "queens: LEFT OVER"
+    passes badly "queens 3" "there is no solution: every number of every guess failed"
+    passes badly "odd hopeless" "there is no solution: every number of every guess failed"
+    passes badly "odd deep" "guess 65 is refused: a way has at most 64 guesses"
+    # Programs that are not the same each time: the search has to end, and not with an answer.
+    passes badly "odd strange" "the program is not the same each time: its guess 2 was of"
+    passes badly "odd turncoat" "the program is not the same each time: it fails where it made guess"
+    echo "$failures failed"
+    exit $((failures != 0))
+    ;;
+*) echo "$usage" >&2; exit 2 ;;
+esac

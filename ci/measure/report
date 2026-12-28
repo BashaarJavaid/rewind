@@ -5,7 +5,8 @@
 
 HOST is a word of ours for a host, such as nested, and LOGS a directory of what the scripts here printed there, a file
 for each: exact.log, rewind.log, tlb.log, oracle.log, module.log, view.log, public.log, baseline.log, blind-*.log,
-feedback-*.log, and campaign.tsv and campaign.log (a campaign's legs.tsv and campaign.log). Logs of runs before these
+feedback-*.log, and campaign.tsv and campaign.log (a campaign's legs.tsv and campaign.log), and
+campaign.crashes, written by hand: how many of its crashes were looked at, and a sentence on what they are. Logs of runs before these
 scripts, for the tables `planted` and `states`, are planted-*.DATE.log and states-*.DATE.log. Every block of the file
 between `<!-- HOST NAME -->` and `<!-- end -->` is replaced by the table of that name, worked out here from the lines
 that begin with `@`. Runs that were not clean are counted and left out. "median (lowest to highest)" is over the clean
@@ -248,7 +249,7 @@ def campaigns(logs):
     totals = defaultdict(lambda: defaultdict(float))
     dates = []
     for line in logs["legs"]:
-        at, who, _, _, seconds, execs, edges, _, hangs, exact, looked = line.split("\t")
+        at, who, _, _, seconds, execs, edges, crashes, hangs, exact, looked = line.split("\t")
         of = totals[re.sub(r"-\d+$", "", who)]
         dates.append(at)
         of["legs"] += 1
@@ -256,6 +257,7 @@ def campaigns(logs):
         of["seconds"] += float(seconds.rstrip("s") or 0)
         of["execs"] += int(execs)
         of["edges"] = max(of["edges"], int(edges))
+        of["crashes"] += int(crashes)
         of["hangs"] += int(hangs)
         of["exact"] += int(exact)
         of["looked"] += int(looked)
@@ -265,12 +267,18 @@ def campaigns(logs):
         for key, value in of.items():
             every[key] += value
         rows.append([name, int(of["machines"]), number(of["seconds"] / 3600, 1), number(of["execs"]),
-                     number(of["execs"] / of["seconds"], 1), number(of["edges"]), number(of["hangs"]),
+                     number(of["execs"] / of["seconds"], 1), number(of["edges"]), number(of["crashes"]), number(of["hangs"]),
                      f"{int(of['exact']):,} of {int(of['looked']):,}"])
     rows.append(["**all**", int(every["machines"]), number(every["seconds"] / 3600, 1), number(every["execs"]), "", "",
-                 number(every["hangs"]), f"{int(every['exact']):,} of {int(every['looked']):,}"])
+                 number(every["crashes"]), number(every["hangs"]), f"{int(every['exact']):,} of {int(every['looked']):,}"])
+    # What was found out about the crashes: how many of them, and a sentence.
+    known, words = logs.get("crashes", "0 ").split(" ", 1)
+    note = f"\n\n{words.strip()}" if words and every["crashes"] else ""
+    if every["crashes"] > int(known):
+        note += f"\n\nNot looked at yet: {number(every['crashes'] - int(known))} of the crashes."
     return (table(["Target", "Machines", "Hours of machines", "Executions", "A second, each machine", "Most edges in a leg",
-                   "Over the time budget", "Rewinds looked at that were exact"], rows)
+                   "Crashes", "Over the time budget", "Rewinds looked at that were exact"], rows)
+            + note
             + f"\n\n{len(dates)} legs, that ended from {min(dates)} to {max(dates)}. The newest start of each target:\n\n"
             # A start for each target; of several, the newest.
             + "\n\n".join({log.command.split(" start ")[1].split()[1]: source(log) for log in starts}.values()))
@@ -374,6 +382,8 @@ def main():
                     hosts[host][name].command = command + " (RUNS=5)"
         if (where / "campaign.tsv").exists():
             hosts[host]["legs"] = (where / "campaign.tsv").read_text().splitlines()
+        if (where / "campaign.crashes").exists():
+            hosts[host]["crashes"] = (where / "campaign.crashes").read_text()
 
     def fill(match):
         host, name = match.groups()

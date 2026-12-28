@@ -35,7 +35,7 @@ one() {
         sudo rm -rf "$dir" "$mine/seeds"
         mkdir "$mine/seeds"
         { find "$mine/corpus" -type f
-          find "$out" -path "$out/$name-*/corpus/*" -not -path "$mine/*" -type f | shuf -n 100; } | shuf |
+          find "$out" -path "$out/$name-*/corpus/*" -not -path "$mine/*" -not -path "$out/*/leg/*" -type f | shuf -n 100; } | shuf |
             awk -v to="$mine/seeds" '{ printf "%s\0%s/%06d\0", $0, to, NR }' | xargs -0 -r -n 2 cp 2>/dev/null || true
         code=0
         BUILT=1 fuzz/bin/run rewind "$directory" "$kernel" --dir "$dir" --seeds "$mine/seeds" --seed "$seed" \

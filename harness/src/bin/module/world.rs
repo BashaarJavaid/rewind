@@ -270,16 +270,18 @@ impl World {
         })
     }
 
-    /// A place for `pages` pages that the module copies from or to.
-    fn place(&self, input: &Input, pages: usize) -> u64 {
+    /// A place for `pages` pages that the module copies from or to, and how many bytes there are. No length we pass may be
+    /// more than that: a wild one once was, longer than our own buffer, and our heap was written over.
+    fn place(&self, input: &Input, pages: usize) -> (u64, u64) {
         if input.how & 1 == 1
             && let Some(taken) = self.taken.iter().find(|taken| {
                 taken.pages >= pages && (0..pages).all(|page| self.is_there(taken.memory, page))
             })
         {
-            return taken.at.addr() as u64;
+            return (taken.at.addr() as u64, taken.pages as u64 * PAGE);
         }
-        self.buffer.as_ptr().expose_provenance() as u64
+        let buffer = self.buffer.as_ptr().expose_provenance() as u64;
+        (buffer, self.buffer.len() as u64)
     }
 
     /// Takes in what the module says a region is now.
@@ -479,7 +481,9 @@ impl World {
         argument.size = input.bytes(many);
         // Zeroes, one time in four.
         if input.how & 6 != 0 {
-            argument.buffer = self.place(input, many);
+            let (buffer, room) = self.place(input, many);
+            argument.buffer = buffer;
+            argument.size = argument.size.min(room);
         }
         Some(self.call(&self.control, &mut *argument))
     }
@@ -491,8 +495,9 @@ impl World {
         argument.region = region.name;
         let (first, many) = Self::some(input, region.pages);
         argument.from = first as u64 * PAGE;
-        argument.size = input.bytes(many);
-        argument.buffer = self.place(input, many);
+        let (buffer, room) = self.place(input, many);
+        argument.size = input.bytes(many).min(room);
+        argument.buffer = buffer;
         argument.zeros = self.runs.as_ptr().expose_provenance() as u64;
         argument.capacity = RUNS as u64;
         Some(self.call(&self.control, &mut *argument))

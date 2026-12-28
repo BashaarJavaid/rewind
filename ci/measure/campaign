@@ -1,0 +1,105 @@
+#!/bin/bash
+# Campaigns that go on for days, a rewound machine each, from the top of a patched Virtax checkout (as fuzz/bin/run).
+#   ci/measure/campaign start OUT NAME MACHINES DIRECTORY KERNEL SEEDS WORDS...   returns at once; they outlive the shell
+#   ci/measure/campaign status OUT      the current stats line of each machine, and the sums of all that has ended
+#   ci/measure/campaign stop OUT        no new leg begins; waits until the last one has ended (LEG at most)
+# DIRECTORY, KERNEL, SEEDS and WORDS are those of `fuzz/bin/run rewind`. Several targets may share one OUT, by NAME.
+#
+# A machine runs legs of LEG seconds (1200), each in a new machine with a new seed number. A leg begins with the inputs of
+# the leg before that opened an edge there, and with up to 100 of the other machines', in a random order: the queue gives
+# an entry 128 turns, so in one long run most entries would never have theirs. An input that opens no edge any more is
+# dropped, so the corpus stays small.
+#
+# In OUT: legs.tsv (a line for each leg), crashes/ (each key with its smallest input), hangs/ (300 of a target at most), STOPPED (a
+# campaign that the oracle or a refused rewind ended: that machine starts no other leg, and its inputs are kept).
+set -euo pipefail
+
+usage() { sed -n '2,6p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || usage
+how=$1 out=$2
+shift 2
+
+one() {
+    local name=$1 number=$2 directory=$3 kernel=$4 seeds=$5 leg=0 failed=0 dir log code free
+    shift 5
+    local mine=$out/$name-$number
+    mkdir -p "$mine/corpus"
+    [ -n "$(ls -A "$mine/corpus")" ] || cp "$seeds"/* "$mine/corpus/"
+    while [ ! -e "$out/stop" ]; do
+        free=$(df --output=avail -BG "$out" | tail -1 | tr -dc 0-9)
+        [ "$free" -ge 27 ] || { echo "$(date -u +%FT%TZ) $name-$number ends: $free GiB free" >>"$out/ended"; return; }
+        leg=$((leg + 1))
+        seed=$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')
+        dir=$mine/leg log=$mine/log
+        sudo rm -rf "$dir" "$mine/seeds"
+        mkdir "$mine/seeds"
+        { find "$mine/corpus" -type f
+          find "$out" -path "$out/$name-*/corpus/*" -not -path "$mine/*" -type f | shuf -n 100; } | shuf |
+            awk -v to="$mine/seeds" '{ printf "%s\0%s/%06d\0", $0, to, NR }' | xargs -0 -r -n 2 cp 2>/dev/null || true
+        code=0
+        BUILT=1 fuzz/bin/run rewind "$directory" "$kernel" --dir "$dir" --seeds "$mine/seeds" --seed "$seed" \
+            --seconds "${LEG:-1200}" "$@" >"$log" 2>&1 || code=$?
+        # The line of the leg: what `total` and `oracle` said.
+        awk -v at="$(date -u +%FT%TZ)" -v who="$name-$number" -v seed="$seed" -v code="$code" '
+            /^total:/ { for (i = 2; i <= NF; i++) { split($i, part, "="); has[part[1]] = part[2] } }
+            /^oracle:/ { split($2, part, "/") }
+            END { printf "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n", at, who, seed, code, has["time"], has["execs"],
+                  has["edges"], has["crashes"], has["hangs"], part[1], part[2] }' "$log" >>"$out/legs.tsv"
+        for key in "$dir"/crashes/*.key; do
+            [ -e "$key" ] || continue
+            key=${key%.key}
+            local kept=$out/crashes/${key##*/}
+            [ -e "$kept.key" ] || { cp "$key.key" "$kept.key"; echo "$(date -u +%FT%TZ) $name-$number seed $seed: $(head -1 "$key.key")" >>"$out/found"; }
+            [ -e "$kept.input" ] && [ "$(stat -c %s "$kept.input")" -le "$(stat -c %s "$key.input")" ] || cp "$key.input" "$kept.input"
+            echo "$name" >"$kept.target"
+        done
+        for hang in "$dir"/crashes/hang-*; do
+            [ -e "$hang" ] && [ "$(find "$out/hangs" -name "$name-*" | wc -l)" -lt 300 ] || continue
+            cp "$hang" "$out/hangs/$name-$number-$seed-${hang##*-}"
+        done
+        if grep -aq '^STOPPED' "$log"; then
+            echo "$(date -u +%FT%TZ) $name-$number: $(grep -a '^STOPPED' "$log")" >>"$out/STOPPED"
+            return
+        fi
+        if [ "$code" != 0 ]; then
+            cp "$log" "$mine/failed-$leg"
+            failed=$((failed + 1))
+            [ "$failed" -lt 3 ] || { echo "$(date -u +%FT%TZ) $name-$number ends: failed 3 times" >>"$out/ended"; return; }
+            sleep 10
+            continue
+        fi
+        rm -f "$mine"/corpus/*
+        awk -F'\t' -v from="$dir/corpus" '$3 > 0 { print from "/" $1 }' "$dir/corpus/index.tsv" | xargs -r cp -t "$mine/corpus"
+    done
+}
+
+case $how in
+start)
+    [ $# -ge 5 ] || usage
+    mkdir -p "$out/crashes" "$out/hangs"
+    out=$(cd "$out" && pwd)
+    rm -f "$out/stop"
+    name=$1 machines=$2
+    shift 2
+    [ -x target/fuzz/release/fuzz ] || cargo build --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
+    for number in $(seq "$machines"); do
+        nohup setsid "$0" one "$out" "$name" "$number" "$@" >"$out/$name-$number.err" 2>&1 </dev/null &
+    done
+    ;;
+one) one "$@" ;;
+stop)
+    touch "$out/stop"
+    while pgrep -f "campaign one $(cd "$out" && pwd) " >/dev/null; do sleep 2; done
+    ;;
+status)
+    for log in "$out"/*-*/log; do
+        printf '%s: %s\n' "$(basename "$(dirname "$log")")" "$(grep -a 'time=' "$log" | tail -1)"
+    done
+    echo "ended legs, by target:"
+    awk -F'\t' '{ sub(/-[0-9]+$/, "", $2); legs[$2]++; s[$2] += $5; n[$2] += $6; if ($7 > e[$2]) e[$2] = $7; h[$2] += $9; x[$2] += $10; l[$2] += $11 }
+        END { for (t in legs) printf "%s: legs=%d hours=%.1f execs=%d most-edges=%d hangs=%d exact=%d/%d\n", t, legs[t], s[t] / 3600, n[t], e[t], h[t], x[t], l[t] }' "$out/legs.tsv" 2>/dev/null || true
+    echo "crash keys: $(find "$out/crashes" -name '*.key' | wc -l)"
+    cat "$out/found" "$out/ended" "$out/STOPPED" 2>/dev/null || true
+    ;;
+*) usage ;;
+esac

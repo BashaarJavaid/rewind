@@ -1,0 +1,74 @@
+#!/bin/bash
+# The time of `vx machine rewind`, through the control API, the worker and the VMM. Alone on the host: it puts the patched
+# programs of DIRECTORY (virtax-control, virtax-worker, virtax-vmm, vx) in place of the installed release's, and those
+# back at the end, whatever happens.
+#   ci/measure/public DIRECTORY [REWINDS]
+#   ci/measure/public restore            the release's programs back alone, should a run have been killed
+# Needs ~/setup-host.sh (ci/setup-host.sh), ~/cluster/env, and ~/boot.disk, which names a disk that starts a shell.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+. ~/cluster/env
+stock=/usr/local/lib/virtax-stock
+swap() { # DIRECTORY VMM
+    local unit
+    for unit in worker control; do
+        cmp -s "$1/virtax-$unit" /usr/local/bin/virtax-$unit && continue
+        sudo systemctl stop virtax-$unit
+        sudo install -m 755 "$1/virtax-$unit" /usr/local/bin/virtax-$unit.new
+        sudo mv -f /usr/local/bin/virtax-$unit.new /usr/local/bin/virtax-$unit
+        sudo systemctl start virtax-$unit
+    done
+    for _ in $(seq 60); do vx machine list >/dev/null 2>&1 && break; sleep 1; done
+    ~/setup-host.sh vmm "$2" | tail -2
+    for _ in $(seq 60); do vx node list 2>/dev/null | grep -qi ready && break; sleep 1; done
+}
+machine=
+restore() {
+    [ -z "$machine" ] || { vx machine stop "$machine" --force --wait; vx machine remove "$machine" --disks all; } >/dev/null 2>&1 || true
+    swap $stock stock
+    for program in vmm worker control; do cmp /usr/local/bin/virtax-$program $stock/virtax-$program || echo "NOT STOCK: $program"; done
+    vx machine list
+    rm -f "$said"
+}
+if [ "$1" = restore ]; then restore; exit; fi
+from=$(realpath "$1") rewinds=${2:-100}
+[ -z "$(vx machine list --json | jq -r '.machines[].id')" ] || { echo "there are machines on this cluster"; exit 1; }
+[ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge 24 ] || { echo "less than 24 GiB free"; exit 1; }
+for program in worker control; do
+    [ -f $stock/virtax-$program ] || sudo install -m 755 /usr/local/bin/virtax-$program $stock/virtax-$program
+done
+sha256sum "$from"/virtax-* "$from/vx" $stock/virtax-*
+trap restore EXIT
+swap "$from" "$from/virtax-vmm"
+ours=$from/vx
+disk=$(vx disk copy "$(cat ~/boot.disk)" --json | jq -r .id)
+vx disk wait "$disk" >/dev/null 2>&1
+machine=$(vx machine create "$disk" --label rewind=true --wait --json -- sleep infinity | jq -r .id)
+# Nothing may use the disk after the mark, so the programs that run then are read first and the root is read-only.
+inside() { timeout 60 vx machine exec "$machine" -- sh -c "$1"; }
+inside 'sync; mount -o remount,ro /; cat /bin/busybox /lib/* >/dev/null 2>&1; find /bin /sbin /usr/bin /usr/sbin /etc >/dev/null; cat /etc/* >/dev/null 2>&1; sleep 1'
+sleep 1
+"$ours" machine mark "$machine" >/dev/null
+word() { sort -n | awk '{ all[NR] = $1 } END { printf "%d %d", all[int((NR + 1) / 2)], all[int(NR * 0.99 + 0.5)] }'; }
+for round in $(rounds); do
+    wanted public || break
+    echo "== round $round"
+    begin
+    : >"$said"
+    for _ in $(seq "$rewinds"); do
+        inside 'head -c 2097152 /dev/zero >/dev/shm/junk'
+        t=$(date +%s%N)
+        reply=$("$ours" machine rewind "$machine" --json)
+        t2=$(date +%s%N)
+        "$ours" machine get "$machine" >/dev/null
+        echo "$(((t2 - t) / 1000)) $(jq -r '"\(.heldStill) \(.written / 4096)"' <<<"$reply") $((($(date +%s%N) - t2) / 1000))" >>"$said"
+    done
+    finish
+    count public
+    read -r command command99 < <(cut -d' ' -f1 "$said" | word) || true
+    read -r held held99 < <(cut -d' ' -f2 "$said" | word) || true
+    read -r pages _ < <(cut -d' ' -f3 "$said" | word) || true
+    read -r get _ < <(cut -d' ' -f4 "$said" | word) || true
+    echo "@ public clean=$clean rewinds=$(wc -l <"$said") pages=$pages command=$command command_p99=$command99 held=$held held_p99=$held99 get=$get"
+done
+enough public

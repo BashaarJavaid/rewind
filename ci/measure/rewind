@@ -1,0 +1,22 @@
+#!/bin/bash
+# The time of a rewind and of its steps, at 100, 1,000 and 10,000 pages written since the mark, released and copied back.
+#   ci/measure/rewind [PAGES:REWINDS...]
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+[ $# -gt 0 ] || set -- 100:2000 1000:1000 10000:100
+export VMM=$vmm
+rows=()
+for one in "$@"; do for mode in release copy-back; do rows+=("$one:$mode"); done; done
+for round in $(rounds); do
+    for row in "${rows[@]}"; do
+        wanted "$row" || continue
+        IFS=: read -r pages rewinds mode <<<"$row"
+        echo "== round $round: $mode, $pages pages, $rewinds rewinds"
+        begin
+        COPY_BACK=$([ "$mode" = release ] || echo 1) rewind/run cycle --pages "$pages" --rewinds "$rewinds" 2>&1 | tee "$said"
+        finish
+        count "$row"
+        echo "@ rewind clean=$clean mode=$mode asked=$pages rewinds=$rewinds $(times)"
+    done
+done
+enough "${rows[@]}"

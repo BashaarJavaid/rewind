@@ -1,0 +1,44 @@
+#!/bin/bash
+# The proof on this host: the engine's suites with the oracle, in both ways to rewind, and the controls that must fail.
+#   ci/measure/exact release|copy-back|controls...     MACHINES=20 is how many are marked at a random moment (T-10 had 100)
+# What each suite said goes to EACH (target/exact).
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+export VMM=
+each=${EACH:-$PWD/target/exact}
+wrong=0
+mode=
+# suite NAME COMMAND...
+suite() {
+    local name=$1 result=PASS exact of
+    shift
+    mkdir -p "$each/$mode"
+    "$@" >"$each/$mode/$name" 2>&1 || { result=FAIL wrong=1; }
+    read -r exact of < <(sed -nE 's/^.*\b([0-9]+)\/([0-9]+) exact.*/\1 \2/p' "$each/$mode/$name" | awk '{ a += $1; b += $2 } END { print a + 0, b + 0 }')
+    echo "@ exact clean=yes mode=$mode suite=$name result=$result exact=$exact of=$of"
+    grep -aE '^(ok|WRONG|MISMATCH|ENDED|NOT|without|every control|  NOT)' "$each/$mode/$name" | sort | uniq -c | cut -c1-200 | sed 's/^/    /' || true
+    [ $result = PASS ] || tail -5 "$each/$mode/$name"
+}
+unset VMM
+for part in "$@"; do
+    mode=$part
+    unset COPY_BACK
+    case $part in
+    controls)
+        mode=release
+        suite controls rewind/controls
+        mode=copy-back
+        COPY_BACK=1 suite controls rewind/controls
+        continue
+        ;;
+    copy-back) export COPY_BACK=1 ;;
+    esac
+    suite loop rewind/run cycle --pages 1000 --rewinds 1000 --hash
+    suite working rewind/run working --rewinds 1000
+    suite "marks at a random moment" rewind/run working --machines "${MACHINES:-20}" --rewinds ${COPY_BACK:+1}2 --seed 100
+    suite devices rewind/run devices
+    suite refusals rewind/run refusals
+    suite torn rewind/run torn
+    [ "$part" = release ] || suite "after copy-back" rewind/run kept
+done
+exit $wrong

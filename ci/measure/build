@@ -1,0 +1,38 @@
+#!/bin/bash
+# Builds all that the measurements run, on this host for its kernel, from the top of a patched Virtax checkout with this
+# repository's folders in it.
+#   ci/measure/build tools                 the VMM, also with its test switches, and the host tools
+#   ci/measure/build programs DIRECTORY    the patched virtax-worker, virtax-control, virtax-vmm and vx, for `vx machine rewind`
+# The second takes some 15 minutes on any host: the worker and the control node are each optimized as a whole, on one processor.
+# Needs `setup-host.sh tools` and, for the worker, `./setup --go-modules`. How long each took is in target/built-NAME.log.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+what=${1:?usage: ci/measure/build tools | programs DIRECTORY}
+mkdir -p target
+one() { # NAME WORDS-OF-CARGO...
+    local name=$1 began=$SECONDS
+    shift
+    cargo build --release "$@" >"target/built-$name.log" 2>&1 || { echo "FAILED: $name"; tail -30 "target/built-$name.log"; return 1; }
+    echo "built $name in $((SECONDS - began)) s"
+}
+case $what in
+tools)
+    one vmm --package virtax-vmm || exit 1
+    wrong=0
+    # Each has a directory of its own, so they may be built at the same time.
+    one testing --package virtax-vmm --features testing --target-dir target/testing & all=($!)
+    one fuzz --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz & all+=($!)
+    one rewind --manifest-path rewind/Cargo.toml --target-dir target/rewind & all+=($!)
+    one view --manifest-path view/Cargo.toml --target-dir target/view & all+=($!)
+    for job in "${all[@]}"; do wait "$job" || wrong=1; done
+    sha256sum target/release/virtax-vmm target/testing/release/virtax-vmm
+    exit $wrong
+    ;;
+programs)
+    # Together, crates are built with more features than for the VMM alone, so not in its directory.
+    one programs --package virtax-worker --package virtax-control --package virtax-cli --package virtax-vmm --target-dir target/programs || exit 1
+    mkdir -p "$2"
+    cp target/programs/release/{virtax-worker,virtax-control,virtax-vmm,vx} "$2/"
+    sha256sum "$2"/*
+    ;;
+esac

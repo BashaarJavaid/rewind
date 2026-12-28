@@ -1,0 +1,69 @@
+#!/bin/bash
+# The fuzz loop: against the stock baseline, on the same inputs in the same order; and with the coverage steering it.
+#   ci/measure/loop baseline DIRECTORY STOCK-DIRECTORY SEEDS    fuzz/bin/bench, both ways to rewind, 1 and 4 machines
+#   ci/measure/loop blind NAME DIRECTORY SEEDS                  the same with no baseline (KERNEL=FILE for the module's)
+#   ci/measure/loop feedback NAME DIRECTORY SEEDS               coverage steers, so no two runs have the same inputs
+# SECONDS_EACH=60 is how long each run is. On a host of 64 processors or more the baseline has a third setting, 32 inputs at a
+# time and 112 machines, and 64 machines are rewound side by side too: a whole host against a whole host.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+how=$1
+shift
+seconds=${SECONDS_EACH:-60}
+mkdir -p "/dev/shm/measure-$$"
+export TMPDIR=/dev/shm/measure-$$ VMM=$vmm SECONDS_EACH=$seconds BUILT=1
+trap 'rm -f "$said"; sudo rm -rf "$TMPDIR"' EXIT
+[ -x target/fuzz/release/fuzz ] || cargo build --quiet --release --locked --manifest-path fuzz/bin/Cargo.toml --target-dir target/fuzz
+
+stock="2/8 8/28" counts="1 4"
+if [ "$(nproc)" -ge 64 ]; then
+    stock+=" 32/112"
+    # How long fuzz/bin/many gives its machines to boot before all begin: 20 s and 3 for each machine, unless it takes LEAD.
+    ! grep -q LEAD fuzz/bin/many || { export LEAD=25; counts+=" 64"; }
+fi
+[ "$how" != blind ] || stock=
+bench() { # NAME TARGET STOCK-TARGET SEEDS
+    for round in $(rounds); do
+        wanted bench || break
+        echo "== round $round"
+        begin
+        ROUNDS=1 STOCK=$stock MACHINES=${MACHINES:-$counts} MODES="release copy-back" fuzz/bin/bench "$2" "$3" "$kernel" "$4" 2>&1 | tee "$said" || broke=yes
+        finish
+        [ -z "${broke:-}" ] || { echo "bench failed"; clean=no broke=; }
+        # Every run in it says what was stolen, and one dirty run is a dirty round.
+        ! awk '/^processor time stolen/ { gsub(/%/, ""); if ($NF > 2) bad = 1 } END { exit !bad }' "$said" || clean=no
+        echo "clean: $clean"
+        count bench
+        awk -v c="$clean" -v name="$1" -v s="$seconds" '
+            /^== baseline, best:/ { best = $4 }
+            /^== rewind, .*inputs\/s/ { mode = $3; sub(/,/, "", mode); print "@ loop clean=" c, "target=" name, "seconds=" s, "mode=" mode, "machines=" $4, "rate=" $6, "baseline=" best + 0 }' "$said"
+        # The phases of the one machine, mean and median.
+        awk -v c="$clean" -v name="$1" '
+            /^== rewind, / { mode = $3; sub(/,/, "", mode); on = 0 }
+            /^ +us +mean/ { on = 1; line = ""; next }
+            on && NF == 5 { line = line " " $1 "=" $3 " " $1 "_mean=" $2; if ($1 == "kept") { print "@ phases clean=" c, "target=" name, "mode=" mode line; on = 0 } }' "$said"
+    done
+    enough bench
+}
+
+case $how in
+baseline) bench valkey "$1" "$2" "$3" ;;
+blind) bench "$1" "$2" - "$3" ;;
+feedback)
+    for round in $(rounds); do
+        for machines in ${MACHINES:-1 4}; do for mode in release copy-back; do
+            wanted "$machines $mode" || continue
+            echo "== round $round: $mode, $machines machine(s)"
+            begin
+            # Each round has seed numbers of its own, the same in both modes.
+            FIRST=$((100 * round + 1)) fuzz/bin/many "$machines" "$TMPDIR/$round-$machines-$mode" "$2" "$kernel" --seeds "$3" \
+                $([ $mode = release ] || echo --copy-back) --seconds "$seconds" | tee "$said"
+            sudo rm -rf "$TMPDIR/$round-$machines-$mode"
+            finish
+            count "$machines $mode"
+            echo "@ feedback clean=$clean target=$1 seconds=$seconds mode=$mode machines=$machines rate=$(sed -n 's/^sum: .* execs\/s=\([0-9.]*\) .*/\1/p' "$said")"
+        done; done
+    done
+    for machines in ${MACHINES:-1 4}; do enough "$machines release" "$machines copy-back"; done
+    ;;
+esac

@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Puts the numbers of the measurement logs into MEASUREMENTS.md.
+
+    ci/measure/report MEASUREMENTS.md HOST=LOGS...
+
+HOST is a word of ours for a host, such as nested, and LOGS a directory of what the scripts here printed there, a file for
+each: exact.log, rewind.log, tlb.log, oracle.log, module.log, view.log, public.log, baseline.log, blind-*.log, feedback-*.log, and
+campaign.tsv (a campaign's legs.tsv). Every block of the file between `<!-- HOST NAME -->` and `<!-- end -->` is replaced
+by the table of that name, worked out here from the lines that begin with `@`. Runs that were not clean are counted and left out. "median (lowest to highest)" is over the clean runs, and a run's
+own number is the median of all in it, unless a table says so.
+"""
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+from statistics import median
+
+
+class Log:
+    def __init__(self, path):
+        self.rows, self.left_out, self.host, self.cpu = [], 0, {}, "?"
+        self.command = self.date = "?"
+        self.path = path
+        for line in path.read_text(errors="replace").splitlines():
+            if line.startswith("command: ") and self.command == "?":
+                self.command = line[9:].replace(" ''", "")
+            elif line.startswith("date: ") and self.date == "?":
+                self.date = line[6:]
+            elif line.startswith("@ cpu "):
+                self.cpu = line[6:].strip()
+            elif line.startswith("@ "):
+                words = line[2:].split()
+                # A value may have spaces in it.
+                row = dict(re.findall(r"(\w+)=(.*?)(?=\s+\w+=|$)", line[2:]))
+                row["table"] = words[0]
+                if words[0] == "host":
+                    self.host = row
+                elif row.get("clean") == "yes":
+                    self.rows.append(row)
+                elif "clean" in row:
+                    self.left_out += 1
+
+    def where(self, **wanted):
+        return [r for r in self.rows if all(r.get(k) == str(v) for k, v in wanted.items())]
+
+
+def number(value, digits=0):
+    # No "-0".
+    return f"{round(value, digits) + 0:,.{digits}f}"
+
+
+def spread(values, digits=0):
+    values = [float(v) for v in values]
+    if not values:
+        return "no clean run"
+    return f"{number(median(values), digits)} ({number(min(values), digits)} to {number(max(values), digits)})"
+
+
+def column(rows, name):
+    return [float(row[name]) for row in rows if row.get(name) not in (None, "")]
+
+
+def table(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    return "\n".join(out + ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows])
+
+
+def source(log):
+    host = log.host
+    left = f"; {log.left_out} result lines of runs that were not clean left out" if log.left_out else ""
+    return (f"*{host.get('kind', '?')}; {log.cpu}, {host.get('cpus')} processors, {host.get('memory')}, "
+            f"kernel {host.get('kernel')}; {log.date}; `{log.command}`{left}*")
+
+
+STEPS = ["pause", "release", "devices", "cpu", "resume"]
+
+
+def steps(log, name, kinds, key):
+    rows = []
+    for pages in ("100", "1000", "10000"):
+        for kind in kinds:
+            runs = log.where(table=name, asked=pages, **{key: kind})
+            if not runs:
+                continue
+            call = column(runs, "call")
+            rows.append([number(float(pages)), kind, f"{len(runs)} x {number(float(runs[0]['rewinds']))}",
+                         number(median(column(runs, "pages")))]
+                        + [number(median(column(runs, step))) for step in STEPS]
+                        + [spread(column(runs, "total")), spread(call), spread(column(runs, "call_p99")),
+                           number(1e6 / median(call))])
+    return table(["Pages written", key.capitalize(), "Runs x rewinds", "Pages put back", "Pause", "Release, and copy", "Devices", "CPU", "Resume",
+                  "**All five**", "The call, as its caller sees it", "p99 of the call", "Rewinds a second, one after another"], rows)
+
+
+def rewind(logs):
+    log = logs["rewind"]
+    return steps(log, "rewind", ["release", "copy-back"], "mode") + "\n\n" + source(log)
+
+
+def module(logs):
+    log = logs["module"]
+    return steps(log, "module", ["stock", "batched"], "which") + "\n\n" + source(log)
+
+
+def oracle(logs):
+    log = logs["oracle"]
+    rows = []
+    calls = {}
+    # Both do as many.
+    each = log.where(table="oracle", hash="yes")[0]["of"]
+    for hashed in ("no", "yes"):
+        runs = log.where(table="oracle", hash=hashed)
+        calls[hashed] = median(column(runs, "call"))
+        exact = "not looked at"
+        if hashed == "yes":
+            exact = f"{int(sum(column(runs, 'exact')))} of {int(sum(column(runs, 'of')))}"
+        rows.append(["every rewind hashed" if hashed == "yes" else "no hash", f"{len(runs)} x {each}",
+                     spread(column(runs, "call")), exact])
+    cost = calls["yes"] - calls["no"]
+    said = f"**A look by the oracle costs {number(cost / 1000)} ms** (the difference of the medians)."
+    for every in (100, 1000):
+        said += f" At one rewind in {every:,} that is {number(cost / every)} us a rewind."
+    return table(["", "Runs x rewinds", "The call, us", "Exact"], rows) + f"\n\n{said}\n\n{source(log)}"
+
+
+def view(logs):
+    log = logs["view"]
+    rows = []
+    for kind in ("100-together", "1000-together", "10000-together", "1000-alone", "5000-alone"):
+        runs = log.where(table="view", kind=kind)
+        pages, how = kind.split("-")
+        rows.append([number(float(pages)), "one long run" if how == "together" else "each alone",
+                     number(median(column(runs, "runs"))), f"{len(runs)} x {runs[0]['pairs']}",
+                     spread(column(runs, "off")), spread(column(runs, "on")), spread(column(runs, "more"))])
+    return table(["Pages written", "Which lie", "Runs of pages", "Machines x pairs", "Not asked, us", "Asked, us",
+                  "More, median of the pairs, us"], rows) + "\n\n" + source(log)
+
+
+def public(logs):
+    log = logs["public"]
+    runs = log.where(table="public")
+    rows = [[what, spread(column(runs, name)), spread(column(runs, name + "_p99")) if name + "_p99" in runs[0] else ""]
+            for what, name in (("`vx machine rewind`, the whole command", "command"),
+                               ("of it, the machine held still", "held"),
+                               ("`vx machine get`, which does nothing", "get"))]
+    said = f"{len(runs)} runs of {runs[0]['rewinds']} rewinds, {number(median(column(runs, 'pages')))} pages back each time (median)."
+    return table(["us", "Median", "p99"], rows) + f"\n\n{said}\n\n{source(log)}"
+
+
+def ratios(over, under):
+    """Of the runs beside each other, in the order they were made."""
+    return [a / b for a, b in zip(over, under) if b]
+
+
+def loop(logs):
+    out = []
+    for name, log in logs.items():
+        if not (name == "baseline" or name.startswith("blind-")):
+            continue
+        rows = []
+        target = log.where(table="loop")[0]["target"]
+        with_baseline = name == "baseline"
+        if with_baseline:
+            runs = log.where(table="loop", mode="release", machines=1)
+            rows.append(["stock Virtax, the best of its settings", "", spread(column(runs, "baseline"), 1), "1"])
+        for machines in dict.fromkeys(row["machines"] for row in log.where(table="loop")):
+            release = column(log.where(table="loop", mode="release", machines=machines), "rate")
+            for mode in ("release", "copy-back"):
+                runs = log.where(table="loop", mode=mode, machines=machines)
+                rate = column(runs, "rate")
+                against = column(runs, "baseline") if with_baseline else release
+                rows.append([f"rewind, {mode}", machines, spread(rate, 1), spread(ratios(rate, against), 1)])
+        rounds = len(log.where(table="loop", mode="release", machines=1))
+        seconds = log.where(table="loop")[0]["seconds"]
+        last = "To the baseline, round by round" if with_baseline else "To release, round by round"
+        out.append(f"**{target}**, no feedback: {rounds} rounds, {seconds} s for each run\n\n"
+                   + table(["", "Machines", "Inputs a second", last], rows) + "\n\n" + source(log))
+    if not out:
+        raise KeyError("baseline or blind-*")
+    return "\n\n".join(out)
+
+
+def phases(logs):
+    rows, sources = [], []
+    names = ["input", "run", "pause", "release", "devices", "cpu", "resume", "order", "pages", "kept"]
+    columns = []
+    for name, log in logs.items():
+        if name == "baseline" or name.startswith("blind-"):
+            for mode in ("release", "copy-back"):
+                runs = log.where(table="phases", mode=mode)
+                if runs:
+                    columns.append((f"{runs[0]['target']}, {mode}", runs))
+    if not columns:
+        raise KeyError("baseline or blind-*")
+    for name in names:
+        rows.append([f"{name}, a count" if name in ("pages", "kept") else name] + [f"{number(median(column(runs, name)))} / {number(median(column(runs, name + '_mean')))}"
+                              for _, runs in columns])
+    whole = ["**the rewind, sum of the medians**"]
+    share = ["**the machine's own run, of the mean input**"]
+    for _, runs in columns:
+        whole.append(number(sum(median(column(runs, name)) for name in names[2:8])))
+        mean = {name: median(column(runs, name + "_mean")) for name in names[:8]}
+        share.append(f"{100 * mean['run'] / sum(mean.values()):.0f}%")
+    return table(["us, median / mean", *(title for title, _ in columns)], rows + [whole, share])
+
+
+def feedback(logs):
+    rows, sources = [], []
+    for name, log in logs.items():
+        if not name.startswith("feedback-"):
+            continue
+        sources.append(source(log))
+        for machines in ("1", "4"):
+            rates = {mode: column(log.where(table="feedback", mode=mode, machines=machines), "rate")
+                     for mode in ("release", "copy-back")}
+            if not rates["release"]:
+                continue
+            row = log.where(table="feedback")[0]
+            rows.append([row["target"], machines, f"{len(rates['release'])} x {row['seconds']} s",
+                         spread(rates["release"], 1), spread(rates["copy-back"], 1),
+                         f"{median(rates['copy-back']) / median(rates['release']):.1f}"])
+    if not rows:
+        raise KeyError("feedback-*")
+    return table(["Target", "Machines", "Runs", "Release, inputs a second", "Copy-back", "Medians, copy-back to release"],
+                 rows) + "\n\n" + "\n\n".join(sources)
+
+
+def campaigns(logs):
+    totals = defaultdict(lambda: defaultdict(float))
+    dates = []
+    for line in logs["campaign"]:
+        at, who, _, _, seconds, execs, edges, _, hangs, exact, looked = line.split("\t")
+        of = totals[re.sub(r"-\d+$", "", who)]
+        dates.append(at)
+        of["legs"] += 1
+        of["machines"] = max(of["machines"], int(who.rsplit("-", 1)[1]))
+        of["seconds"] += float(seconds.rstrip("s") or 0)
+        of["execs"] += int(execs)
+        of["edges"] = max(of["edges"], int(edges))
+        of["hangs"] += int(hangs)
+        of["exact"] += int(exact)
+        of["looked"] += int(looked)
+    rows = []
+    every = defaultdict(float)
+    for name, of in sorted(totals.items()):
+        for key, value in of.items():
+            every[key] += value
+        rows.append([name, int(of["machines"]), number(of["seconds"] / 3600, 1), number(of["execs"]),
+                     number(of["execs"] / of["seconds"], 1), number(of["edges"]), number(of["hangs"]),
+                     f"{int(of['exact']):,} of {int(of['looked']):,}"])
+    rows.append(["**all**", int(every["machines"]), number(every["seconds"] / 3600, 1), number(every["execs"]), "", "",
+                 number(every["hangs"]), f"{int(every['exact']):,} of {int(every['looked']):,}"])
+    return (table(["Target", "Machines", "Hours of machines", "Executions", "A second, each machine", "Most edges in a leg",
+                   "Over the time budget", "Rewinds looked at that were exact"], rows)
+            + f"\n\n*legs that ended from {min(dates)} to {max(dates)}*")
+
+
+def exact(logs):
+    # exact.log, and exact-*.log if some suites were run on their own.
+    some = [logs["exact"], *(log for name, log in logs.items() if name.startswith("exact-"))]
+    log = Log(some[0].path)
+    log.rows = [row for one in some for row in one.rows]
+    rows = []
+    for suite in dict.fromkeys(row["suite"] for row in log.rows):
+        row = [suite]
+        for mode in ("release", "copy-back"):
+            runs = log.where(table="exact", suite=suite, mode=mode)
+            if not runs:
+                row.append("")
+                continue
+            looked = sum(int(run["of"]) for run in runs)
+            seen = f", {sum(int(run['exact']) for run in runs):,} of {looked:,} exact" if looked else ""
+            if suite.startswith("control"):
+                # Rewinds that leave something out: here "exact" is not what is wanted.
+                seen = ", told by the oracle"
+            row.append(("PASS" if all(run["result"] == "PASS" for run in runs) else "FAIL") + seen)
+        rows.append(row)
+    return table(["Suite", "Release", "Copy-back"], rows) + "\n\n" + "\n\n".join(source(one) for one in some)
+
+
+def tlb(logs):
+    log = logs["tlb"]
+    rows = [[row["flush"], "one processor of the host" if row["pinned"] == "yes" else "any", row["spin"],
+             f"{row['done']} of {row['rewinds']}", row["flushed"], row["guest"].replace("_", " ")]
+            for row in log.where(table="tlb")]
+    return table(["Flush asked for", "Runs on", "Wait after the port, us", "Rewinds done", "KVM's flushes, second half",
+                  "What the guest found"], rows) + "\n\n" + source(log)
+
+
+TABLES = {f.__name__: f for f in (exact, rewind, tlb, module, oracle, view, public, loop, phases, feedback, campaigns)}
+
+
+def main():
+    file = Path(sys.argv[1])
+    hosts = {}
+    for word in sys.argv[2:]:
+        host, where = word.split("=", 1)
+        where = Path(where)
+        hosts[host] = {path.stem: Log(path) for path in sorted(where.glob("*.log"))}
+        # What ci/measure/on-host was told to run has the settings before the command, which a log of an older script lacks.
+        if (where / "progress").exists():
+            for name, command in re.findall(r"^\S+ (\S+): begins \(((?:\w+=\S+ )+ci/.*)\)$", (where / "progress").read_text(), re.M):
+                if name in hosts[host] and "=" not in hosts[host][name].command.split("ci/")[0]:
+                    hosts[host][name].command = command + " (RUNS=5)"
+        if (where / "campaign.tsv").exists():
+            hosts[host]["campaign"] = (where / "campaign.tsv").read_text().splitlines()
+
+    def fill(match):
+        host, name = match.groups()
+        if host not in hosts:
+            return match.group(0)
+        try:
+            text = TABLES[name](hosts[host])
+        except (KeyError, IndexError) as error:
+            print(f"report: {host} {name} stays as it is: no {error}", file=sys.stderr)
+            return match.group(0)
+        return f"<!-- {host} {name} -->\n{text}\n<!-- end -->"
+
+    file.write_text(re.sub(r"<!-- (\w+) (\w+) -->\n.*?<!-- end -->", fill, file.read_text(), flags=re.S))
+
+
+main()

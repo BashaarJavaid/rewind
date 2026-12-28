@@ -1,0 +1,126 @@
+#!/bin/bash
+# Everything that MEASUREMENTS.md has, on this host and unattended: sets it up, builds, and makes every table, the most wanted
+# first. From the top of a patched Virtax checkout with this repository's folders in it; ci/measure/all brings it here.
+#   ci/measure/on-host BUNDLE LOGS
+# BUNDLE is what ci/measure/bundle made: the fuzz targets and guests, ready to run. Run again, it goes on where it stopped: a
+# step that has LOGS/NAME.done is not done again. Each has a time budget; what goes beyond it is ended, and the next begins.
+#   OWN_HOST=yes  nobody else uses this host: what a step that ran out of time left on it is removed, machines and points too
+#   LIMIT=150     minutes from the first step on; a step whose usual time does not fit any more is left out, and said
+#   ONLY="..."    these steps alone
+set -uo pipefail
+bundle=$(realpath "${1:?usage: ci/measure/on-host BUNDLE LOGS}")
+mkdir -p "${2:?usage: ci/measure/on-host BUNDLE LOGS}"
+logs=$(realpath "$2")
+cd "$(dirname "$0")/../.."
+rm -f "$logs/finished"
+export PATH=$HOME/.local/bin:$HOME/.cargo/bin:/usr/local/bin:$PATH FILES=$bundle/virtax-try
+programs=$HOME/measure-programs
+T=$bundle/targets
+seeds=targets/valkey/seeds
+say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$logs/progress"; }
+
+# One at a time on a host, with whoever else takes this lock (ci/on-host.sh).
+lock=/run/lock/rewind-host.lock
+exec 9<>"$lock"
+flock -w 3600 9 || { say "the host is held by $(cat "$lock")"; touch "$logs/finished"; exit 75; }
+echo "measure since $(date -u +%FT%TZ)" >"$lock"
+
+# The patched worker and control node, which `public` needs, are built beside `exact`, which measures no time.
+# NAME, usual minutes, most minutes, command. The first six make the host ready, and nothing goes on without them.
+loop=25 last="blind-module 17 30 SECONDS_EACH=30 KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds"
+# More settings of the baseline and more machines there (ci/measure/loop), and the module target's loop is left out for them.
+[ "$(nproc)" -lt 64 ] || loop=34 last=
+steps() { cat <<STEPS
+host 1 2 host
+virtax 6 15 install
+tools 4 20 tools
+modules 1 10 ./setup --go-modules
+build 5 30 ci/measure/build tools
+disk 1 5 disk
+exact 25 45 ci/measure/build programs $programs >$logs/programs.out 2>&1 & ci/measure/exact release copy-back controls; code=\$?; wait; exit \$code
+rewind 15 40 ci/measure/rewind
+baseline $loop 60 SECONDS_EACH=30 ci/measure/loop baseline $T/valkey $T/valkey-stock $seeds
+feedback-valkey 30 45 ci/measure/loop feedback valkey $T/valkey $seeds
+public 4 12 ci/measure/public $programs
+oracle 5 12 ci/measure/oracle
+view 9 20 ci/measure/view 50
+tlb 2 10 ci/measure/tlb
+module 18 40 ci/measure/module \$(ls target/release/build/virtax-host-module/*/out/module/virtax_host.ko)
+$last
+STEPS
+}
+
+host() {
+    uname -a
+    cat /etc/os-release | head -3
+    lscpu | grep -E 'Model name|Socket|NUMA node\(s\)|^CPU\(s\)|MHz|Hypervisor'
+    cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
+    lsblk -d -o NAME,SIZE,MODEL
+    df -h /
+    [ -w /dev/kvm ] || sudo test -w /dev/kvm || { echo "no /dev/kvm"; return 1; }
+    printf '6.17\n%s\n' "$(uname -r)" | sort -VC || { echo "kernel $(uname -r) is older than 6.17: the host module is not built for it"; return 1; }
+    [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge 32 ] || { echo "less than 32 GiB free"; return 1; }
+    command -v rsync git curl patch jq >/dev/null || sudo apt-get install -y -qq rsync git curl patch jq
+}
+installed() { . ~/cluster/env 2>/dev/null && vx node list 2>/dev/null | grep -q 'worker.*alive'; }
+install() { installed || ~/setup-host.sh virtax; }
+tools() { [ "$(zig version 2>/dev/null)" = 0.17.1 ] && command -v clang-22 cargo go >/dev/null && [ -d ~/virtax ] || ~/setup-host.sh tools; }
+disk() {
+    . ~/cluster/env
+    [ -f ~/boot.disk ] && vx disk get "$(cat ~/boot.disk)" >/dev/null 2>&1 && return
+    vx disk from-image docker.io/library/alpine:3.22 --name boot --json | jq -r .id >~/boot.disk
+    vx disk wait "$(cat ~/boot.disk)"
+}
+
+# The machines and points on the cluster.
+held() { . ~/cluster/env 2>/dev/null; { vx machine list --json | jq -r '.machines[].id'; vx point list --json | jq -r '.points[].id'; } 2>/dev/null | sort; }
+# What a step that was ended left: its processes went with their scope, but the memory of its machines stays in the host
+# module until that is loaded again. Files of its machines are in the temporary directories.
+tidy() {
+    sudo rm -rf /dev/shm/measure-*
+    [ "${OWN_HOST:-}" != yes ] || sudo rm -rf /tmp/rewind-root.* /tmp/fuzz-root.* /tmp/fuzz-bench.*
+    local left
+    for left in $(held | comm -13 "$logs/held" -); do
+        # Nothing says who made it, so on a host that others use too it is only named.
+        [ "${OWN_HOST:-}" = yes ] || { say "made during the step and still there, left alone: $left"; continue; }
+        case $left in
+        mch_*) vx machine stop "$left" --force --wait; vx machine remove "$left" --disks all ;;
+        pnt_*) vx point remove "$left" ;;
+        esac
+    done >>"$logs/tidy.out" 2>&1
+    [ ! -f /usr/local/lib/virtax-stock/virtax-worker ] || ci/measure/public restore >>"$logs/tidy.out" 2>&1
+    sudo rmmod virtax_host && sudo modprobe virtax_host
+    say "the host module is loaded again: $(ls -d /sys/module/virtax_host)"
+}
+
+[ -f "$logs/began" ] || date +%s >"$logs/began"
+usual=$(steps | while read -r name minutes _; do [ -z "$name" ] || [ -f "$logs/$name.done" ] || echo "$minutes"; done | awk '{ all += $1 } END { print all + 0 }')
+say "to do: about $usual minutes, of a limit of ${LIMIT:-150} from $(date -u -d "@$(cat "$logs/began")" +%T)"
+while read -r name minutes most command <&3; do
+    [ -n "$name" ] || continue
+    [ ! -f "$logs/$name.done" ] || continue
+    [ -z "${ONLY:-}" ] || [[ " $ONLY " = *" $name "* ]] || continue
+    spent=$((($(date +%s) - $(cat "$logs/began")) / 60))
+    if [ $((spent + minutes)) -gt "${LIMIT:-150}" ]; then say "$name: left out, $spent minutes are gone"; continue; fi
+    [ ! -f "$logs/$name.log" ] || mv "$logs/$name.log" "$logs/$name.before-$(date +%s)"
+    say "$name: begins ($command)"
+    held >"$logs/held"
+    began=$SECONDS
+    # A scope: all that the step starts ends with it, what runs as root too.
+    sudo systemd-run --quiet --scope --collect --unit="measure-$name-$$" -p RuntimeMaxSec=$((most * 60)) \
+        --uid="$(id -u)" --gid="$(id -g)" env HOME="$HOME" USER="$USER" PATH="$PATH" FILES="$FILES" programs="$programs" \
+        EACH="$logs/exact" \
+        bash -c "$(declare -f host installed install tools disk); $command" >"$logs/$name.log" 2>&1 9>&-
+    code=$?
+    took=$(((SECONDS - began + 30) / 60))
+    if [ $code = 0 ]; then
+        touch "$logs/$name.done"
+        say "$name: done in $took minutes"
+    else
+        say "$name: FAILED with $code after $took minutes: $(tail -1 "$logs/$name.log" | cut -c1-200)"
+        [ $((SECONDS - began)) -lt $((most * 60)) ] || tidy
+        [[ " host virtax tools modules build disk " != *" $name "* ]] || { say "nothing more without it"; break; }
+    fi
+done 3< <(steps)
+say "finished after $((($(date +%s) - $(cat "$logs/began")) / 60)) minutes; not done: $(steps | while read -r name _; do [ -z "$name" ] || [ -f "$logs/$name.done" ] || printf '%s ' "$name"; done)"
+touch "$logs/finished"

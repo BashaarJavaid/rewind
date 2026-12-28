@@ -1,0 +1,20 @@
+#!/bin/bash
+# What the oracle costs: the same rewinds of a 1 GiB machine with every one hashed, and with none.
+#   ci/measure/oracle [REWINDS]
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+rewinds=${1:-200}
+export VMM=$vmm
+for round in $(rounds); do
+    for hash in no yes; do
+        wanted "$hash" || continue
+        echo "== round $round: hash $hash"
+        begin
+        rewind/run cycle --pages 1000 --rewinds "$rewinds" $([ $hash = no ] || echo --hash) 2>&1 | tee "$said"
+        finish
+        count "$hash"
+        exact=$(sed -n 's/^\([0-9]*\)\/\([0-9]*\) exact$/exact=\1 of=\2/p' "$said")
+        echo "@ oracle clean=$clean hash=$hash rewinds=$rewinds $exact $(times)"
+    done
+done
+enough no yes

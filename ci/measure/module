@@ -1,0 +1,39 @@
+#!/bin/bash
+# The module's batched release (patches/0021) against the release's own module, loaded in turn. Alone on the host.
+#   ci/measure/module FILE.ko       built by `cargo build --package virtax-host-module` in the patched checkout
+# The host's own module is loaded again at the end, whatever happens. Rewinds in release mode, as the patch is for them.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+file=$(realpath "$1")
+export VMM=$vmm
+stock=$(module)
+new=$(readelf -n "$file" | sed -n 's/^ *Build ID: //p')
+[ -n "$new" ] && [ "$stock" != "$new" ] && [ "$stock" != "not loaded" ] || { echo "the module loaded is $stock: load the release's first"; exit 1; }
+load() { # stock | batched
+    local want=$stock
+    [ "$1" = stock ] || want=$new
+    [ "$(module)" != "$want" ] || return 0
+    [ ! -d /sys/module/virtax_host ] || sudo rmmod virtax_host
+    if [ "$1" = stock ]; then sudo modprobe virtax_host; else sudo insmod "$file"; fi
+    [ "$(module)" = "$want" ] || { echo "the module loaded is $(module), not $want"; exit 1; }
+}
+trap 'load stock; echo "host module: $(module)"; rm -f "$said"' EXIT
+rows=()
+for one in 100:2000 1000:1000 10000:100; do for which in stock batched; do rows+=("$one:$which"); done; done
+for round in $(rounds); do
+    # The modules by turns, each with all sizes, so that it is loaded twice a round.
+    for which in stock batched; do
+        for row in "${rows[@]}"; do
+            [[ $row = *:$which ]] && wanted "$row" || continue
+            IFS=: read -r pages rewinds _ <<<"$row"
+            load "$which"
+            echo "== round $round: $which module $(module), $pages pages"
+            begin
+            rewind/run cycle --pages "$pages" --rewinds "$rewinds" 2>&1 | tee "$said"
+            finish
+            count "$row"
+            echo "@ module clean=$clean which=$which asked=$pages rewinds=$rewinds $(times)"
+        done
+    done
+done
+enough "${rows[@]}"

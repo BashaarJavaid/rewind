@@ -1,0 +1,25 @@
+#!/bin/bash
+# What a guest finds when a rewind that copies back in place does not have KVM flush the processor's TLB: a program in it
+# maps another page at one address in each round and looks at it after each rewind. With the flush, as shipped, and without.
+#   ci/measure/tlb [REWINDS]
+# Also with all of it on one processor of the host, as KVM flushes too when it moves the machine's to another.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+rewinds=${1:-2000}
+unset VMM
+[ -x target/testing/release/virtax-vmm ] || cargo build --quiet --release --package virtax-vmm --features testing --target-dir target/testing
+last=$(($(nproc) - 1))
+for spin in 5000 100; do for pinned in no yes; do for flush in yes no; do
+    echo "== flush $flush, pinned $pinned, spin $spin us"
+    pin=()
+    [ $pinned = no ] || pin=(taskset -c "$last")
+    COPY_BACK=1 SKIP=$([ $flush = yes ] || echo tlb) VMM=target/testing/release/virtax-vmm \
+        "${pin[@]}" rewind/run cycle --pages 100 --rewinds "$rewinds" --spin-us $spin 2>&1 | tee "$said" || true
+    guest=no_fault
+    ! grep -q '^ENDED' "$said" || guest=$(sed -n 's/^ENDED: //p' "$said" | head -1 | tr ' ' _)
+    done_=$(sed -n 's/^\([0-9]*\) rewinds in .*/\1/p' "$said")
+    flushed=$(sed -nE 's/^(MISMATCH in tlb: )?flushed ([0-9]+) times.*/\2/p' "$said")
+    echo "@ tlb clean=yes flush=$flush pinned=$pinned spin=$spin rewinds=$rewinds done=${done_:-0} flushed=${flushed:--} guest=$guest"
+    # As shipped, no guest may find a fault.
+    [ $flush = no ] || [ "$guest" = no_fault ] || { echo "A FAULT WITH THE FLUSH"; exit 1; }
+done; done; done

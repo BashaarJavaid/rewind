@@ -1,0 +1,18 @@
+#!/bin/bash
+# Gathers what a new host needs and would take long to build, on a host that has it, into one directory of some 92 MB:
+# none of it depends on the host's own kernel.
+#   ci/measure/bundle DIRECTORY TARGETS     from the top of a checkout with this repository's folders in it
+# TARGETS has the built fuzz targets: valkey, valkey-stock and module (targets/*/build, fuzz/bin/build-stock), and bzImage-module, the
+# module target's guest kernel (targets/kernel/build).
+set -euo pipefail
+out=${1:?usage: ci/measure/bundle DIRECTORY TARGETS}
+from=${2:?usage: ci/measure/bundle DIRECTORY TARGETS}
+mkdir -p "$out/targets" "$out/virtax-try"
+for target in valkey valkey-stock module; do
+    mkdir -p "$out/targets/$target"
+    find "$from/$target" -maxdepth 1 -type f -exec cp --sparse=always -t "$out/targets/$target" {} +
+done
+cp "$from/bzImage-module" "$out/targets/"
+cp --sparse=always "${FILES:-$HOME/virtax-try}"/{root.ext4,vmlinuz} "$out/virtax-try/"
+(cd "$out" && find . -type f ! -name SHA256SUMS -exec sha256sum {} + >SHA256SUMS)
+du -sh "$out"

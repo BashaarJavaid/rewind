@@ -53,7 +53,10 @@ frame() { # what all panes show now, for a rehearsal
 }
 # All is ready: the recording is started now, and the key begins the scene.
 ready() {
-    caption "$name is ready: start the recording, then press a key$([ "$(tput cols)" -ge 138 ] && [ "$(tput lines)" -ge 38 ] ||
+    # The window and not this pane, which some scenes have split by now.
+    local wide high
+    read -r wide high < <("${tmux[@]}" display -p -t "$TMUX_PANE" '#{window_width} #{window_height}')
+    caption "$name is ready: start the recording, then press a key$([ "$wide" -ge 138 ] && [ "$high" -ge 38 ] ||
         echo ". THE TERMINAL IS TOO SMALL: it wants 138 columns and 40 lines")"
     [ -n "${REHEARSE:-}" ] || read -rsn1
     clear

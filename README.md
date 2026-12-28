@@ -174,6 +174,8 @@ These are bugs that we put there. They say nothing about Valkey or Virtax.
 
 The oracle also found a fault of ours, on a machine marked at a random moment. The mark had caught the balloon device after it answered a request and before it asked to be told of the next; the oracle's own second look then let it do so, and one word of memory differed after each rewind. The order of the steps is changed in the patches here.
 
+One bug in Virtax was found during this work, and was reported privately to its maintainers on 2026-12-28. It is not described here until they have fixed it or agreed.
+
 ## Reading path
 
 Five places, in this order, carry the mechanism.

@@ -24,9 +24,11 @@ const BOOTING: Duration = Duration::from_secs(60);
 const LOAD: &str = "mount -t tmpfs tmpfs /tmp && cp -r /target /tmp && sync && mount -o remount,ro / && echo $(ls -d /sys/class/net/*/device 2>/dev/null | wc -l) network devices";
 
 /// `input` is the writing of it and `run` the machine's own time with it, to the harness's byte. Then the rewind: its
-/// five steps as the VMM times them, and `order` the rest of the order's time: the coverage map and the call itself.
+/// five steps as the VMM times them, and `order` the rest of the order's time: the coverage map and the call itself. Last,
+/// how many pages were written, and how many the VMM keeps to copy them back. With `--copy-back` a kept page counts as
+/// written only if its bytes had changed.
 const PHASES: &[&str] = &[
-    "input", "run", "pause", "release", "devices", "cpu", "resume", "order", "pages",
+    "input", "run", "pause", "release", "devices", "cpu", "resume", "order", "pages", "kept",
 ];
 
 /// The order of the hashes in a state hash (vmm.proto, MarkReply).
@@ -160,6 +162,7 @@ impl Rewinder {
                 at,
                 size: size as u64,
             }),
+            copy_back: self.machine.copy_back,
             ..Default::default()
         };
         let began = Instant::now();
@@ -196,8 +199,14 @@ impl Rewinder {
                 step.resume,
             ];
             let rest = order.saturating_sub(steps.iter().sum());
-            self.phases
-                .add(&[&[given, ran][..], &steps, &[rest, reply.dirty_pages]].concat());
+            self.phases.add(
+                &[
+                    &[given, ran][..],
+                    &steps,
+                    &[rest, reply.dirty_pages, reply.kept_pages],
+                ]
+                .concat(),
+            );
         }
         self.coverage = reply.coverage;
         Ok(verdict)

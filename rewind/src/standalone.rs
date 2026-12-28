@@ -43,6 +43,10 @@ pub struct Files {
     /// More words for the kernel's command line.
     #[arg(long, default_value = "")]
     append: String,
+    /// Have the rewinds copy the pages that are written again and again back
+    /// in place, not give them back to the host module.
+    #[arg(long)]
+    pub copy_back: bool,
 }
 
 /// What is not as usual of a machine, for one that is to be refused.
@@ -131,6 +135,8 @@ fn word(path: &Path) -> &str {
 
 pub struct Standalone {
     pub client: VmmClient<Channel>,
+    /// Whether its rewinds are to copy back in place.
+    pub copy_back: bool,
     running: Running,
     control: Control,
     region: Region,
@@ -234,6 +240,7 @@ impl Standalone {
         vmm.begin(take.clone()).await;
         let this = Self {
             client: vmm.client,
+            copy_back: files.copy_back,
             running: vmm.running,
             control,
             region,

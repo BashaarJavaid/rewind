@@ -4,7 +4,7 @@
 #   a crash, a hang and a panic of the guest's kernel, each put back, every rewind exact, and the campaign goes on;
 #   a campaign ends at a rewind that is refused, and, with a class of state left out of the rewind, at one that is not
 #   exact: the controls. Both keep the inputs.
-#   fuzz/bin/check [KERNEL]
+#   fuzz/bin/check [KERNEL]        COPY_BACK=1: with rewinds that copy back in place, and their own controls too
 set -euo pipefail
 
 kernel=${1:-/usr/share/virtax/guest/bzImage}
@@ -31,7 +31,7 @@ expect() {
     local -a words=()
     while [ "$1" != -- ]; do words+=("$1"); shift; done
     shift
-    said=$(fuzz/bin/run rewind "$work/target" "$kernel" --dir "$work/$name-campaign" "$@" 2>&1) || true
+    said=$(fuzz/bin/run rewind "$work/target" "$kernel" --dir "$work/$name-campaign" ${COPY_BACK:+--copy-back} "$@" 2>&1) || true
     for word in "${words[@]}"; do
         if ! grep -qE "$word" <<<"$said"; then
             printf 'FAIL %s: no "%s" in:\n%s\n' "$name" "$word" "$said"; failed=1; return
@@ -44,10 +44,13 @@ expect ends 'crash, first at execution 1: SIGABRT' 'hangs=[1-9]' 'execs=100 ' 'o
     --seeds "$work/ends" --inputs 100 --check 1
 expect refused 'STOPPED at input 1: the rewind was refused: the machine used its disk' '1 inputs in' -- \
     --seeds "$work/disk" --inputs 100 --check 1
+own=
+[ -z "${COPY_BACK:-}" ] || own="kept stale"
 # This target uses no device, so a rewind without the devices is exact: rewind/controls has that one.
-for class in memory cpu tsc; do
-    SKIP=$class VMM=target/testing/release/virtax-vmm expect "control-$class" \
-        "STOPPED at input 5: the oracle: not back at the mark, in:.* $class" '5 inputs in' -- \
-        --seeds "$work/plain" --inputs 100 --check 5
+for skip in memory cpu tsc $own; do
+    case $skip in kept | stale) class=memory every=20 ;; *) class=$skip every=5 ;; esac
+    SKIP=$skip VMM=target/testing/release/virtax-vmm expect "control-$skip" \
+        "STOPPED at input $every: the oracle: not back at the mark, in:.* $class" "$every inputs in" -- \
+        --seeds "$work/plain" --inputs 100 --check "$every"
 done
 exit "$failed"

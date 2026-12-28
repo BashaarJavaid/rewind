@@ -496,6 +496,10 @@ async fn cost(
 }
 
 async fn all(flags: &Flags) -> Result<bool, String> {
+    // Of the pages a rewind copies back it names those that changed, not all that were written.
+    if flags.files.copy_back {
+        return Err("--copy-back is not for the view: it shows the pages that were written".into());
+    }
     if let What::Cost { rewinds } = flags.what {
         println!(
             "The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median \

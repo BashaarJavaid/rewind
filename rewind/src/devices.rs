@@ -59,6 +59,7 @@ pub async fn run(files: &Files, rounds: u64) -> bool {
         let _ = tokio::time::timeout(std::time::Duration::from_millis(200), calling).await;
         let request = RewindRequest {
             hash: true,
+            copy_back: machine.copy_back,
             ..Default::default()
         };
         let reply = match machine.client.rewind(request).await {

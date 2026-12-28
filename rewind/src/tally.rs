@@ -23,6 +23,8 @@ fn differing(mark: &[u8], now: &[u8]) -> Vec<&'static str> {
 pub struct Tally {
     pub done: u64,
     pub exact: u64,
+    /// The pages kept to be copied back, after the last rewind.
+    pub kept: u64,
     wrong: BTreeMap<String, u64>,
     times: [Vec<u64>; 9],
 }
@@ -41,6 +43,7 @@ impl Tally {
             return Err(format!("refused: {}", reply.refused));
         }
         self.done += 1;
+        self.kept = reply.kept_pages;
         if !mark.state_hash.is_empty() {
             match differing(&mark.state_hash, &reply.state_hash) {
                 same if same.is_empty() => self.exact += 1,
@@ -67,6 +70,9 @@ impl Tally {
         println!("{}/{} exact", self.exact, self.done);
         for (classes, count) in &self.wrong {
             println!("MISMATCH in {classes}: {count} of {}", self.done);
+        }
+        if self.kept > 0 {
+            println!("kept to be copied back: {} pages", self.kept);
         }
     }
 

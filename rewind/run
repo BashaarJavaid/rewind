@@ -5,10 +5,12 @@
 #   rewind/run working                                      a guest that works, marked wherever it is
 #   rewind/run devices                                      every device changed, and put back
 #   rewind/run refusals | torn | idle
+#   rewind/run kept                                         what pages copied back in place mean for all else
 #   rewind/run put-away                                     alone on the host only: the module puts memory away
 #   rewind/run attach SOCKET                                a machine of a VMM that runs already
+# COPY_BACK=1 has the rewinds copy the pages written again and again back in place.
 # VMM=FILE runs a VMM built before. SKIP=CLASS has a build for tests leave that class out of its rewinds:
-# memory, page, cpu, chips, clock, tsc, devices, msix, vsock, legacy.
+# memory, page, cpu, chips, clock, tsc, devices, msix, vsock, legacy; and kept, stale, tlb of what COPY_BACK=1 does.
 # Needs the host module loaded, an installed Virtax (its guest kernel, or KERNEL=FILE) and FILES (~/virtax-try), made by
 # `worker/vmm/try/guest`.
 set -euo pipefail
@@ -27,7 +29,7 @@ esac
 
 if [ -n "${VMM:-}" ]; then
     vmm=$VMM
-elif [ -n "${SKIP:-}" ] || [[ $command = refusals || $command = put-away ]]; then
+elif [ -n "${SKIP:-}" ] || [[ $command =~ ^(refusals|put-away|kept)$ ]]; then
     vmm=target/testing/release/virtax-vmm
     cargo build --quiet --release --package virtax-vmm --features testing --target-dir target/testing
 else
@@ -49,4 +51,4 @@ done
 sudo env TMPDIR="$TMPDIR" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" unshare --net sh -c \
     'ip tuntap add rewind-tap0 mode tap vnet_hdr && ip link set rewind-tap0 up && exec "$@"' sh \
     "$tool" "$command" --vmm "$root.vmm" --kernel "${KERNEL:-$guest/bzImage}" --firmware "$guest/firmware.fd" \
-    ${ASSETS---assets "$guest/assets"} --root "$root" "$@"
+    ${ASSETS---assets "$guest/assets"} --root "$root" ${COPY_BACK:+--copy-back} "$@"

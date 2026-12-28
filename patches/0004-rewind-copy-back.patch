@@ -1,0 +1,341 @@
+A second way for a rewind to put memory back: in place.
+
+A page given back to the host module is faulted in again when the machine next
+writes it. With RewindRequest.copy_back, a page that was written in 4 rewinds
+or more, the first 1,500 of them, stays in the machine's own layer instead, and
+each rewind writes what it was at the mark into it: the machine keeps its
+mapping of it and takes no fault. The other pages are given back as before, and
+a rewind that does not ask for it gives back all of them.
+
+- What a page was at the mark is read once it was given back, from the frozen
+  layer below, and kept in the vmm: 5.9 MiB at most for a machine, and as much
+  of the host module's memory for the pages that stay.
+- Page tables are copied back too, and a write has nobody flush the TLB as an
+  unmapping does. So each such rewind has KVM do it, by way of CR4.PGE.
+- The pages a rewind names are, of those copied back, the ones whose bytes had
+  changed.
+
+In builds with the feature `testing`, VIRTAX_VMM_TEST_REWIND_SKIPS=kept|stale|
+tlb leaves one page out of the copy, copies back what a page was in an earlier
+run, and does not flush. The oracle tells the first two; KVM's own count of
+flushes tells the third, which no hash can.
+
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
+index 9c6af49..536ad7c 100644
+--- a/worker/vmm/proto/virtax/vmm/vmm.proto
++++ b/worker/vmm/proto/virtax/vmm/vmm.proto
+@@ -63,6 +63,11 @@ message RewindRequest {
+   bool pages = 2;
+   // Memory to copy out before it is put back, by guest-physical address.
+   optional Range coverage = 3;
++  // Copy the pages that are written again and again back in place, in place of
++  // giving them back to the host module: the machine takes no fault when it
++  // writes them next. They stay in its own layer, and the vmm keeps a copy of
++  // each. Any rewind may ask for it or not.
++  bool copy_back = 4;
+ }
+ 
+ message Range {
+@@ -79,6 +84,10 @@ message Run {
+ message RewindReply {
+   // As MarkReply's; equal to it when the machine is exactly as marked.
+   bytes state_hash = 1;
++  // The pages written since the mark; of those copied back in place, the ones
++  // whose bytes were no longer the mark's. A rewind that does not copy back,
++  // after ones that did, counts and names the pages they kept too, written
++  // since or not.
+   uint64 dirty_pages = 2;
+   repeated Run runs = 3;
+   bytes coverage = 4;
+@@ -86,6 +95,8 @@ message RewindReply {
+   // when it was.
+   string refused = 5;
+   Timing micros = 6;
++  // How many pages the vmm keeps a copy of, to copy back.
++  uint64 kept_pages = 7;
+ }
+ 
+ // What each step of a rewind took, in microseconds.
+diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
+index d6300a6..4a1761c 100644
+--- a/worker/vmm/src/vm/arch/x86_64/live.rs
++++ b/worker/vmm/src/vm/arch/x86_64/live.rs
+@@ -49,6 +49,7 @@ const VM_CR: u32 = 0xc001_0114;
+ const ASYNC_PF: u32 = 0x4b56_4d02;
+ const EFER_SVME: u64 = 1 << 12;
+ const CR4_VMXE: u64 = 1 << 13;
++const CR4_PGE: u64 = 1 << 7;
+ const CETS: [u32; 2] = [0x6a0, 0x6a2]; // U_CET, S_CET
+ const SHADOW_STACK: u64 = 1;
+ const LVT_TIMER: usize = 0x320;
+@@ -181,6 +182,19 @@ pub fn restore_msrs_live(
+     set_msrs(vcpu, &changed)
+ }
+ 
++/// Has the processor drop every translation it keeps before it next runs, as
++/// a page table that was written back in place needs. Memory that is unmapped
++/// has KVM do so (the notifier's flush in kvm_main.c); a write does not, and
++/// setting the special registers back only when CR0, CR3, CR4 or EFER is
++/// another than before (`__set_sregs_common` in x86.c), which it need not be.
++/// So CR4 is made another here: `restore_processor_live`, which has to follow,
++/// sets the machine's own.
++pub fn drop_translations(vcpu: &VcpuFd) -> anyhow::Result<()> {
++    let mut sregs = vcpu.get_sregs()?;
++    sregs.cr4 ^= CR4_PGE;
++    Ok(vcpu.set_sregs(&sregs)?)
++}
++
+ /// Sets the rest of the processor back, once the clocks are: the local APIC
+ /// lets go of a timer that went off since, and the deadline starts it anew
+ /// against the TSC as it then stands.
+diff --git a/worker/vmm/src/vm/arch/x86_64/mod.rs b/worker/vmm/src/vm/arch/x86_64/mod.rs
+index 09ed28b..adecf56 100644
+--- a/worker/vmm/src/vm/arch/x86_64/mod.rs
++++ b/worker/vmm/src/vm/arch/x86_64/mod.rs
+@@ -22,8 +22,8 @@ use vm_memory::GuestMemoryMmap;
+ pub use layout::{COMEBACK, GENERATION, Stretch, ram};
+ pub use legacy::Clock;
+ pub use live::{
+-    Clocks, all_msrs, restore_chips_live, restore_msrs_live, restore_processor_live, returnable,
+-    runs_on, same_msrs, unfit,
++    Clocks, all_msrs, drop_translations, restore_chips_live, restore_msrs_live,
++    restore_processor_live, returnable, runs_on, same_msrs, unfit,
+ };
+ pub use shown::{NotShown, Shown};
+ pub use state::{
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index 03ee4e1..a96c765 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -5,7 +5,13 @@
+ //! the machine sees the frozen ones again. The processor, the clocks and the
+ //! interrupt controllers are set back to what was read at the mark. What
+ //! cannot be put back refuses the rewind, and then nothing is changed.
++//!
++//! A rewind asked to copy back does not give back the pages that the machine
++//! writes again and again: it writes what they were at the mark into them, and
++//! the machine keeps its mapping of them and takes no fault on the next write.
+ 
++use std::collections::HashMap;
++use std::collections::hash_map::Entry;
+ use std::sync::atomic::{AtomicUsize, Ordering};
+ use std::sync::{Arc, MutexGuard};
+ use std::time::{Duration, Instant};
+@@ -53,6 +59,12 @@ const MOMENT: Duration = Duration::from_millis(1);
+ /// takes with one call.
+ const PASSED_OVER: u64 = 8;
+ 
++/// In how many rewinds that copy back a page was written before it is kept,
++/// and how many pages of a machine are: each takes a page of the vmm's own
++/// memory, and stays in the machine's own layer.
++const WRITTEN_AGAIN: u8 = 4;
++const MOST_KEPT: usize = 1500;
++
+ /// The host module's memory a machine runs in.
+ pub struct Module {
+     name: MemoryName,
+@@ -100,26 +112,107 @@ pub struct Marked {
+     own: MemoryLayerName,
+     /// Whether the machine was put back to it: it keeps this mark then.
+     used: bool,
++    /// In how many rewinds that copy back each page was written, until it is
++    /// kept: up to the last page one of them found written.
++    seen: Vec<u8>,
++    /// The pages that are copied back: where the machine has each, and what it
++    /// was at the mark.
++    kept: HashMap<u64, (GuestAddress, Box<[u8]>)>,
+ }
+ 
+ impl Marked {
+     /// Gives the host module back every page written since the mark, which
+     /// has the machine see what the pages were then: the pages given back.
+     fn release(&self, module: &Module) -> anyhow::Result<Vec<Pages>> {
+-        let Giver::Release(memory) = &*module.giver else {
+-            anyhow::bail!("the memory is not the host module's");
+-        };
++        let held = self.control.holds(&self.own)??;
++        if !skips("memory") {
++            self.give_back(module, &held)?;
++        }
++        Ok(held)
++    }
++
++    /// As `release`, but that a page written again and again is copied back in
++    /// place: the pages that were not as at the mark. A kept page that was
++    /// written with what it held is not one of them. The machine's processor
++    /// may still have translations that came from a page copied back, which
++    /// no unmapping has it drop: see `arch::drop_translations`.
++    fn copy_back(
++        &mut self,
++        module: &Module,
++        guest: &GuestMemoryMmap,
++    ) -> anyhow::Result<Vec<Pages>> {
+         let held = self.control.holds(&self.own)??;
+         if skips("memory") {
+             return Ok(held);
+         }
++        let (mut changed, mut given, mut again) = (Vec::new(), Vec::new(), Vec::new());
++        let mut now = [0; PAGE as usize];
++        let mut left_out = skips("kept");
++        for page in held.iter().flat_map(numbers) {
++            if let Some((at, then)) = self.kept.get(&page) {
++                guest.read_slice(&mut now, *at)?;
++                if now[..] != **then {
++                    if !std::mem::take(&mut left_out) {
++                        guest.write_slice(then, *at)?;
++                    }
++                    changed.push(page);
++                }
++                continue;
++            }
++            changed.push(page);
++            given.push(page);
++            let index = usize::try_from(page)?;
++            if self.seen.len() <= index {
++                self.seen.resize(index + 1, 0);
++            }
++            let seen = &mut self.seen[index];
++            *seen = seen.saturating_add(1);
++            if *seen >= WRITTEN_AGAIN && self.kept.len() + again.len() < MOST_KEPT {
++                again.push(page);
++            }
++        }
++        if skips("stale") {
++            self.keep(&again, guest)?;
++        }
++        self.give_back(module, &runs(&given))?;
++        // Given back, they read as at the mark, and nothing writes to them
++        // before the machine runs on.
++        self.keep(&again, guest)?;
++        Ok(runs(&changed))
++    }
++
++    /// Takes a copy of each of `pages` as it reads now, but of one that there
++    /// is a copy of.
++    fn keep(&mut self, pages: &[u64], guest: &GuestMemoryMmap) -> anyhow::Result<()> {
++        for &page in pages {
++            // One that no part of the machine's memory shows is not kept.
++            let Some(run) = placed(guest, &runs(&[page])).pop() else {
++                continue;
++            };
++            let at = GuestAddress(run.first * PAGE);
++            if let Entry::Vacant(kept) = self.kept.entry(page) {
++                let mut then = vec![0; PAGE as usize].into_boxed_slice();
++                guest.read_slice(&mut then, at)?;
++                kept.insert((at, then));
++            }
++        }
++        Ok(())
++    }
++
++    /// Gives the host module back the pages of `held`, runs of the own layer.
++    fn give_back(&self, module: &Module, held: &[Pages]) -> anyhow::Result<()> {
++        let Giver::Release(memory) = &*module.giver else {
++            anyhow::bail!("the memory is not the host module's");
++        };
+         // The module passes over a page that was not written; a call for each
+         // run takes longer than passing over a few.
+         let mut spans: Vec<(u64, u64, u64)> = Vec::new();
+-        for run in &held {
++        for run in held {
+             let (from, count) = (run.from.0 / PAGE, run.size.0 / PAGE);
++            let kept =
++                |mut pages: std::ops::Range<u64>| pages.any(|page| self.kept.contains_key(&page));
+             match spans.last_mut() {
+-                Some((_, end, written)) if from - *end <= PASSED_OVER => {
++                Some((_, end, written)) if from - *end <= PASSED_OVER && !kept(*end..from) => {
+                     (*end, *written) = (from + count, *written + count);
+                 }
+                 _ => spans.push((from, from + count, count)),
+@@ -137,10 +230,30 @@ impl Marked {
+                 "the host module gave {released} of {written} pages back"
+             );
+         }
+-        Ok(held)
++        Ok(())
+     }
+ }
+ 
++/// The numbers of the pages of a run.
++fn numbers(run: &Pages) -> std::ops::Range<u64> {
++    run.from.0 / PAGE..(run.from.0 + run.size.0) / PAGE
++}
++
++/// The runs that `pages`, numbers of pages in their order, make.
++fn runs(pages: &[u64]) -> Vec<Pages> {
++    let mut runs: Vec<Pages> = Vec::new();
++    for &page in pages {
++        match runs.last_mut() {
++            Some(run) if numbers(run).end == page => run.size.0 += PAGE,
++            _ => runs.push(Pages {
++                from: virtax_machine::Bytes(page * PAGE),
++                size: virtax_machine::Bytes(PAGE),
++            }),
++        }
++    }
++    runs
++}
++
+ /// What a rewind read of the machine before it changes anything.
+ struct Now {
+     msrs: Vec<kvm_msr_entry>,
+@@ -506,6 +619,8 @@ impl Vm {
+             control,
+             own,
+             used: false,
++            seen: Vec::new(),
++            kept: HashMap::new(),
+         };
+         Ok((marked, region.size.0 / PAGE))
+     }
+@@ -558,7 +673,7 @@ impl Vm {
+         })?;
+         micros.devices = steps.took();
+         let held = self
+-            .put_back(marked, module, &now.msrs, &mut steps, &mut micros)
++            .put_back(marked, module, request, &now.msrs, &mut steps, &mut micros)
+             .map_err(|why| Failed::Torn(format!("{why:#}")))?;
+         marked.used = true;
+         self.said.forget();
+@@ -566,6 +681,7 @@ impl Vm {
+             dirty_pages: held.iter().map(|run| run.size.0 / PAGE).sum(),
+             coverage: now.coverage,
+             micros: Some(micros),
++            kept_pages: marked.kept.len() as u64,
+             ..Default::default()
+         };
+         if request.pages {
+@@ -637,6 +753,7 @@ impl Vm {
+         &self,
+         marked: &mut Marked,
+         module: &Module,
++        request: &proto::RewindRequest,
+         msrs: &[kvm_msr_entry],
+         steps: &mut Steps,
+         micros: &mut proto::Timing,
+@@ -647,7 +764,10 @@ impl Vm {
+         }
+         micros.cpu = steps.took();
+ 
+-        let held = marked.release(module)?;
++        let held = match request.copy_back {
++            true => marked.copy_back(module, &self.maker.guest)?,
++            false => marked.release(module)?,
++        };
+         micros.release = steps.took();
+         anyhow::ensure!(!skips("all but memory"), "a test has it so");
+ 
+@@ -680,6 +800,9 @@ impl Vm {
+         marked.clocks.set(&self.vm, &vcpu)?;
+         let processor = marked.state.processors.first().context("no processor")?;
+         if !skips("cpu") {
++            if request.copy_back && !skips("tlb") {
++                arch::drop_translations(&vcpu)?;
++            }
+             arch::restore_processor_live(&vcpu, processor)?;
+         }
+         micros.cpu += steps.took();

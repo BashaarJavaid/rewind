@@ -14,12 +14,12 @@ const TAP: &str = "rewind-tap0";
 const UNCHANGED: &str = "(unchanged) ";
 
 #[derive(Default)]
-struct Told {
-    wrong: u32,
+pub struct Told {
+    pub wrong: u32,
 }
 
 impl Told {
-    fn check(&mut self, what: &str, wanted: &str, said: &str) {
+    pub fn check(&mut self, what: &str, wanted: &str, said: &str) {
         let right = said.contains(wanted);
         self.wrong += u32::from(!right);
         println!("{} {what}: {said}", if right { "ok   " } else { "WRONG" });
@@ -37,6 +37,7 @@ async fn rewind(machine: &mut Standalone, coverage: Option<Range>) -> String {
     let request = RewindRequest {
         hash: true,
         coverage,
+        copy_back: machine.copy_back,
         ..Default::default()
     };
     match machine.client.rewind(request).await {
@@ -298,6 +299,7 @@ async fn processor(told: &mut Told, files: &Files) {
 
     let request = RewindRequest {
         hash: true,
+        copy_back: machine.copy_back,
         ..Default::default()
     };
     let said = match machine.client.rewind(request).await {
@@ -354,6 +356,7 @@ async fn deep(told: &mut Told, files: &Files) {
     told.check("a mark too many", "No space left on device", &said);
     let request = RewindRequest {
         hash: true,
+        copy_back: machine.copy_back,
         ..Default::default()
     };
     let said = match machine.client.rewind(request).await {
@@ -453,6 +456,7 @@ pub async fn put_away(files: &Files) -> bool {
     // The hash taken first reads all of the memory back.
     let request = RewindRequest {
         hash: true,
+        copy_back: machine.copy_back,
         ..Default::default()
     };
     let said = match machine.client.rewind(request).await {

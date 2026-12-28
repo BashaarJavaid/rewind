@@ -4,7 +4,8 @@
 #   fuzz/bin/run rewind DIRECTORY KERNEL WORDS...    the rewind loop, in a machine of our own VMM (VMM=FILE)
 #   fuzz/bin/run stock DIRECTORY WORDS...            the baseline, on the installed Virtax (~/cluster/env)
 # DIRECTORY is what the target's build left; its files go into the guest, into a tmpfs, where `start` is run. KERNEL is a
-# bzImage. WORDS are the tool's: --dir NEW --seeds DIRECTORY, and --help tells the others.
+# bzImage. WORDS are the tool's: --dir NEW --seeds DIRECTORY, and --help tells the others. --copy-back has the rewinds copy
+# the pages written again and again back in place.
 # FILES has root.ext4, made by worker/vmm/try/guest (~/virtax-try). `rewind` needs the host module loaded, and sudo.
 set -euo pipefail
 

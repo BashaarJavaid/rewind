@@ -67,6 +67,7 @@ pub async fn attached(orders: PathBuf) -> VmmClient<Channel> {
 pub async fn rewinds(
     client: &mut VmmClient<Channel>,
     working: &Working,
+    copy_back: bool,
     seed: u64,
 ) -> (Tally, Option<String>) {
     let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
@@ -89,6 +90,7 @@ pub async fn rewinds(
         let asked = Instant::now();
         let request = RewindRequest {
             hash,
+            copy_back,
             ..Default::default()
         };
         let reply = match client.rewind(request).await {
@@ -143,6 +145,22 @@ pub async fn run(files: &Files, working: &Working) -> bool {
 async fn one(files: &Files, working: &Working, seed: u64) -> bool {
     let mut machine = Standalone::boot(files).await;
     machine.ready().await;
+    begin(&machine).await;
+    let before = machine.run("before", WARNINGS).await;
+    let (tally, ended) = rewinds(&mut machine.client, working, machine.copy_back, seed).await;
+    let mut whole = told(tally, &ended, working);
+    if ended.is_none() {
+        whole &= well(&machine, &before).await;
+    }
+    if !whole {
+        machine.print_console();
+    }
+    machine.end().await;
+    whole
+}
+
+/// Has the machine work.
+pub async fn begin(machine: &Standalone) {
     machine
         .run(
             "programs",
@@ -153,45 +171,40 @@ async fn one(files: &Files, working: &Working, seed: u64) -> bool {
         )
         .await;
     tokio::time::sleep(Duration::from_secs(1)).await;
-    let before = machine.run("before", WARNINGS).await;
-    let (tally, ended) = rewinds(&mut machine.client, working, seed).await;
-    let mut whole = told(tally, &ended, working);
-    if ended.is_none() {
-        let first = counts(&machine, "first").await;
-        tokio::time::sleep(Duration::from_secs(2)).await;
-        let then = counts(&machine, "then").await;
-        let after = machine.run("after", WARNINGS).await;
-        let errors = machine.run("errors", "cat /tmp/errors | head -5").await;
-        let slept = machine
-            .run("slept", "a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$(cut -d. -f1 /proc/uptime); echo $((b - a))")
-            .await;
-        let went = then.len() == PROGRAMS.len()
-            && first.len() == then.len()
-            && first.iter().zip(&then).all(|(first, then)| first < then);
-        println!(
-            "afterwards, 2 s apart: {PROGRAMS:?} went from {first:?} to {then:?}; `sleep 2` took {slept} s"
-        );
-        println!(
-            "errors the programs saw: {errors:?}; new warnings: {}",
-            after != before
-        );
-        let well = went && errors.is_empty() && after == before && ["2", "3"].contains(&&*slept);
-        println!(
-            "{}",
-            if well {
-                "guest healthy"
-            } else {
-                "GUEST NOT WELL"
-            }
-        );
-        if after != before {
-            println!("before: {before}\nafter: {after}");
+}
+
+/// Whether what the machine works at goes on, with no error and nothing new in
+/// its kernel's log, which had `before`.
+pub async fn well(machine: &Standalone, before: &str) -> bool {
+    let first = counts(machine, "first").await;
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let then = counts(machine, "then").await;
+    let after = machine.run("after", WARNINGS).await;
+    let errors = machine.run("errors", "cat /tmp/errors | head -5").await;
+    let slept = machine
+        .run("slept", "a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$(cut -d. -f1 /proc/uptime); echo $((b - a))")
+        .await;
+    let went = then.len() == PROGRAMS.len()
+        && first.len() == then.len()
+        && first.iter().zip(&then).all(|(first, then)| first < then);
+    println!(
+        "afterwards, 2 s apart: {PROGRAMS:?} went from {first:?} to {then:?}; `sleep 2` took {slept} s"
+    );
+    println!(
+        "errors the programs saw: {errors:?}; new warnings: {}",
+        after != before
+    );
+    let well = went && errors.is_empty() && after == before && ["2", "3"].contains(&&*slept);
+    println!(
+        "{}",
+        if well {
+            "guest healthy"
+        } else {
+            "GUEST NOT WELL"
         }
-        whole &= well;
+    );
+    if after != before {
+        println!("before: {before}\nafter: {after}");
     }
-    if !whole {
-        machine.print_console();
-    }
-    machine.end().await;
-    whole
+    well
 }

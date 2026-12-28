@@ -7,6 +7,7 @@
 #   ROUNDS=3  SECONDS_EACH=60      a run of each kind in every round
 #   STOCK="2/8 8/28"               the baseline: machines started, and inputs run, at a time / machines
 #                                  that start, wait or run; those being removed come on top
+#   MODES="release"                how the rewinds put memory back: release, copy-back, or both, in turn in every round
 #   MACHINES="1 4"                 rewound machines side by side, each with its own campaign and the first with seed 1
 # The baseline's best run of a round is compared with each. In a run of several rewound machines, all but the first have other
 # mutations. The worker places a machine only where its memory has room, which bounds the baseline's machines. The budget
@@ -76,27 +77,30 @@ for round in $(seq "${ROUNDS:-3}"); do
     done
     echo "== baseline, best: $best inputs/s"
 
-    for machines in ${MACHINES-1 4}; do
-        echo "== rewind, $machines machine(s)"
+    for machines in ${MACHINES-1 4}; do for mode in ${MODES-release}; do
+        echo "== rewind, $mode, $machines machine(s)"
         alone
         stolen
-        fuzz/bin/many "$machines" "$work/rewind-$round-$machines" "$target" "$kernel" --seeds "$seeds" --blind \
-            --seconds "$seconds" --budget-ms 20000 | tee "$work/rewind-out"
-        [ "$machines" != 1 ] || cat "$work/rewind-$round-1/1.log"
+        fuzz/bin/many "$machines" "$work/rewind-$round-$machines-$mode" "$target" "$kernel" --seeds "$seeds" --blind \
+            $([ "$mode" = release ] || echo "--$mode") --seconds "$seconds" --budget-ms 20000 | tee "$work/rewind-out"
+        [ "$machines" != 1 ] || cat "$work/rewind-$round-1-$mode/1.log"
         stolen tell
         alone
         now=$(sed -n 's/^sum: .* execs\/s=\([0-9.]*\) .*/\1/p' "$work/rewind-out")
-        awk -v n="$machines" -v a="$now" -v b="$best" \
-            'BEGIN { printf "== rewind, %d machine(s): %s inputs/s", n, a; if (b > 0) printf ", %.1f times the baseline", a / b; print "" }'
-        echo "$machines $now $best" >>"$work/rounds"
-    done
+        awk -v n="$machines" -v m="$mode" -v a="$now" -v b="$best" \
+            'BEGIN { printf "== rewind, %s, %d machine(s): %s inputs/s", m, n, a; if (b > 0) printf ", %.1f times the baseline", a / b; print "" }'
+        echo "$machines $now $best $mode" >>"$work/rounds"
+    done; done
 done
 
 # The spread over the rounds: lowest, median and highest.
 echo "== all rounds: lowest, median, highest"
-for machines in ${MACHINES-1 4}; do
-    for what in "rewind, $machines machine(s), inputs/s:\$2" "baseline beside it, inputs/s:\$3" "ratio:\$2/\$3"; do
-        awk -v n="$machines" "\$1 == n && \$3 > 0 { print ${what##*:} }" "$work/rounds" | sort -g |
+for machines in ${MACHINES-1 4}; do for mode in ${MODES-release}; do
+    whats=("rewind, $mode, $machines machine(s), inputs/s:\$2")
+    # With no baseline (STOCK="") there is no ratio.
+    [ -z "${STOCK-2/8 8/28}" ] || whats+=("baseline beside it, inputs/s:\$3" "ratio:\$2/\$3")
+    for what in "${whats[@]}"; do
+        awk -v n="$machines" -v m="$mode" "\$1 == n && \$4 == m { print ${what##*:} }" "$work/rounds" | sort -g |
             awk -v what="${what%:*}" '{ v[NR] = $1 } END { if (NR) printf "%s: %.1f %.1f %.1f\n", what, v[1], v[int((NR + 1) / 2)], v[NR] }'
     done
-done
+done; done

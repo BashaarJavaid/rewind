@@ -4,6 +4,7 @@
 mod cycle;
 mod devices;
 mod idle;
+mod kept;
 mod memory;
 mod refusals;
 mod standalone;
@@ -27,6 +28,9 @@ enum Flags {
     /// Rewind the machine of a VMM that runs already, by its private socket.
     Attach {
         orders: PathBuf,
+        /// As for a machine of its own.
+        #[arg(long)]
+        copy_back: bool,
         #[command(flatten)]
         working: working::Working,
     },
@@ -66,6 +70,12 @@ enum Machine {
         #[command(flatten)]
         files: standalone::Files,
     },
+    /// What pages that are copied back mean for all else that is done with a
+    /// machine and its memory.
+    Kept {
+        #[command(flatten)]
+        files: standalone::Files,
+    },
     /// Have a rewind fail part way.
     Torn {
         #[command(flatten)]
@@ -98,10 +108,16 @@ async fn main() {
         Flags::Machine(Machine::Refusals { files }) => refusals::run(&files).await,
         Flags::Machine(Machine::Suite { files }) => suite(&files).await,
         Flags::Machine(Machine::PutAway { files }) => refusals::put_away(&files).await,
+        Flags::Machine(Machine::Kept { files }) => kept::run(&files).await,
         Flags::Machine(Machine::Torn { files }) => refusals::torn(&files).await,
-        Flags::Attach { orders, working } => {
+        Flags::Attach {
+            orders,
+            copy_back,
+            working,
+        } => {
             let mut client = working::attached(orders).await;
-            let (tally, ended) = working::rewinds(&mut client, &working, working.seed).await;
+            let (tally, ended) =
+                working::rewinds(&mut client, &working, copy_back, working.seed).await;
             working::told(tally, &ended, &working)
         }
         Flags::Machine(Machine::Idle { files, seconds }) => {

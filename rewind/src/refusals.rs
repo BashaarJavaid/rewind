@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use virtax_host_module::{Control, MemoryLayerName};
 use virtax_machine::{Bytes, HostFile};
+use virtax_vmm::proto::saved::Queue;
 use virtax_vmm::*;
 
 use crate::standalone::{Files, Odd, Standalone, net};
@@ -127,6 +128,7 @@ pub async fn run(files: &Files) -> bool {
 
     processor(&mut told, files).await;
     deep(&mut told, files).await;
+    came_back(&mut told, files).await;
 
     // One machine for what does not spoil its mark.
     let mut machine = Standalone::boot(files).await;
@@ -315,6 +317,67 @@ async fn processor(told: &mut Told, files: &Files) {
     let said = rewind(&mut machine, None).await;
     let wanted = format!("{UNCHANGED}the MSR 0x1d");
     told.check("last branches recorded", &wanted, &said);
+    machine.end().await;
+}
+
+/// The queue of the machine's disk: where it is and where it stands.
+async fn queue(machine: &mut Standalone) -> Queue {
+    let client = &mut machine.client;
+    let paused = client.pause(PauseRequest::default()).await;
+    paused.expect("it is paused");
+    let state = client.save(SaveRequest::default()).await;
+    let state = saved::decode(&state.expect("it is saved").into_inner().bytes);
+    let resumed = client.resume(ResumeRequest::default()).await;
+    resumed.expect("it runs on");
+    let mut devices = state.expect("its state").devices.into_iter();
+    let disk = devices.find(|device| device.name == "root");
+    let transport = disk.and_then(|disk| disk.transport);
+    transport.expect("the disk").queues.remove(0)
+}
+
+/// A disk used since the mark whose queue is again where it was, which its
+/// state does not tell: a position has 16 bits, and a disk that is reset
+/// begins again at 0.
+async fn came_back(told: &mut Told, files: &Files) {
+    const ROUND: u32 = 1 << 16;
+    let wanted = format!("{UNCHANGED}the machine used its disk");
+    let same = |same: bool| if same { "the mark's" } else { "another" };
+
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    told.check("(a disk to go round)", "marked", &mark(&mut machine).await);
+    let then = queue(&mut machine).await;
+    let said = rewind(&mut machine, None).await;
+    told.check("(not used yet)", "rewound", &said);
+    for rounds in 1..=2 {
+        let read = format!("/tmp/rewind-work read /dev/vda {ROUND}");
+        let read = machine.run(&format!("round{rounds}"), &read).await;
+        let now = queue(&mut machine).await;
+        let what = format!("(where its queue is, after {read})");
+        told.check(&what, "the mark's", same(now == then));
+        let said = rewind(&mut machine, None).await;
+        let what = format!("a disk used {} times since", rounds * ROUND);
+        told.check(&what, &wanted, &said);
+    }
+    machine.end().await;
+
+    // With the driver new to the disk, that has had one request, which it is
+    // given again when it is reset and started on the same ring. The root is
+    // gone with the driver's first: nothing on it can be read from then on.
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let device = machine
+        .run("anew", "cd /sys/bus/virtio/drivers/virtio_blk; for d in virtio*; do echo $d > unbind; echo $d > bind; cd -P $d/..; pwd; done")
+        .await;
+    told.check("(a disk to be reset)", "marked", &mark(&mut machine).await);
+    let then = queue(&mut machine).await;
+    let reset = format!("/tmp/rewind-work reset {device}");
+    let reset = machine.run("reset", &reset).await;
+    println!("  {device}: {reset}");
+    let back = queue(&mut machine).await == then;
+    told.check("(where its queue is, reset)", "the mark's", same(back));
+    let said = rewind(&mut machine, None).await;
+    told.check("a disk used and reset since", &wanted, &said);
     machine.end().await;
 }
 

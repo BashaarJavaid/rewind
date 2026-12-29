@@ -11,6 +11,8 @@
 //!   work listen   takes one stream from the host and says nothing, until it ends
 //!   work msr INDEX FLIP    flips bits of an MSR, both in hexadecimal
 //!   work spoil DEVICE      starts a virtio device nobody drives on a queue outside memory
+//!   work reset DEVICE      resets a virtio device and starts it as its driver had, which does not know
+//!   work read DISK TIMES   reads the first sector of a disk, each time by a request of its own
 
 use std::arch::asm;
 use std::ffi::{c_int, c_long, c_uint, c_ulong, c_void};
@@ -218,6 +220,66 @@ fn spoil(device: &str) {
     }
 }
 
+/// Resets a device of one queue and starts it again as it was, by the layout
+/// `spoil` goes by. It begins its ring at 0, so it is asked again for all that
+/// its driver had put there.
+fn reset(device: &str) {
+    use std::os::fd::AsRawFd;
+    let mut options = std::fs::File::options();
+    let bar = options.read(true).write(true);
+    let bar = bar.open(format!("{device}/resource0")).expect("the BAR");
+    unsafe {
+        let at = mmap(std::ptr::null_mut(), 0x4000, 3, 1, bar.as_raw_fd(), 0);
+        assert_ne!(at.addr() as isize, -1, "it is mapped");
+        let status = at.byte_add(20).cast::<u8>();
+        let half = |from| at.byte_add(from).cast::<u16>();
+        let word = |from| at.byte_add(from).cast::<u32>();
+        let selects = [0, 8].map(|from| (word(from), word(from).read_volatile()));
+        let features = [0, 1].map(|select| {
+            word(8).write_volatile(select);
+            (select, word(12).read_volatile())
+        });
+        half(22).write_volatile(0);
+        let halves = [16, 24, 26].map(|from| (half(from), half(from).read_volatile()));
+        let rings = [32, 36, 40, 44, 48, 52].map(|from| (word(from), word(from).read_volatile()));
+        status.write_volatile(0);
+        status.write_volatile(1 | 2);
+        for (select, value) in features {
+            word(8).write_volatile(select);
+            word(12).write_volatile(value);
+        }
+        status.write_volatile(1 | 2 | 8);
+        halves
+            .iter()
+            .for_each(|(at, value)| at.write_volatile(*value));
+        rings
+            .iter()
+            .for_each(|(at, value)| at.write_volatile(*value));
+        half(28).write_volatile(1);
+        selects
+            .iter()
+            .for_each(|(at, value)| at.write_volatile(*value));
+        status.write_volatile(1 | 2 | 8 | 4);
+        half(0x3000).write_volatile(0);
+        println!("status {:#x}", status.read_volatile());
+    }
+}
+
+fn read_disk(disk: &str, times: &str) {
+    use std::os::unix::fs::{FileExt, OpenOptionsExt};
+    #[repr(align(4096))]
+    struct Sector([u8; 512]);
+    const O_DIRECT: c_int = 0x4000;
+    let mut options = std::fs::File::options();
+    let disk = options.read(true).custom_flags(O_DIRECT).open(disk);
+    let (disk, mut sector) = (disk.expect("the disk"), Sector([0; 512]));
+    let times = times.parse::<u32>().expect("TIMES");
+    for _ in 0..times {
+        disk.read_exact_at(&mut sector.0, 0).expect("it is read");
+    }
+    println!("{times} reads");
+}
+
 fn main() {
     let word = |at| std::env::args().nth(at).expect("another word");
     match std::env::args().nth(1).as_deref() {
@@ -228,6 +290,8 @@ fn main() {
         Some("listen") => hold(),
         Some("msr") => msr(&word(2), &word(3)),
         Some("spoil") => spoil(&word(2)),
-        _ => panic!("work timer|alloc|chat|poke|listen|msr|spoil"),
+        Some("reset") => reset(&word(2)),
+        Some("read") => read_disk(&word(2), &word(3)),
+        _ => panic!("work timer|alloc|chat|poke|listen|msr|spoil|reset|read"),
     }
 }

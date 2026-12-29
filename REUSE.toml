@@ -20,6 +20,7 @@ path = [
   "patches/0003-rewind-test-controls.patch",
   "patches/0004-rewind-copy-back.patch",
   "patches/0005-intel-segments.patch",
+  "patches/0006-disk-use-count.patch",
   "patches/0010-harness-port.patch",
   "patches/0022-module-release-test.patch",
   "patches/0040-worker-mark-and-rewind.patch",

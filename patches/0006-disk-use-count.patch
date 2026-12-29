@@ -1,0 +1,355 @@
+A disk that was used since the mark is told by a count that does not come back.
+
+A rewind puts memory back and no disk, so one is refused when the machine used a
+disk since the mark. That was told by where the disk's queues stand, which is
+not enough:
+
+- A position has 16 bits (virtio 1.2, 2.7.6): after 65,536 requests, or a
+  multiple of that, the queue stands where it stood.
+- A disk that the machine resets begins again at 0, and its queue may be put at
+  the same address: it then stands where it stood after as many requests.
+
+The rewind went ahead, with the memory of the mark and the disk of now.
+
+- For a disk of the storage server, the region of requests in flight tells. The
+  server hands it out and the VMM holds it (vhost-user's INFLIGHT_SHMFD). The
+  server writes the number of each request it takes there, of 64 bits and from 1
+  on, and leaves it there once it answered. A mark lets go of the region, so the
+  device goes on with a new one, all zeroes: any number in it is a request since
+  the mark. The VMM only reads it. The storage server is as it was.
+- For a disk the VMM serves from a file itself, its queue's thread says so.
+- A disk that was reset since the mark counts as used, and so does one whose
+  storage server gave no region or did not take it up.
+
+What was refused before still is, and by the same words. A mark that is refused
+changes none of this for the mark before.
+
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/vmm/src/vm/pci.rs b/worker/vmm/src/vm/pci.rs
+index 57090d3..6bf9a55 100644
+--- a/worker/vmm/src/vm/pci.rs
++++ b/worker/vmm/src/vm/pci.rs
+@@ -43,6 +43,12 @@ pub trait Function: Send {
+     fn rewind(&mut self, _device: &saved::Device) -> anyhow::Result<()> {
+         anyhow::bail!("{} cannot be rewound", self.label().name)
+     }
++    /// The quieted machine is marked as it is.
++    fn mark(&mut self) {}
++    /// Whether the quieted function is a disk that was used since the mark.
++    fn used(&self) -> bool {
++        false
++    }
+     /// What of the quieted function is not at rest, and so could not be put
+     /// back to a mark taken now.
+     fn restless(&self) -> Option<String> {
+@@ -592,6 +598,18 @@ impl Root {
+         Ok(())
+     }
+ 
++    /// The quieted machine is marked as it is.
++    pub fn mark(&mut self) {
++        self.functions().for_each(|function| function.mark());
++    }
++
++    /// The name of a disk that was used since the mark.
++    pub fn used(&self) -> Option<&str> {
++        let mut functions = self.functions.iter().flatten();
++        let disk = functions.find(|function| function.used())?;
++        Some(&disk.label().name)
++    }
++
+     /// What of the quieted functions is not at rest.
+     pub fn restless(&self) -> Option<String> {
+         self.functions
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index b8b1990..1e3ae82 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -302,10 +302,16 @@ fn moved(then: &[saved::Device], now: &[saved::Device]) -> Option<String> {
+         if then.device_config != now.device_config {
+             return Some(format!("the size of {name} changed since the mark"));
+         }
+-        (then != now).then(|| format!("the machine used its disk {name} since the mark, and what is on a disk is not put back"))
++        (then != now).then(|| used(name))
+     })
+ }
+ 
++fn used(disk: &str) -> String {
++    format!(
++        "the machine used its disk {disk} since the mark, and what is on a disk is not put back"
++    )
++}
++
+ /// A name for a layer that no other layer has, on any host, at any time. The
+ /// cluster knows memory by the names of its layers: a worker does not save
+ /// one whose name the pool has (`save` in worker/bin/src/work.rs), and a
+@@ -613,6 +619,7 @@ impl Vm {
+         let processor = state.processors.first().context("no processor")?;
+         let (msrs, clocks, control, region) = self.standing(processor)?;
+         control.freeze(&region.region, &own)??;
++        lock(&self.root).mark();
+         let marked = Marked {
+             state,
+             msrs,
+@@ -714,6 +721,10 @@ impl Vm {
+             if let Some(why) = moved(&marked.state.devices, &root.saved()?) {
+                 anyhow::bail!(why);
+             }
++            // Also when its queues stand where they stood.
++            if let Some(disk) = root.used() {
++                anyhow::bail!(used(disk));
++            }
+             anyhow::ensure!(
+                 root.lost().is_empty(),
+                 "a disk of the machine lost its storage server"
+diff --git a/worker/vmm/src/vm/virtio/block.rs b/worker/vmm/src/vm/virtio/block.rs
+index fba8ebe..c429de0 100644
+--- a/worker/vmm/src/vm/virtio/block.rs
++++ b/worker/vmm/src/vm/virtio/block.rs
+@@ -1,6 +1,7 @@
+ use std::fs::File;
+ use std::os::fd::AsRawFd;
+ use std::sync::Arc;
++use std::sync::atomic::{AtomicBool, Ordering};
+ use std::thread::JoinHandle;
+ 
+ use virtax_machine::BlockName;
+@@ -61,6 +62,8 @@ pub struct Block {
+     sectors: u64,
+     queues: u16,
+     workers: Vec<Worker>,
++    /// Whether a request was taken since the machine was marked.
++    used: Arc<AtomicBool>,
+ }
+ 
+ impl Block {
+@@ -76,6 +79,7 @@ impl Block {
+             sectors,
+             queues: queues.max(1),
+             workers: Vec::new(),
++            used: Arc::default(),
+         })
+     }
+ }
+@@ -130,6 +134,7 @@ impl Backend for Block {
+                 id: self.id,
+                 stop: stop.clone(),
+                 active,
++                used: self.used.clone(),
+             };
+             let thread = std::thread::Builder::new()
+                 .name("virtax-block".into())
+@@ -158,6 +163,14 @@ impl Backend for Block {
+         Ok(positions)
+     }
+ 
++    fn mark(&mut self) {
++        self.used.store(false, Ordering::Relaxed);
++    }
++
++    fn used(&self) -> bool {
++        self.used.load(Ordering::Relaxed)
++    }
++
+     fn reset(&mut self) -> Ending {
+         let mut ending = Ending::default();
+         for worker in self.workers.drain(..) {
+@@ -181,6 +194,7 @@ struct Serving {
+     id: [u8; ID_BYTES],
+     stop: Stop,
+     active: Active,
++    used: Arc<AtomicBool>,
+ }
+ 
+ impl Serving {
+@@ -233,6 +247,7 @@ impl Serving {
+             }
+             let mut pass = ring::Pass::new(&self.stop);
+             while let Some(chain) = pass.next(queue, memory) {
++                self.used.store(true, Ordering::Relaxed);
+                 let head = chain.head_index();
+                 let Some(descriptors) = ring::parts(chain, queue.size()) else {
+                     ring::wrong(
+diff --git a/worker/vmm/src/vm/virtio/mod.rs b/worker/vmm/src/vm/virtio/mod.rs
+index 22d27e7..06bb4d7 100644
+--- a/worker/vmm/src/vm/virtio/mod.rs
++++ b/worker/vmm/src/vm/virtio/mod.rs
+@@ -201,6 +201,15 @@ pub trait Backend: Send {
+     fn restless(&self) -> Option<&'static str> {
+         None
+     }
++    /// The quieted machine is marked: what the device was asked is told apart
++    /// from here on.
++    fn mark(&mut self) {}
++    /// Whether the quieted device was asked for anything since the mark, or
++    /// cannot tell. Where its queues stand does not say: a position has 16
++    /// bits and comes back to what it was.
++    fn used(&self) -> bool {
++        true
++    }
+     /// Whether the device answers what its driver puts in `queue` as soon as
+     /// it can, rather than keep it to fill later.
+     fn answers(&self, _queue: usize) -> bool {
+@@ -324,6 +333,8 @@ pub struct Transport {
+     /// Whether the device needs a reset because its driver set DRIVER_OK
+     /// again without one: its status is restored as it is.
+     started_again: bool,
++    /// Whether the device was there at the last mark and not reset since.
++    marked: bool,
+ }
+ 
+ /// Whether a driver's `queue` can be handed to its device: inside the
+@@ -461,6 +472,7 @@ impl Transport {
+             ending: Ending::default(),
+             begun: false,
+             started_again: false,
++            marked: false,
+         })
+     }
+ 
+@@ -743,6 +755,7 @@ impl Transport {
+         self.status = 0;
+         self.begun = false;
+         self.started_again = false;
++        self.marked = false;
+         self.driver_features = 0;
+         self.device_feature_select = 0;
+         self.driver_feature_select = 0;
+@@ -946,6 +959,14 @@ impl Transport {
+         Ok(())
+     }
+ 
++    /// Whether the quieted device is a disk that was used since the mark. One
++    /// that was reset counts as used: its queues begin again at 0, and what
++    /// it was asked before is not known.
++    pub fn used(&self) -> bool {
++        self.label.kind == saved::Kind::Block
++            && (!self.marked || self.running() && self.backend.used())
++    }
++
+     /// What of the quieted device is not at rest: a request it did not answer
+     /// yet, or something under way besides its queues.
+     pub fn restless(&self) -> Option<String> {
+@@ -1224,6 +1245,15 @@ impl Function for Transport {
+         Self::rewind(self, device)
+     }
+ 
++    fn mark(&mut self) {
++        self.marked = true;
++        self.backend.mark();
++    }
++
++    fn used(&self) -> bool {
++        Self::used(self)
++    }
++
+     fn restless(&self) -> Option<String> {
+         Self::restless(self)
+     }
+diff --git a/worker/vmm/src/vm/virtio/vhost_user.rs b/worker/vmm/src/vm/virtio/vhost_user.rs
+index 12d6be7..0552c6f 100644
+--- a/worker/vmm/src/vm/virtio/vhost_user.rs
++++ b/worker/vmm/src/vm/virtio/vhost_user.rs
+@@ -1,5 +1,6 @@
+ use std::net::Shutdown;
+ use std::os::fd::{AsRawFd, BorrowedFd};
++use std::os::unix::fs::FileExt;
+ use std::os::unix::net::UnixStream;
+ use std::path::Path;
+ use std::sync::atomic::{AtomicBool, Ordering};
+@@ -236,7 +237,7 @@ struct Link {
+ }
+ 
+ /// The region a storage server keeps a block's requests in flight in,
+-/// given by the server and held by the vmm, never read or written by it,
++/// given by the server and held by the vmm, never written by it,
+ /// so that it outlives the server: each later session of the device is
+ /// given it again, and does again exactly what it marks.
+ struct Region {
+@@ -244,6 +245,26 @@ struct Region {
+     file: std::fs::File,
+ }
+ 
++impl Region {
++    /// Whether the storage server took any request since the region was new:
++    /// it writes the request's number, of 64 bits and from 1 on, into the
++    /// entry of its first descriptor, and leaves it there when it answered
++    /// (worker/storage/src/vhost/inflight.rs, which has the layout too). A
++    /// region of version 0 was not taken up, and does not tell.
++    fn used(&self) -> anyhow::Result<bool> {
++        let mut bytes = vec![0; usize::try_from(self.description.mmap_size)?];
++        let at = self.description.mmap_offset;
++        self.file.read_exact_at(&mut bytes, at)?;
++        let queues = usize::from(self.description.num_queues).max(1);
++        let mut queues = bytes.chunks_exact((bytes.len() / queues).max(1));
++        Ok(queues.any(|queue| {
++            let (header, entries) = queue.split_at(16);
++            let (entries, _) = entries.as_chunks::<16>();
++            header[8..10] == [0; 2] || entries.iter().any(|entry| entry[8..] != [0; 8])
++        }))
++    }
++}
++
+ impl Link {
+     fn open(stream: UnixStream, volume: VolumeName, cpus: u16) -> anyhow::Result<Self> {
+         let watched = stream.try_clone()?;
+@@ -479,7 +500,8 @@ struct Started {
+ 
+ pub struct VhostUserBlock {
+     link: Option<Link>,
+-    /// Kept from the device's first start in this vmm until it resets.
++    /// Kept from the device's first start in this vmm until it resets or its
++    /// machine is marked.
+     region: Option<Region>,
+     /// Set when a stop was given up on: refused again until a new session.
+     in_flight: Option<InFlight>,
+@@ -888,6 +910,18 @@ impl Backend for VhostUserBlock {
+         }
+     }
+ 
++    /// The next start asks for a new region, as one after a reset does: no
++    /// request is in flight in a machine that is marked.
++    fn mark(&mut self) {
++        self.region = None;
++    }
++
++    /// Without a region there is nothing to tell by.
++    fn used(&self) -> bool {
++        let used = self.region.as_ref().map(Region::used);
++        !matches!(used, Some(Ok(false)))
++    }
++
+     /// Stops the queues; the machine reset the device, so what the storage
+     /// server kept in flight for it is let go: its next start asks for a
+     /// new region. The storage server is asked to stop, and what it still
+@@ -1113,6 +1147,27 @@ mod tests {
+         assert_eq!(shown.capacity(), 6144);
+     }
+ 
++    #[test]
++    fn a_region_tells_of_a_request_however_many_there_were_and_not_of_none() {
++        let file = vmm_sys_util::tempfile::TempFile::new().unwrap().into_file();
++        file.set_len(2 * 4160).unwrap();
++        let description = VhostUserInflight::new(2 * 4160, 0, 2, 256);
++        let region = Region { description, file };
++        assert!(region.used().unwrap(), "not taken up, it does not tell");
++        for queue in [0, 4160] {
++            region.file.write_all_at(&[1], queue + 8).unwrap();
++            region.file.write_all_at(&[7], queue + 14).unwrap();
++        }
++        assert!(!region.used().unwrap(), "where a ring stands is no request");
++        // The 65,536th, answered, in the last entry of the second queue.
++        let number = 4160 + 16 + 255 * 16 + 8;
++        region
++            .file
++            .write_all_at(&65536u64.to_le_bytes(), number)
++            .unwrap();
++        assert!(region.used().unwrap());
++    }
++
+     const USED: u64 = 0x3000;
+ 
+     /// A block on a stub storage server whose ring 0 runs on `memory`, its

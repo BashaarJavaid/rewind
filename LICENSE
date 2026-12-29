@@ -15,7 +15,7 @@ NOTICE has the notices that go with them. REUSE.toml says the same for tools.
 2. Changes to Virtax's core: PolyForm Noncommercial 1.0.0 with the Virtax Small
    Company Exception
 
-   patches/0001 to 0005, 0010, 0022 and 0040, the part of 0041 that changes
+   patches/0001 to 0006, 0010, 0022 and 0040, the part of 0041 that changes
    control/bin/, and rewind/src/standalone.rs, which follows a test of
    Virtax's. This is source-available, not open source. Whoever passes any of it
    on has to pass on the terms, or their address, and the line that begins with

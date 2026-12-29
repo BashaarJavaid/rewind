@@ -25,6 +25,7 @@ Each part keeps the licence that Virtax's REUSE.toml gives the file it changes:
   patches/0003-rewind-test-controls.patch        core
   patches/0004-rewind-copy-back.patch            core
   patches/0005-intel-segments.patch              core
+  patches/0006-disk-use-count.patch              core
   patches/0010-harness-port.patch                core
   patches/0021-module-batched-release.patch      GPL-2.0-only
   patches/0022-module-release-test.patch         core

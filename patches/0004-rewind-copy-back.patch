@@ -61,7 +61,7 @@ index 9c6af49..536ad7c 100644
  
  // What each step of a rewind took, in microseconds.
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
-index d6300a6..4a1761c 100644
+index b2f04ee..24bc657 100644
 --- a/worker/vmm/src/vm/arch/x86_64/live.rs
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
 @@ -49,6 +49,7 @@ const VM_CR: u32 = 0xc001_0114;

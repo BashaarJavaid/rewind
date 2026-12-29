@@ -1,0 +1,87 @@
+The special registers are written back once before a mark reads them.
+
+On Intel, KVM sets the "accessed" bit of CS, DS, ES, FS, GS, SS and TR each
+time the special registers are set (`__vmx_set_segment`, vmx.c:3827 in Linux
+7.0). VM entry wants that bit set in every data segment that can be used, so
+there it changes nothing. In an unusable one, such as DS with a null selector in
+64-bit mode, the processor may save anything (Intel SDM vol. 3C, 30.3.2), and
+saved 0: a mark read 0, and every rewind left 1.
+
+- A mark now has KVM set what it just read, and reads it again. What it then
+  keeps and hashes is what the machine runs on with, and what each rewind sets.
+- A mark is refused when that changed anything but the bit named above, in an
+  unusable DS, ES, FS, GS or SS. The oracle is as before and leaves out nothing.
+- On AMD, KVM sets the segments as they were given, and nothing changes.
+
+In builds with the feature `testing`, VIRTAX_VMM_TEST_REWIND_SKIPS=segments has
+the mark leave this out: on Intel the oracle must then tell `cpu`.
+
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
+index 24bc657..7009094 100644
+--- a/worker/vmm/src/vm/arch/x86_64/live.rs
++++ b/worker/vmm/src/vm/arch/x86_64/live.rs
+@@ -182,6 +182,33 @@ pub fn restore_msrs_live(
+     set_msrs(vcpu, &changed)
+ }
+ 
++/// Has KVM set the special registers to what they are, for a mark to read
++/// them as every rewind will leave them: on Intel, KVM sets the "accessed" bit
++/// of a segment whenever it is set (`__vmx_set_segment` in vmx.c), and the
++/// processor may have saved an unusable one without. Fails when anything else
++/// of them changed, as a rewind could not put that back.
++pub fn set_as_read(vcpu: &VcpuFd) -> anyhow::Result<()> {
++    let mut then = vcpu.get_sregs()?;
++    vcpu.set_sregs(&then)?;
++    let now = vcpu.get_sregs()?;
++    for (then, now) in [
++        (&mut then.ds, now.ds),
++        (&mut then.es, now.es),
++        (&mut then.fs, now.fs),
++        (&mut then.gs, now.gs),
++        (&mut then.ss, now.ss),
++    ] {
++        if then.unusable != 0 {
++            then.type_ |= now.type_ & 1;
++        }
++    }
++    anyhow::ensure!(
++        then == now,
++        "KVM does not take the processor's special registers back as they read"
++    );
++    Ok(())
++}
++
+ /// Has the processor drop every translation it keeps before it next runs, as
+ /// a page table that was written back in place needs. Memory that is unmapped
+ /// has KVM do so (the notifier's flush in kvm_main.c); a write does not, and
+diff --git a/worker/vmm/src/vm/arch/x86_64/mod.rs b/worker/vmm/src/vm/arch/x86_64/mod.rs
+index adecf56..c436777 100644
+--- a/worker/vmm/src/vm/arch/x86_64/mod.rs
++++ b/worker/vmm/src/vm/arch/x86_64/mod.rs
+@@ -23,7 +23,7 @@ pub use layout::{COMEBACK, GENERATION, Stretch, ram};
+ pub use legacy::Clock;
+ pub use live::{
+     Clocks, all_msrs, drop_translations, restore_chips_live, restore_msrs_live,
+-    restore_processor_live, returnable, runs_on, same_msrs, unfit,
++    restore_processor_live, returnable, runs_on, same_msrs, set_as_read, unfit,
+ };
+ pub use shown::{NotShown, Shown};
+ pub use state::{
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index a96c765..b8b1990 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -606,6 +606,9 @@ impl Vm {
+     /// freezes the memory: a failure leaves an earlier mark whole.
+     fn marked(&self, own: MemoryLayerName) -> anyhow::Result<(Marked, u64)> {
+         self.settle()?;
++        if !skips("segments") {
++            arch::set_as_read(&lock(&self.processors.vcpus()[0]))?;
++        }
+         let state = self.save()?;
+         let processor = state.processors.first().context("no processor")?;
+         let (msrs, clocks, control, region) = self.standing(processor)?;

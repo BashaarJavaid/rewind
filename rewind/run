@@ -11,6 +11,8 @@
 # COPY_BACK=1 has the rewinds copy the pages written again and again back in place.
 # VMM=FILE runs a VMM built before. SKIP=CLASS has a build for tests leave that class out of its rewinds:
 # memory, page, cpu, chips, clock, tsc, devices, msix, vsock, legacy; and kept, stale, tlb of what COPY_BACK=1 does.
+# PIN=1 keeps the VMM and its machine on one processor of the host. The count of flushes needs that on Intel, where KVM
+# also flushes, and counts it, when a machine's processor is loaded on another one (vmx_vcpu_load_vmcs in vmx.c).
 # Needs the host module loaded, an installed Virtax (its guest kernel, or KERNEL=FILE) and FILES (~/virtax-try), made by
 # `worker/vmm/try/guest`.
 set -euo pipefail
@@ -48,7 +50,7 @@ for program in loop work; do
     debugfs -w -R "sif rewind-$program mode 0100755" "$root" 2>/dev/null
 done
 # In a network of its own, where the tap that some machines are refused for reaches nothing.
-sudo env TMPDIR="$TMPDIR" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" unshare --net sh -c \
+${PIN:+taskset -c $(($(nproc) - 1))} sudo env TMPDIR="$TMPDIR" VIRTAX_VMM_TEST_REWIND_SKIPS="${SKIP:-}" unshare --net sh -c \
     'ip tuntap add rewind-tap0 mode tap vnet_hdr && ip link set rewind-tap0 up && exec "$@"' sh \
     "$tool" "$command" --vmm "$root.vmm" --kernel "${KERNEL:-$guest/bzImage}" --firmware "$guest/firmware.fd" \
     ${ASSETS---assets "$guest/assets"} --root "$root" ${COPY_BACK:+--copy-back} "$@"

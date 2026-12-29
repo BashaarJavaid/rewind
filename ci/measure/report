@@ -318,12 +318,13 @@ def exact(logs):
             if not runs:
                 row.append("")
                 continue
+            passed = all(run["result"] == "PASS" for run in runs)
             looked = sum(int(run["of"]) for run in runs)
             seen = f", {sum(int(run['exact']) for run in runs):,} of {looked:,} exact" if looked else ""
             if suite.startswith("control"):
                 # Rewinds that leave something out: here "exact" is not what is wanted.
-                seen = ", each told"
-            row.append(("PASS" if all(run["result"] == "PASS" for run in runs) else "FAIL") + seen)
+                seen = ", each told" if passed else ", not each told"
+            row.append(("PASS" if passed else "FAIL") + seen)
         rows.append(row)
     return table(["Suite", "Release", "Copy-back"], rows) + "\n\n" + "\n\n".join(source(one) for one in some)
 

@@ -4,7 +4,7 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 
 **Read this first**
 
-- **Two hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote: an Amazon EC2 c6a.metal, rented for these runs from 2026-12-28 to 2026-12-29 UTC.
+- **Three hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote: an Amazon EC2 c6a.metal, rented for these runs from 2026-12-28 to 2026-12-29 UTC. Both have AMD processors. The third, a nested *Intel* host, is for exactness only ([section 12](#12-on-an-intel-host-nested)). One check in section 3 is from another nested host, and says so.
 - **A run** is one start of the tool. "Median (lowest to highest)" is over at least five runs, and a run's own number is the median of all rewinds in it, unless the table says otherwise.
 - **A clean run:** the host took less than half a processor for anything else before it, nothing was built beside it, and the host of the host kept no more than 2% of the processors' time. Runs that were not clean are counted and left out.
 - **The machine** is always one processor and 1 GiB, with no network device. "Ours" is Virtax v0.1.21 with `patches/`; "stock" is the release as installed, compared by sha256 before each run.
@@ -497,8 +497,57 @@ So this is no evidence that a state picked by the rule helps coverage on this ta
 - **Copy-back gains less when coverage steers** the Valkey campaign than on the fixed list of inputs, with one machine and, on bare metal, with four (section 3): the campaign finds inputs that write much and keeps them.
 - **Four machines are not four times one** on the nested host; on bare metal they are 3.7 to 3.8 times one on Valkey (section 3).
 - **`vx machine rewind` is mostly the command itself:** `vx machine get`, which does nothing to the machine, takes nearly as long (section 4).
-- **No guest on either host ever found a stale translation** when the TLB flush was left out (section 7). That the flush is needed there is read from the source of KVM, and that it happens from KVM's own counter; the table does not show a guest that breaks.
+- **On the two AMD hosts no guest ever found a stale translation** when the TLB flush was left out (section 7). On the Intel host one did (section 12).
 - **Numbers of different days differ**, by more than a tenth for the same loop on the same nested host. Compare within a table, not between them.
-- **Not run by `ci/measure`:** the suites for memory that was put away and for the patched host module; the module target's loop with coverage steering; Arm processors; guests with more than one processor. Intel was tried once, nested: the oracle found the processor not exact at its first look, so nothing from it is counted ([limits](README.md#limits)). The suite of marks at a random moment runs on 20 machines here, for the time.
+- **Not run by `ci/measure`:** the suites for memory that was put away and for the patched host module; the module target's loop with coverage steering; Arm processors; guests with more than one processor. Intel was run on one nested host only ([section 12](#12-on-an-intel-host-nested)). The suite of marks at a random moment runs on 20 machines here, for the time.
 - **Not run on bare metal at all:** the fuzzer's own check (`fuzz/bin/check`), the backtracking calls (`harness/amb`), the check of the page view (`view/run check`; only its cost was measured, section 6), points as corpus (`fuzz/points`), the campaigns (section 9), and the planted bugs and saved states (section 10).
 - **Runs of the fuzz loop are short**, 30 and 60 seconds, for the time as well. Section 9 has long ones. On bare metal, stock Virtax with 8 machines at a time slows down within 30 s, so the ratio to it depends on that length (section 3).
+
+## 12. On an Intel host, nested
+
+One cloud machine, rented for this on 2026-12-29 UTC and ended since, whose own processors are virtual. KVM there delivered interrupts through APICv. The build has [`patches/0005`](patches/0005-intel-segments.patch), with which a mark has KVM write the special registers back once before it reads them. Nothing here is about speed, and "exact" is what it is in section 1. No Intel host was tried on bare metal.
+
+**Without that patch** no rewind was exact: 0 of 50 in each mode, all told by the processor's hash alone. A build for tests that has the patch and leaves this one step out had 0 of 100, and the saved processor then differed from the mark's in four values: the "accessed" bit of DS, ES, FS and GS, which were unusable.
+
+**With it:**
+
+<!-- intel exact -->
+| Suite | Release | Copy-back |
+|---|---|---|
+| controls | FAIL, not each told | FAIL, not each told |
+| loop | PASS, 1,000 of 1,000 exact | PASS, 1,000 of 1,000 exact |
+| working | PASS, 1,000 of 1,000 exact | PASS, 1,000 of 1,000 exact |
+| marks at a random moment | PASS, 40 of 40 exact | PASS, 240 of 240 exact |
+| devices | PASS, 20 of 20 exact | PASS, 20 of 20 exact |
+| refusals | FAIL | FAIL |
+| torn | PASS | PASS |
+| after copy-back |  | PASS |
+
+*nested, Amazon EC2 c8i.4xlarge; Intel(R) Xeon(R) 6975P-C, 16 processors, 31GiB, kernel 7.0.0-1021-aws; 2026-12-29T02:04:40Z; `RUNS=5 ci/measure/exact controls release copy-back`*
+<!-- end -->
+
+Both FAIL lines are explained, and neither is counted as a pass:
+
+- **`controls`: 13 of the 14 were told in both modes,** each in the class of state that was left out. The one for the TLB was not. KVM on Intel also flushes when a machine's processor is loaded on another processor of the host, and counts that: without our flush it still counted one for each rewind. With all of it kept on one processor of the host the control was told, 5 times of 5 (below). It is now run like that everywhere ([`rewind/controls`](rewind/controls)), and so is a check that the flush is there. That change is from after the host was gone and was run on AMD only.
+- **`refusals`: 5 lines not as wanted, in both modes.** Three refusals could not be brought about: a guest ready to run machines of its own (EFER.SVME; two lines, at the mark and after it), a changed DE_CFG and recorded last branches. What the guest did for them did not take there, so there was nothing to refuse. The fifth line, a MISMATCH, follows from the first: the suite expects its second mark to be refused, here it was made, and it took the first one's place, so the machine was no longer put back to the first. Without that second mark the same line says exact, in both modes.
+
+The fuzzer's own check, `fuzz/bin/check`, passed in both modes: 100 of 100 rewinds exact after crashes, hangs and panics, and each of its controls told, three with release and five with copy-back.
+
+**A guest that breaks without the TLB flush.** The program of section 7, 1,000 rewinds in each row:
+
+<!-- intel tlb -->
+| Flush asked for | Runs on | Wait after the port, us | Rewinds done | KVM's flushes, second half | What the guest found |
+|---|---|---|---|---|---|
+| yes | any | 5000 | 1000 of 1000 | 1000 | no fault |
+| no | any | 5000 | 1000 of 1000 | 500 | no fault |
+| yes | one processor of the host | 5000 | 1000 of 1000 | 500 | no fault |
+| no | one processor of the host | 5000 | 1000 of 1000 | 0 | no fault |
+| yes | any | 100 | 1000 of 1000 | 1000 | no fault |
+| no | any | 100 | 1000 of 1000 | 500 | no fault |
+| yes | one processor of the host | 100 | 1000 of 1000 | 500 | no fault |
+| no | one processor of the host | 100 | 222 of 1000 | - | the guest found its memory torn: byte 0x3 |
+
+*nested, Amazon EC2 c8i.4xlarge; Intel(R) Xeon(R) 6975P-C, 16 processors, 31GiB, kernel 7.0.0-1021-aws; 2026-12-29T02:28:59Z; `RUNS=5 ci/measure/tlb 1000`*
+<!-- end -->
+
+The guest of the last row found something else than what it had written, and the flush is all that sets it apart from the row above it. So the two were run 5 times more in turn, with 2,000 rewinds each. **Without the flush the guest found its memory torn in 3 of 5 runs,** after 8, 272 and 1,193 rewinds; in the other two KVM's counter told, with 0 flushes in the last 1,000 rewinds. **With the flush no guest found a fault in 5 runs,** and KVM counted 1,000 flushes in the last 1,000 rewinds of each. On the two AMD hosts of section 7 no guest ever found one.

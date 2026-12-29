@@ -238,7 +238,7 @@ index 6794433..fcccd87 100644
          _request: Request<proto::SeenRequest>,
 diff --git a/worker/vmm/src/vm/arch/x86_64/live.rs b/worker/vmm/src/vm/arch/x86_64/live.rs
 new file mode 100644
-index 0000000..f2f0724
+index 0000000..8c6ab9a
 --- /dev/null
 +++ b/worker/vmm/src/vm/arch/x86_64/live.rs
 @@ -0,0 +1,428 @@
@@ -436,11 +436,11 @@ index 0000000..f2f0724
 +    unsafe { vcpu.set_xsave(&xsave) }?;
 +    vcpu.set_xcrs(&read(&saved.xcrs, "extended control registers")?)?;
 +    vcpu.set_debug_regs(&read(&saved.debug_regs, "debug registers")?)?;
-+    // Twice: KVM works the processor's priority (PPR) out before it counts
-+    // the interrupts in service that it was given (kvm_apic_set_state in
-+    // lapic.c), so after the first the register reads as if none were. It is
-+    // short-lived, as KVM works it out again before it next delivers one; the
-+    // second only has it read here as it did at the mark.
++    // Twice: KVM works the processor's priority (PPR) out from the count of
++    // interrupts in service that it had before the set, and only then takes
++    // the new one (kvm_apic_set_state in lapic.c): after the first, the PPR
++    // may not be the mark's. It is short-lived, as KVM works it out again
++    // before it next delivers one; the second only has it read as it did then.
 +    let lapic = read(&saved.lapic, "local APIC")?;
 +    vcpu.set_lapic(&lapic)?;
 +    vcpu.set_lapic(&lapic)?;

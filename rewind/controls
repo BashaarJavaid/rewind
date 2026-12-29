@@ -27,6 +27,6 @@ control devices devices devices --rounds 2
 export COPY_BACK=1
 control kept memory $loop
 control stale memory $loop
-control tlb tlb cycle --pages 100 --rewinds 200
+PIN=1 control tlb tlb cycle --pages 100 --rewinds 200
 [ $wrong = 0 ] && echo "every control was told"
 exit $wrong

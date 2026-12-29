@@ -1,6 +1,8 @@
 # How to run it
 
-You need an x86-64 host with an AMD processor, Ubuntu 24.04, Linux 6.17 or later, `/dev/kvm`, `sudo` without a password, and 32 GiB free. With less free than 20 GiB or 2% of the disk, whichever is more, [Virtax's storage server holds disk writes back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/storage/src/vhost/room.rs#L46-L57). Use a machine you can throw away: this installs Virtax and never takes it out, and the tests load machines of their own. No test machine has a network device.
+You need an x86-64 host, Ubuntu 24.04, Linux 6.17 or later, `/dev/kvm`, `sudo` without a password, and 32 GiB free. With less free than 20 GiB or 2% of the disk, whichever is more, [Virtax's storage server holds disk writes back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/storage/src/vhost/room.rs#L46-L57). Use a machine you can throw away: this installs Virtax and never takes it out, and the tests load machines of their own. No test machine has a network device.
+
+**Take an AMD processor if you can:** this page was followed, and Rewind measured, on AMD only. On Intel, rewinds were exact on one nested host, with [gaps](docs/DETAILS.md#limits): `rewind/check` says there that `refusals` failed, as three of them could not be brought about, and step 4 was not run.
 
 All of it takes about 1.5 hours, 2 with `rewind/check` in the other mode too, and 20 GiB of disk. The times here are guidance, not measurements: seen once, on a clean virtual machine with 8 processors. The host-module target in step 3, and nothing else, needs `docker`, usable without `sudo`.
 
@@ -24,10 +26,10 @@ vx disk wait "$(cat ~/boot.disk)"       # for the machines of steps 3 and 4
 **2. The proof**
 
 ```sh
-rewind/run cycle --pages 1000 --rewinds 1000 --hash     # one machine; wants "1000/1000 exact", on AMD; first builds for 3 minutes and prints nothing
+rewind/run cycle --pages 1000 --rewinds 1000 --hash     # one machine; wants "1000/1000 exact"; first builds for 3 minutes and prints nothing
 # The first control builds a VMM within its 300 s. A slower host may not manage, and says "NOT TOLD" for that alone: run it again.
 rewind/controls                                         # wants "every control was told"
-rewind/check                                            # all suites, expected to pass on AMD; 25 minutes, and each prints as it ends; COPY_BACK=1 for the other mode
+rewind/check                                            # all suites, expected to pass on AMD (on Intel `refusals` fails); 25 minutes, and each prints as it ends; COPY_BACK=1 for the other mode
 ```
 
 **3. The fuzz loop**

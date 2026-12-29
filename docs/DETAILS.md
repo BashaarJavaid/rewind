@@ -56,7 +56,7 @@ A rewind restores each row or refuses, but for the two that say otherwise: the b
 | Serial port, RTC index, PCI address | [`serial.rs:41`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/serial.rs#L41-L64) | [Restored](../patches/0002-mark-and-rewind.patch#L1644) |
 | Virtio-mem | [`virtio/mem.rs:88`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/virtio/mem.rs#L88-L94) | Refused if the memory was resized since |
 | Hotplug events not read yet | [`hotplug.rs:23`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/hotplug.rs#L23-L29) | Refused if changed since |
-| Disks | [`virtio/vhost_user.rs:657`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/virtio/vhost_user.rs#L647-L657): how far each queue got, as the storage server says when it is stopped. What is on a disk is the storage server's too | [Refused](../patches/0002-mark-and-rewind.patch#L1138) if a disk was asked for anything since, a read too. So what is on it is untouched |
+| Disks | [`virtio/vhost_user.rs:657`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/virtio/vhost_user.rs#L647-L657): how far each queue got, as the storage server says when it is stopped. What is on a disk is the storage server's too | [Refused](../patches/0002-mark-and-rewind.patch#L1138) if the position of a queue moved since, as each request, a read too, moves it by one. That misses a queue used a multiple of 65,536 times ([limits](#limits)). What is on a disk is never put back |
 | Net | [`virtio/net.rs:55`](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/virtio/net.rs#L55-L63) | Refused: what was sent cannot be taken back |
 
 ## The proof
@@ -99,7 +99,7 @@ The results, the same on both AMD hosts, bare metal and nested ([§1](../MEASURE
 <summary>All of the VMM's</summary>
 
 - **On a machine, at the mark (13):** two processors; a net; started by firmware; memory that is not the host module's; asynchronous page faults on; a processor timer that counts by itself; a TSC of another rate; a device that needs a reset; a kernel ready to run machines of its own (EFER.SVME); an open stream; a mark after a rewind; memory put away; a freeze that failed, by one mark too many.
-- **On a machine, at the rewind (11):** no mark; EFER.SVME set since; DE_CFG changed; a last-branch record changed; coverage asked for outside the memory; memory resized; a net plugged in; a disk used; memory frozen by a snapshot or a fork; a hotplug event not read yet; memory put away.
+- **On a machine, at the rewind (11):** no mark; EFER.SVME set since; DE_CFG changed; a last-branch record changed; coverage asked for outside the memory; memory resized; a net plugged in; a disk used (its queue position moved); memory frozen by a snapshot or a fork; a hotplug event not read yet; memory put away.
 - **In a unit test only (3):** a shadow stack; CR4.VMXE, which takes an Intel processor; vsock packets still owed to the machine.
 - **Never run (10):** [special registers that KVM does not take back as they read](../patches/0005-intel-segments.patch#L52), at the mark; a storage server lost, at the mark; the same at the rewind; a disk whose size changed; a device that has requests to answer for 100 ms; VM_CR changed; [the number of MSRs that can be read](../patches/0002-mark-and-rewind.patch#L334) changed; a host too busy, at the mark, to read its clocks within the window; memory that is not one region of the module's; [a host module of ABI 1](../patches/0002-mark-and-rewind.patch#L1046).
 
@@ -185,7 +185,7 @@ Not ours, and used as it is:
 - **Measured on AMD; on Intel, exact on one nested host.** The numbers are from two AMD EPYC hosts, one of them bare metal. On a Xeon 6975P-C with Linux 7.0, on 2026-12-29, the loop, a guest at work, machines marked at a random moment and the devices were all exact, in both modes ([§12](../MEASUREMENTS.md#12-on-an-intel-host-nested)). <!-- number: MEASUREMENTS.md §12, with it --> That takes [0005](../patches/0005-intel-segments.patch): KVM on Intel, when it runs unrestricted guests, [sets the "accessed" bit](https://github.com/torvalds/linux/blob/v7.0/arch/x86/kvm/vmx/vmx.c#L3816-L3828) of every segment but the LDT's each time they are set, and an unusable one can read without it. Without the patch no rewind there was exact.
 - **What is open on Intel.** 13 of the 14 controls were told as they stood. The one for the TLB was told only in runs with the machine kept on one processor; [`rewind/controls`](../rewind/controls) does that now, and that version, and the `flush` suite, were run on AMD only. Three refusals could not be brought about: a guest ready to run machines of its own (EFER.SVME), a changed DE_CFG and recorded last branches. So `rewind/check` says that `refusals` failed there. <!-- number: MEASUREMENTS.md §12, the text under the table --> `vx machine rewind` and the campaigns were not run on Intel, nor was anything on bare-metal Intel, and we claim no speed there. The last-branch stack and the SGX key hash are neither restored nor noticed there.
 - **0005 is newer than the numbers from the AMD hosts.** `rewind/check` passed with it in both modes on the nested AMD host, on 2026-12-29. On bare metal it was not run yet, and what it adds to the time of a mark was not measured; a new measurement is planned.
-- Refused as well: more than one vCPU, a machine that uses a shadow stack or is ready to run machines of its own, a processor timer that counts by itself, a TSC of another rate than the host's, a device that needs a reset, an open vsock stream, and, since the mark, resized memory, a device plugged in, a disk used, or a snapshot or fork. [The whole list](#the-proof) says which of these were run.
+- Refused as well: more than one vCPU, a machine that uses a shadow stack or is ready to run machines of its own, a processor timer that counts by itself, a TSC of another rate than the host's, a device that needs a reset, an open vsock stream, and, since the mark, resized memory, a device plugged in, a disk whose queue positions moved, or a snapshot or fork. [The whole list](#the-proof) says which of these were run.
 - **Not run on bare metal:** the fuzzer's campaigns, its own check (`fuzz/bin/check`), the planted bugs, and points as corpus; the backtracking calls; the check of the page view, whose cost alone was measured; the suites for memory that was put away and for the patched host module; the host-module target's loop with coverage steering. Arm was not run at all, and a machine with two processors only to see it refused.
 - AVIC was never run. It was off on our bare-metal host; Linux 6.18 [turns it on by default](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/svm/avic.c#L1182-L1184) on Zen 4 and later with x2AVIC.
 - Arm is not supported: the VMM answers a mark there with ["not on this processor"](../patches/0002-mark-and-rewind.patch#L219).
@@ -193,7 +193,7 @@ Not ours, and used as it is:
 **What does not come back**
 
 - Packets sent, characters printed on the console, and the host's time. The machine's own clocks do go back, but its CMOS clock answers with [the host's time](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/src/vm/arch/x86_64/legacy.rs#L145), so a program that reads that one can tell.
-- Disks. Any use of a disk after the mark refuses the rewind. Work has to be on tmpfs, and programs have to be loaded before the mark. A queue used exactly 65,536 times since the mark would look unused, as its positions have 16 bits.
+- Disks. Each request to a disk after the mark, a read too, moves the position of a queue, and a position that moved refuses the rewind. Work has to be on tmpfs, and programs have to be loaded before the mark. **What that misses:** a position has 16 bits, so a queue used exactly 65,536 times since the mark, or a multiple of it, looks unused. The rewind then goes ahead, and the machine's memory is of the mark while its disk is not. This is read from the code, not run.
 - It is not deterministic replay. The machine is at the same instant again; what happens next can differ.
 
 **What is not noticed**
@@ -220,12 +220,12 @@ Not ours, and used as it is:
 **`vx machine mark` and `rewind`**
 
 1. They need the patched worker, control node, VMM and `vx`, and an `oci` machine made with the label `rewind=true`. On an `efi` machine the label does nothing, and nothing says so until the mark is refused.
-2. Any use of a disk after the mark refuses the rewind.
+2. A disk whose queue positions moved after the mark refuses the rewind, with [the gap](#limits) named above.
 3. A running `vx machine exec` refuses the mark, and one begun after the mark is cut off by the rewind. A console survives, but what was typed on it after the mark and not read yet is lost.
 4. Once put back, a machine keeps that mark until it has a new VMM (stop and start, or hibernate and wake) or restarts from inside.
 5. A stop, a hibernation, a move, a restart from inside, a capture or a fork ends the mark. `vx machine get` does not show whether there is one.
 6. The worker stops marking at [48 layers](../patches/0040-worker-mark-and-rewind.patch#L514), so that a capture still has room. A machine started from a point with that many cannot be marked.
-7. What the guest's init was told since the mark, it is told again after the rewind, and each telling writes the machine's `files` again. If those lie on a disk that is a use of it, and the next rewind is refused. On a read-only root the telling fails, and nothing says so.
+7. What the guest's init was told since the mark, it is told again after the rewind, and each telling writes the machine's `files` again. If those lie on a disk that is a use of it, and the next rewind is refused, but for the same gap. On a read-only root the telling fails, and nothing says so.
 8. If the machine's command ends after the mark, the machine stops, and a rewind is refused. For a short time a rewind can still say "back" before the machine stops.
 9. Moves between workers were not run: each of our clusters had one host.
 10. Only the Rust SDK and `vx` have the calls. The Python and TypeScript SDKs do not.

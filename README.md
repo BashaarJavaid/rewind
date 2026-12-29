@@ -1,8 +1,45 @@
 # Rewind
 
-Rewind puts a **running** [Virtax](https://github.com/boxd-sh/virtax) machine back to an instant it was marked at, **in place**: the same VMM process and the same KVM virtual machine go on. When 1,000 consecutive pages were written since the mark, the same ones each time, that takes **981 us** in the median on bare metal (99th percentile 1,323 us), <!-- number: MEASUREMENTS.md §2 bare, 1,000 pages, copy-back, The call and its p99 --> on our standalone VMM, with no worker, in copy-back mode. The public command, `vx machine rewind`, uses release mode instead: with 1,156 pages to put back it holds the machine still for 4,348 us, and as a whole command it takes 10,068 us. <!-- number: MEASUREMENTS.md §4 bare, pages back, held still and the whole command, medians --> **Today: one virtual processor, x86-64 (measured on AMD; on Intel, exact on one nested host), no network device; any use of a disk since the mark refuses the rewind.**
+**Rewind puts a running [Virtax](https://github.com/boxd-sh/virtax) machine back to a marked instant, in place:** the same VMM process and the same KVM machine go on.
 
-Virtax v0.1.21 rolls back by [starting a new machine from an older point](https://github.com/boxd-sh/virtax/blob/v0.1.21/README.md?plain=1#L69), and its VMM has [no order that puts a running machine back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/proto/virtax/vmm/vmm.proto#L8-L29). Rewind adds one. The feature is in [`patches/`](patches/), and [`rewind/`](rewind/) holds its test suites. A coverage-guided fuzzer that rewinds after every input is its first use.
+It is for tests that all start from one state, for snapshot fuzzing, and for trying again from a known state.
+
+**981 us** in the median to put back 1,000 consecutive pages, the same ones written again each time (99th percentile 1,323 us): copy-back mode, our standalone VMM with no worker, AMD bare metal. <!-- number: MEASUREMENTS.md §2 bare, 1,000 pages, copy-back, The call and its p99 -->
+
+> **The product command is slower.** `vx machine rewind` uses release mode: with 1,156 pages to put back it holds the machine still for 4,348 us, and takes 10,068 us as a whole command. <!-- number: MEASUREMENTS.md §4 bare, pages back, held still and the whole command, medians -->
+>
+> **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when a disk's queue positions moved since the mark; that misses a disk whose positions [came back to the same value](docs/DETAILS.md#limits), after 65,536 requests.
+
+<!-- SLOT video: the link to the video goes here -->
+<!-- SLOT chart: the chart goes here -->
+
+```
+$ vx machine mark $M --hash
+The machine mch_fac4e849f980dfade9b3 is marked.
+$ vx machine rewind $M --hash
+The machine mch_fac4e849f980dfade9b3 is back at its mark: 2.2 MiB written since were put back, and it was held still 4.0 ms.
+```
+
+One run on a nested host. After each answer `--hash` prints five hashes, left out here: they were the same both times.
+
+```mermaid
+flowchart TD
+    cli["vx or the Rust SDK"] --> control["control node"]
+    control --> worker["worker"]
+    worker --> vmm["VMM, one process with one KVM machine"]
+    tests["test suites and fuzzer, with no worker"] --> vmm
+    vmm -->|mark| keep["read and keep processor, clocks, chips and devices"]
+    keep --> freeze["freeze the memory"]
+    vmm -->|rewind| check["refuse if something is seen that cannot be put back"]
+    check --> pages["set changed MSRs back, then release or copy back the pages written since"]
+    pages --> rest["set devices, chips, clocks and processor back"]
+    rest --> oracle["if asked, the oracle hashes the machine"]
+    freeze --> oracle
+    freeze --> layers["host module, frozen layers and one on top for new writes"]
+    pages --> layers
+```
+
+Virtax v0.1.21 rolls back by [starting a new machine from an older point](https://github.com/boxd-sh/virtax/blob/v0.1.21/README.md?plain=1#L69), and its VMM has [no order that puts a running machine back](https://github.com/boxd-sh/virtax/blob/v0.1.21/worker/vmm/proto/virtax/vmm/vmm.proto#L8-L29). Rewind adds one. The feature is in [`patches/`](patches/), and [`rewind/`](rewind/) holds its test suites. Its first use is a coverage-guided fuzzer.
 
 **More:** [how it works, and every limit](docs/DETAILS.md) · [how to run it](RUNNING.md) · [measurements](MEASUREMENTS.md)
 
@@ -14,7 +51,7 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 - machines marked at a random moment, and every device changed and put back: all exact;
 - 22 refusals, and a rewind that fails half way: passed.
 
-**What refuses.** A used disk, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
+**What refuses.** A disk whose queue positions moved, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
 
 **The negative controls.** An oracle that always says "equal" proves nothing. So a build for tests can leave one part out of every rewind, and the check fails unless that is told, in the right class. There are 14, and each was told on both AMD hosts: <!-- number: MEASUREMENTS.md §1, controls, and the text above --> among them the TSC not set back, one written page left as it is, and a kept page copied from a later run instead of from the mark. One, a left-out TLB flush, no hash can see; KVM's own flush counter tells it.
 
@@ -72,7 +109,7 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 - One vCPU, x86-64, started by a kernel and not by firmware, memory in Virtax's host module, no network device, `no-kvmapf` on the kernel's command line. Virtax v0.1.21 only.
 - **Measured on AMD; on Intel, exact on one nested host.** On a Xeon 6975P-C with Linux 7.0, on 2026-12-29, the loop, a working guest, machines marked at a random moment and the devices were all exact, in both modes. There 13 of the 14 controls were told as they stood, the TLB one only with the machine kept on one processor. Three refusals could not be brought about. <!-- number: MEASUREMENTS.md §12, with it, and the text under the table --> Bare metal, `vx machine rewind` and the new form of that control were not run on Intel, and we claim no speed there ([§12](MEASUREMENTS.md#12-on-an-intel-host-nested)). Arm is not supported.
 - **AVIC was never run.** Linux 6.18 [turns it on by default](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/svm/avic.c#L1182-L1184) on Zen 4 and later with x2AVIC.
-- **Disks do not come back.** Any use of one since the mark, a read too, refuses the rewind. Work has to be on tmpfs, and programs loaded before the mark.
+- **Disks do not come back.** Each request to one, a read too, moves its queue position, and that refuses the rewind, but for a multiple of [65,536](docs/DETAILS.md#limits). Work has to be on tmpfs, and programs loaded before the mark.
 - What left the machine does not come back: packets, console output, the host's time. It is not deterministic replay.
 - What is under way inside KVM can go unseen, by the rewind and by the oracle. In the fuzz loop the oracle looks at one rewind in 1,000.
 - A machine has one mark, and keeps it once it was put back.

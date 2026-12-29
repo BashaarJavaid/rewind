@@ -25,14 +25,3 @@ crashes/
 
 # Video working files
 video/raw/
-
-# Local notes
-CLAUDE.md
-PLAN.md
-DESIGN.md
-SUBMISSION.md
-DEMO-SCRIPT.md
-SMOKE-RESULTS.md
-BUGS.md
-tickets/
-.claude/

@@ -1,7 +1,7 @@
 #!/bin/bash
 # What a mark's freeze does in the kernel: every write-protected stretch, with what it calls and how long each took (ftrace's
 # function graph). From the top of the patched checkout, the host module loaded, one minute. Needs tracefs: a stock Ubuntu
-# kernel has it, boxd's does not, so this was not run yet. Its times include the tracer's own; use steps.sh for the total.
+# kernel has it, not every other one does. Its times include the tracer's own; use steps.sh for the total.
 #   freeze-trace.sh [PAGES] >freeze.trace
 set -euo pipefail
 export VMM=${VMM:-$PWD/target/release/virtax-vmm}

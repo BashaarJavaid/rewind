@@ -1,21 +1,20 @@
 #!/bin/bash
 # Every measurement on a host, from nothing, in one command. Run from anywhere in this repository:
-#   REWIND_HOST=ubuntu@ADDRESS ci/measure/all T-XX BUNDLE LOGS     on that host, over SSH
-#   REWIND_HOST=local ci/measure/all T-XX BUNDLE LOGS              on this one
-# work/T-XX is a Virtax v0.1.21 checkout with patches/ applied (patches/apply.sh); its name is `T-` and a number, as for
-# ci/on-host.sh. BUNDLE is a directory here that
+#   REWIND_HOST=ubuntu@ADDRESS ci/measure/all NAME BUNDLE LOGS     on that host, over SSH
+#   REWIND_HOST=local ci/measure/all NAME BUNDLE LOGS              on this one
+# work/NAME is a Virtax v0.1.21 checkout with patches/ applied (patches/apply.sh). BUNDLE is a directory here that
 # ci/measure/bundle made. LOGS, here, gets every log every 20 seconds, so the host may go away at any time after.
 # The work goes on there if this script or the line is cut off. Run it again: it looks on, or goes on where that stopped, without
 # doing a finished table again. LIMIT, ONLY, SET and OWN_HOST are those of ci/measure/on-host.
-# UNDER=NAME keeps what goes there and comes back in ~/NAME on the host, beside what an earlier one left.
+# UNDER=FOLDER keeps what goes there and comes back in ~/FOLDER on the host, beside what an earlier one left.
 # REWIND_SSH="ssh -i FILE" is how to reach the host, for rsync too.
 set -euo pipefail
-usage="usage: REWIND_HOST=HOST|local ci/measure/all T-XX BUNDLE LOGS"
+usage="usage: REWIND_HOST=HOST|local ci/measure/all NAME BUNDLE LOGS"
 tree=${1:?$usage}
 bundle=$(cd "${2:?$usage}" && pwd)
 mkdir -p "${3:?$usage}"
 logs=$(cd "$3" && pwd)
-host=${REWIND_HOST:-rewind-dev.boxd}
+host=${REWIND_HOST:?$usage}
 export RSYNC_RSH=${REWIND_SSH:-ssh}
 under=${UNDER:+$UNDER/}
 cd "$(dirname "$0")/../.."

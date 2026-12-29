@@ -89,7 +89,7 @@ def table(head, rows):
 
 def source(log):
     host = log.host
-    command = re.sub(r"/home/\w+/(T-\d\d-)?", "~/", log.command)  # our folders' names there
+    command = re.sub(r"/home/\w+/(\w-\d+-)?", "~/", log.command)  # home, and a folder's number, left out
     left = f"; {log.left_out} result lines of runs that were not clean left out" if log.left_out else ""
     board = f", {log.board}" if log.board else ""
     # A log of several starts has the date of each.

@@ -1,0 +1,910 @@
+Set up job	﻿2026-12-29T20:38:47.0119007Z Current runner version: '2.338.2'
+Set up job	2026-12-29T20:38:47.0139302Z ##[group]Runner Image Provisioner
+Set up job	2026-12-29T20:38:47.0139949Z Hosted Compute Agent
+Set up job	2026-12-29T20:38:47.0140493Z Version: 20261111.635
+Set up job	2026-12-29T20:38:47.0140950Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Set up job	2026-12-29T20:38:47.0141464Z Build Date: 2026-11-11T01:49:01Z
+Set up job	2026-12-29T20:38:47.0141954Z Worker ID: {023cde50-fa97-42d1-a423-7df166b7abc9}
+Set up job	2026-12-29T20:38:47.0142458Z Region: us-east-1
+Set up job	2026-12-29T20:38:47.0142850Z Cloud: AWS
+Set up job	2026-12-29T20:38:47.0143244Z ##[endgroup]
+Set up job	2026-12-29T20:38:47.0144132Z ##[group]Operating System
+Set up job	2026-12-29T20:38:47.0144891Z Ubuntu
+Set up job	2026-12-29T20:38:47.0145272Z 24.04.5
+Set up job	2026-12-29T20:38:47.0145960Z LTS
+Set up job	2026-12-29T20:38:47.0146381Z ##[endgroup]
+Set up job	2026-12-29T20:38:47.0146762Z ##[group]Runner Image
+Set up job	2026-12-29T20:38:47.0147212Z Image: ubuntu-24.04
+Set up job	2026-12-29T20:38:47.0147636Z Version: 20261129.29.1
+Set up job	2026-12-29T20:38:47.0148367Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Set up job	2026-12-29T20:38:47.0149658Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+Set up job	2026-12-29T20:38:47.0150339Z ##[endgroup]
+Set up job	2026-12-29T20:38:47.0151143Z ##[group]GITHUB_TOKEN Permissions
+Set up job	2026-12-29T20:38:47.0152989Z Contents: read
+Set up job	2026-12-29T20:38:47.0153390Z Metadata: read
+Set up job	2026-12-29T20:38:47.0153759Z ##[endgroup]
+Set up job	2026-12-29T20:38:47.0155381Z Secret source: Actions
+Set up job	2026-12-29T20:38:47.0156330Z Cache mode: write
+Set up job	2026-12-29T20:38:47.0156831Z Prepare workflow directory
+Set up job	2026-12-29T20:38:47.0441008Z Prepare all required actions
+Set up job	2026-12-29T20:38:47.0494136Z Getting action download info
+Set up job	2026-12-29T20:38:47.2732575Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Set up job	2026-12-29T20:38:48.6653076Z Complete job name: real Virtax v0.1.21 on our VMM build
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2026-12-29T20:38:48.7517904Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7519427Z with:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7520230Z   persist-credentials: false
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7521121Z   repository: BashaarJavaid/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7527406Z   token: ***
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7528195Z   ssh-strict: true
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7528989Z   ssh-user: git
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7529725Z   clean: true
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7530474Z   sparse-checkout-cone-mode: true
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7531345Z   fetch-depth: 1
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7532113Z   fetch-tags: false
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7532875Z   show-progress: true
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7533623Z   lfs: false
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7534341Z   submodules: false
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7535121Z   set-safe-directory: true
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7536279Z   allow-unsafe-pr-checkout: false
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7537472Z env:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7538204Z   RUSTUP_TOOLCHAIN: 1.100
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:48.7539001Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1033281Z Syncing repository: BashaarJavaid/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1035333Z ##[group]Getting Git version info
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1035991Z Working directory is '/home/runner/work/rewind/rewind'
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1036727Z [command]/usr/bin/git version
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1552407Z git version 2.56.1
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1571137Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1580555Z Temporarily overriding HOME='/home/runner/work/_temp/6e853fe0-cfbf-486f-a14a-cabbcdd44056' before making global git config changes
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1581684Z Adding repository directory to the temporary git global config as a safe directory
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1586026Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rewind/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1647688Z Deleting the contents of '/home/runner/work/rewind/rewind'
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1650010Z ##[group]Determining repository object format
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1650959Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1651648Z ##[group]Initializing the repository
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.1654085Z [command]/usr/bin/git init /home/runner/work/rewind/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2488647Z hint: Using 'master' as the name for the initial branch. This default branch name
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2490021Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2490612Z hint: to use in all of your new repositories, which will suppress this warning,
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2490969Z hint: call:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2491208Z hint:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2491589Z hint: 	git config --global init.defaultBranch <name>
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2491908Z hint:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2492263Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2492751Z hint: 'development'. The just-created branch can be renamed via this command:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2493092Z hint:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2493401Z hint: 	git branch -m <name>
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2493669Z hint:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2494005Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2503504Z Initialized empty Git repository in /home/runner/work/rewind/rewind/.git/
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2513111Z [command]/usr/bin/git remote add origin https://github.com/BashaarJavaid/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2578068Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2580865Z ##[group]Disabling automatic garbage collection
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2581539Z [command]/usr/bin/git config --local gc.auto 0
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2606717Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2607307Z ##[group]Setting up auth
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2607793Z Removing SSH command configuration
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2611642Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.2643073Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3400279Z Removing HTTP extra header
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3404929Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3431775Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3592367Z Removing includeIf entries pointing to credentials config files
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3593137Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3617535Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3769441Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3798705Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rewind/rewind/.git.path /home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3821578Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rewind/rewind/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3845805Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3869382Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3890620Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3891135Z ##[group]Fetching the repository
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.3895142Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d6c731b565c752d6d5e6517cfdf2e6e69528733e:refs/remotes/origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7670831Z From https://github.com/BashaarJavaid/rewind
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7671741Z  * [new ref]         d6c731b565c752d6d5e6517cfdf2e6e69528733e -> origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7679471Z [command]/usr/bin/git branch --list --remote origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7720945Z   origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7726881Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7745914Z d6c731b565c752d6d5e6517cfdf2e6e69528733e
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7748501Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7748977Z ##[group]Determining the checkout info
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7749429Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7751614Z [command]/usr/bin/git sparse-checkout disable
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7808969Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7830911Z ##[group]Checking out the ref
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.7833366Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8149366Z Switched to a new branch 'main'
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8156575Z branch 'main' set up to track 'origin/main'.
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8161712Z ##[endgroup]
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8198805Z [command]/usr/bin/git log -1 --format=%H
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8220513Z d6c731b565c752d6d5e6517cfdf2e6e69528733e
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8228242Z ##[group]Removing auth
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8228580Z Removing SSH command configuration
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8232014Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8260932Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8417756Z Removing HTTP extra header
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8421272Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8443915Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8597247Z Removing includeIf entries pointing to credentials config files
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8599235Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8623493Z includeif.gitdir:/home/runner/work/rewind/rewind/.git.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8623923Z includeif.gitdir:/home/runner/work/rewind/rewind/.git/worktrees/*.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8624407Z includeif.gitdir:/github/workspace/.git.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8624821Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8629864Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rewind/rewind/.git.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8649296Z /home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8662154Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rewind/rewind/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d546f90b\-b215\-4597\-9ba9\-6d51cceaef18\.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8687872Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rewind/rewind/.git/worktrees/*.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8705948Z /home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8711567Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rewind/rewind/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d546f90b\-b215\-4597\-9ba9\-6d51cceaef18\.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8736536Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8752857Z /github/runner_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8757568Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-d546f90b\-b215\-4597\-9ba9\-6d51cceaef18\.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8781441Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8798166Z /github/runner_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8803297Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d546f90b\-b215\-4597\-9ba9\-6d51cceaef18\.config
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8827126Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8972889Z Removing credentials config '/home/runner/work/_temp/git-credentials-d546f90b-b215-4597-9ba9-6d51cceaef18.config'
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T20:38:51.8979871Z ##[endgroup]
+What this runner offers	﻿2026-12-29T20:38:51.9132872Z ##[group]Run ci/runner-facts.sh
+What this runner offers	2026-12-29T20:38:51.9133289Z ^[[36;1mci/runner-facts.sh^[[0m
+What this runner offers	2026-12-29T20:38:52.5488282Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+What this runner offers	2026-12-29T20:38:52.5488833Z env:
+What this runner offers	2026-12-29T20:38:52.5489348Z   RUSTUP_TOOLCHAIN: 1.100
+What this runner offers	2026-12-29T20:38:52.5489583Z ##[endgroup]
+What this runner offers	2026-12-29T20:38:52.5883980Z os:             Ubuntu 24.04.5 LTS
+What this runner offers	2026-12-29T20:38:52.5884575Z runner image:   ubuntu24 20261129.29.1
+What this runner offers	2026-12-29T20:38:52.5884878Z kernel:         7.0.0-1018-aws (Virtax's module needs 6.17 or later)
+What this runner offers	2026-12-29T20:38:52.5911231Z virtualization: amazon (anything but none: KVM here is nested)
+What this runner offers	2026-12-29T20:38:52.5948156Z cpu:            4 x Intel(R) Xeon(R) 6975P-C
+What this runner offers	2026-12-29T20:38:52.5978382Z cpu flags:      vmx ept vnmi
+What this runner offers	2026-12-29T20:38:52.5991369Z /dev/kvm:       crw-rw---- 1 root kvm 10, 232 Dec 29 20:14 /dev/kvm
+What this runner offers	2026-12-29T20:38:52.5999447Z kvm_intel:      nested=Y
+What this runner offers	2026-12-29T20:38:52.6008847Z clocksource:    tsc
+What this runner offers	2026-12-29T20:39:01.3540784Z headers in apt: 7.0.0-1018.19~24.04.1
+What this runner offers	2026-12-29T20:39:01.3541866Z kernel config (/lib/modules/7.0.0-1018-aws/build/include/config/auto.conf):
+What this runner offers	2026-12-29T20:39:01.3929367Z     CONFIG_MODVERSIONS=y
+What this runner offers	2026-12-29T20:39:01.3930059Z     CONFIG_MAPPING_DIRTY_HELPERS=y
+What this runner offers	2026-12-29T20:39:01.3930336Z     CONFIG_KVM_ASYNC_PF=y
+What this runner offers	2026-12-29T20:39:01.3930709Z     CONFIG_CC_VERSION_TEXT=x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+What this runner offers	2026-12-29T20:39:01.4618759Z secure boot:    SecureBoot disabled
+What this runner offers	2026-12-29T20:39:01.4681851Z lockdown:       [none] integrity confidentiality
+What this runner offers	2026-12-29T20:39:01.4719868Z                total        used        free      shared  buff/cache   available
+What this runner offers	2026-12-29T20:39:01.4720529Z Mem:            15Gi       865Mi        13Gi        44Mi       957Mi        14Gi
+What this runner offers	2026-12-29T20:39:01.4720846Z Swap:          3.0Gi          0B       3.0Gi
+What this runner offers	2026-12-29T20:39:01.4731266Z Filesystem            Size  Used Avail Use% Mounted on
+What this runner offers	2026-12-29T20:39:01.4731733Z /dev/mapper/cow-root  145G   57G   89G  39% /
+What this runner offers	2026-12-29T20:39:01.4732134Z /dev/mapper/cow-root  145G   57G   89G  39% /
+Install stock Virtax v0.1.21, one server	﻿2026-12-29T20:39:01.4768857Z ##[group]Run ci/setup-host.sh virtax
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4769214Z ^[[36;1mci/setup-host.sh virtax^[[0m
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4798979Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4799302Z env:
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4799525Z   RUSTUP_TOOLCHAIN: 1.100
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4799779Z ##[endgroup]
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:01.4863760Z setup-host: dkms, jq and the headers of 7.0.0-1018-aws
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:21.9643078Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:21.9644440Z Running kernel seems to be up-to-date.
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:21.9644814Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:21.9644940Z Restarting services...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:21.9765800Z  systemctl restart packagekit.service php8.3-fpm.service
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0556610Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0557584Z No containers need to be restarted.
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0557955Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0558433Z No user sessions are running outdated binaries.
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0558700Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:22.0558887Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:24.3223042Z Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:25.5659119Z setup-host: virtax-install and vx 0.1.21
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.1925094Z Wrote starter cluster config to cluster.toml
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.1926254Z Edit it with your host, then run:
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.1926609Z   virtax-install up cluster.toml --dry-run
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.1955211Z virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.3190481Z virtax-install: target release 0.1.21 (the host module built on each worker from virtax-host-dkms_0.1.21_all.deb)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.3191315Z virtax-install: running preflight checks over SSH...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.5633873Z   ok: ctl-0 (virtax-self)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.5898503Z   ok: ingress-0 (virtax-self)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.7111006Z   ok: worker-0 (virtax-self)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.8756245Z   warning: virtax-self: the host forwards nothing unless a rule lets it (iptables' FORWARD policy is DROP, as Docker or ufw sets it), so machines reach nothing outside; let them, in Docker's chain for the host's own rules: iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT. Rules added so are gone at the host's next start unless kept (iptables-persistent, or the firewall's own files)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.8762180Z virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 10.0.143.216:7400
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:27.9071976Z virtax-install: converging control node 'ctl-0' on virtax-self (control.toml missing, console.env missing, server release not installed, control binaries missing, virtax-control.service inactive, virtax-console.service inactive)...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1131209Z   virtax-node[control]: downloading virtax-server-linux-x86_64.tar.gz
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1132057Z   virtax-node[control]: the single node's network is made
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1133123Z   virtax-node[control]: virtax-control.service started
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1133774Z   virtax-node[control]: virtax-console.service started
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1261570Z virtax-install: minting operator API key on 'ctl-0'...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.1445040Z   saved operator API key to ./.virtax-state/api-key
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.3483425Z virtax-install: connected to control plane leader ctl-0
+Install stock Virtax v0.1.21, one server	2026-12-29T20:39:32.3891547Z virtax-install: adding worker node 'worker-0' on virtax-self...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2616145Z   virtax-node[worker]: downloading manifest.json
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2617175Z   virtax-node[worker]: downloading virtax-server-linux-x86_64.tar.gz
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2618235Z   virtax-node[worker]: downloading virtax-host-dkms_0.1.21_all.deb
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2618824Z   virtax-node[worker]: installing virtax-host-dkms_0.1.21_all.deb: DKMS builds the host module for kernel 7.0.0-1018-aws
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2619579Z   virtax-node[worker]: the host module DKMS built for kernel 7.0.0-1018-aws is loaded: ABI 2, source 5b7bd35a4814320595fe3b185d9e370b0499db61b681d5a56c6b6036241926d8
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2620451Z   virtax-node[worker]: warning: kvm_intel has enable_ipiv=N and CPU does not advertise ipi_virt; skipping IPIv reload
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2621093Z   virtax-node[worker]: Intel APICv active on kvm_intel (enable_apicv=Y; persisted in /etc/modprobe.d/99-virtax-kvm-intel.conf)
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2621596Z   virtax-node[worker]: this host forwards packets already: left as it is
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2621973Z   virtax-node[worker]: downloading virtax-guest-x86_64.tar.gz
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2622332Z   virtax-node[worker]: the single node's network is already up to date
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:10.2622735Z   virtax-node[worker]: virtax-storage and virtax-worker restarted
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:11.3805104Z   joined worker 'worker-0' to cluster
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:21.8510821Z   worker 'worker-0' is healthy and ready
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:21.8511580Z virtax-install: adding ingress node 'ingress-0' on virtax-self...
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.7802699Z   virtax-node[ingress]: downloading virtax-server-linux-x86_64.tar.gz
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.7803325Z   virtax-node[ingress]: this host forwards packets already: left as it is
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.7803891Z   virtax-node[ingress]: the single node's network is already up to date
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.7804233Z   virtax-node[ingress]: virtax-ingress.service started
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8700889Z   joined ingress 'ingress-0' to cluster
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8714028Z 
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8714604Z Virtax 0.1.21 is up!
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8715126Z   control nodes: 1
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8715879Z   joined learners: 2
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8716196Z   state directory: ./.virtax-state
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8716614Z   operator API key: ./.virtax-state/api-key
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8716964Z   control API for callers: 10.0.143.216:7400
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8717440Z   web console: http://10.255.255.251:7480
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8873849Z NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8880527Z ctl-0      control  x86-64        10.255.255.251                                 8c7846ee18fee6db  5-10
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8881429Z ingress-0  ingress                10.255.255.250  serving                alive
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8882610Z worker-0   worker   x86-64        10.255.255.249  serving     included   alive   8c7846ee18fee6db  5-10
+Install stock Virtax v0.1.21, one server	2026-12-29T20:40:25.8899269Z setup-host: done
+Virtax v0.1.21 source with patches/	﻿2026-12-29T20:40:25.8948502Z ##[group]Run git -c advice.detachedHead=false clone -q --depth 1 --branch v0.1.21 https://github.com/boxd-sh/virtax work/ci
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8949390Z ^[[36;1mgit -c advice.detachedHead=false clone -q --depth 1 --branch v0.1.21 https://github.com/boxd-sh/virtax work/ci^[[0m
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8949976Z ^[[36;1mpatches/apply.sh work/ci^[[0m
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8984829Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8985243Z env:
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8985467Z   RUSTUP_TOOLCHAIN: 1.100
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:25.8985842Z ##[endgroup]
+Virtax v0.1.21 source with patches/	2026-12-29T20:40:27.5786938Z apply: 13 patches on v0.1.21 in /home/runner/work/rewind/rewind/work/ci
+Rust 1.100 and Zig 0.17.1	﻿2026-12-29T20:40:27.5822558Z ##[group]Run rustup toolchain install 1.100 --profile minimal --no-self-update
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5823066Z ^[[36;1mrustup toolchain install 1.100 --profile minimal --no-self-update^[[0m
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5823573Z ^[[36;1mcurl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz^[[0m
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5824239Z ^[[36;1mecho "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  $RUNNER_TEMP/zig.tar.xz" | sha256sum --check^[[0m
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5824767Z ^[[36;1msudo tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C /usr/local/lib^[[0m
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5825163Z ^[[36;1msudo ln -s /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig^[[0m
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5853347Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5853709Z env:
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5853944Z   RUSTUP_TOOLCHAIN: 1.100
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:27.5854188Z ##[endgroup]
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:28.3680128Z info: syncing channel updates for 1.100-x86_64-unknown-linux-gnu
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:28.6298220Z info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:28.6298823Z info: downloading 3 components
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:35.5916228Z 
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:35.5973419Z   1.100-x86_64-unknown-linux-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:40:35.5973866Z 
+Rust 1.100 and Zig 0.17.1	2026-12-29T20:43:55.5087476Z /home/runner/work/_temp/zig.tar.xz: OK
+Build the VMM	﻿2026-12-29T20:43:58.5493126Z ##[group]Run cargo build --release --locked --package virtax-vmm
+Build the VMM	2026-12-29T20:43:58.5493736Z ^[[36;1mcargo build --release --locked --package virtax-vmm^[[0m
+Build the VMM	2026-12-29T20:43:58.5534476Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Build the VMM	2026-12-29T20:43:58.5534941Z env:
+Build the VMM	2026-12-29T20:43:58.5535266Z   RUSTUP_TOOLCHAIN: 1.100
+Build the VMM	2026-12-29T20:43:58.5535573Z ##[endgroup]
+Build the VMM	2026-12-29T20:43:58.5963515Z     Updating crates.io index
+Build the VMM	2026-12-29T20:43:59.0800119Z  Downloading crates ...
+Build the VMM	2026-12-29T20:43:59.1067485Z   Downloaded block-buffer v0.12.1
+Build the VMM	2026-12-29T20:43:59.1101724Z   Downloaded async-trait v0.1.92
+Build the VMM	2026-12-29T20:43:59.1149536Z   Downloaded futures-macro v0.3.34
+Build the VMM	2026-12-29T20:43:59.1154523Z   Downloaded acpi_tables v0.2.1
+Build the VMM	2026-12-29T20:43:59.1171138Z   Downloaded colorchoice v1.0.5
+Build the VMM	2026-12-29T20:43:59.1194158Z   Downloaded zeroize v1.9.2
+Build the VMM	2026-12-29T20:43:59.1204907Z   Downloaded bitflags v1.3.2
+Build the VMM	2026-12-29T20:43:59.1221837Z   Downloaded clap_derive v4.6.9
+Build the VMM	2026-12-29T20:43:59.1235387Z   Downloaded matchit v0.8.4
+Build the VMM	2026-12-29T20:43:59.1248475Z   Downloaded synstructure v0.14.0
+Build the VMM	2026-12-29T20:43:59.1255001Z   Downloaded zerovec-derive v0.11.7
+Build the VMM	2026-12-29T20:43:59.1265433Z   Downloaded futures-sink v0.3.34
+Build the VMM	2026-12-29T20:43:59.1270090Z   Downloaded log v0.4.35
+Build the VMM	2026-12-29T20:43:59.1285536Z   Downloaded clap_lex v1.1.2
+Build the VMM	2026-12-29T20:43:59.1292802Z   Downloaded getrandom v0.4.3
+Build the VMM	2026-12-29T20:43:59.1312385Z   Downloaded crc32c v0.6.9
+Build the VMM	2026-12-29T20:43:59.1321198Z   Downloaded cpufeatures v0.3.1
+Build the VMM	2026-12-29T20:43:59.1327293Z   Downloaded http v1.5.0
+Build the VMM	2026-12-29T20:43:59.1345091Z   Downloaded displaydoc v0.2.7
+Build the VMM	2026-12-29T20:43:59.1358490Z   Downloaded hyper-timeout v0.5.2
+Build the VMM	2026-12-29T20:43:59.1361794Z   Downloaded opentelemetry-proto v0.33.1
+Build the VMM	2026-12-29T20:43:59.1398616Z   Downloaded atomic-waker v1.1.2
+Build the VMM	2026-12-29T20:43:59.1402845Z   Downloaded mio v1.2.5
+Build the VMM	2026-12-29T20:43:59.1433508Z   Downloaded clap_builder v4.6.7
+Build the VMM	2026-12-29T20:43:59.1465570Z   Downloaded futures-task v0.3.34
+Build the VMM	2026-12-29T20:43:59.1476567Z   Downloaded jiff-static v1.0.2
+Build the VMM	2026-12-29T20:43:59.1486762Z   Downloaded errno v0.3.15
+Build the VMM	2026-12-29T20:43:59.1487367Z   Downloaded equivalent v1.0.3
+Build the VMM	2026-12-29T20:43:59.1487783Z   Downloaded miette v7.6.0
+Build the VMM	2026-12-29T20:43:59.1506868Z   Downloaded memoffset v0.9.1
+Build the VMM	2026-12-29T20:43:59.1513005Z   Downloaded idna_adapter v1.2.2
+Build the VMM	2026-12-29T20:43:59.1517534Z   Downloaded cfg_aliases v0.2.2
+Build the VMM	2026-12-29T20:43:59.1521685Z   Downloaded form_urlencoded v1.2.3
+Build the VMM	2026-12-29T20:43:59.1524641Z   Downloaded http-body v1.1.0
+Build the VMM	2026-12-29T20:43:59.1547800Z   Downloaded is_terminal_polyfill v1.70.2
+Build the VMM	2026-12-29T20:43:59.1553370Z   Downloaded lazy_static v1.5.1
+Build the VMM	2026-12-29T20:43:59.1574902Z   Downloaded cfg-if v1.0.5
+Build the VMM	2026-12-29T20:43:59.1596776Z   Downloaded fastrand v2.5.0
+Build the VMM	2026-12-29T20:43:59.1626674Z   Downloaded httpdate v1.0.3
+Build the VMM	2026-12-29T20:43:59.1656447Z   Downloaded heck v0.5.0
+Build the VMM	2026-12-29T20:43:59.1676799Z   Downloaded axum-core v0.5.6
+Build the VMM	2026-12-29T20:43:59.1677327Z   Downloaded fixedbitset v0.5.9
+Build the VMM	2026-12-29T20:43:59.1677873Z   Downloaded logos v0.16.1
+Build the VMM	2026-12-29T20:43:59.1678351Z   Downloaded logos-derive v0.16.1
+Build the VMM	2026-12-29T20:43:59.1678820Z   Downloaded thread_local v1.1.10
+Build the VMM	2026-12-29T20:43:59.1679361Z   Downloaded itoa v1.0.19
+Build the VMM	2026-12-29T20:43:59.1679784Z   Downloaded crypto-common v0.2.2
+Build the VMM	2026-12-29T20:43:59.1680231Z   Downloaded fnv v1.0.7
+Build the VMM	2026-12-29T20:43:59.1680636Z   Downloaded futures-core v0.3.34
+Build the VMM	2026-12-29T20:43:59.1681047Z   Downloaded multimap v0.10.1
+Build the VMM	2026-12-29T20:43:59.1681613Z   Downloaded tonic-prost v0.14.9
+Build the VMM	2026-12-29T20:43:59.1682064Z   Downloaded icu_normalizer_data v2.4.0
+Build the VMM	2026-12-29T20:43:59.1682540Z   Downloaded hyper-rustls v0.27.10
+Build the VMM	2026-12-29T20:43:59.1688897Z   Downloaded miette-derive v7.6.0
+Build the VMM	2026-12-29T20:43:59.1697675Z   Downloaded digest v0.11.3
+Build the VMM	2026-12-29T20:43:59.1710419Z   Downloaded http-body-util v0.1.5
+Build the VMM	2026-12-29T20:43:59.1720839Z   Downloaded hybrid-array v0.4.15
+Build the VMM	2026-12-29T20:43:59.1733927Z   Downloaded ipnet v2.12.2
+Build the VMM	2026-12-29T20:43:59.1743301Z   Downloaded litemap v0.8.3
+Build the VMM	2026-12-29T20:43:59.1757442Z   Downloaded matchers v0.2.0
+Build the VMM	2026-12-29T20:43:59.1763966Z   Downloaded mime v0.3.18
+Build the VMM	2026-12-29T20:43:59.1772246Z   Downloaded strsim v0.11.1
+Build the VMM	2026-12-29T20:43:59.1779241Z   Downloaded icu_provider v2.4.0
+Build the VMM	2026-12-29T20:43:59.1796842Z   Downloaded tokio-rustls v0.26.6
+Build the VMM	2026-12-29T20:43:59.1805347Z   Downloaded unicase v2.10.0
+Build the VMM	2026-12-29T20:43:59.1813980Z   Downloaded foldhash v0.1.5
+Build the VMM	2026-12-29T20:43:59.1821394Z   Downloaded tokio-macros v2.7.2
+Build the VMM	2026-12-29T20:43:59.1828167Z   Downloaded toml_datetime v1.1.3+spec-1.1.0
+Build the VMM	2026-12-29T20:43:59.1836945Z   Downloaded tracing-log v0.2.0
+Build the VMM	2026-12-29T20:43:59.1846581Z   Downloaded either v1.19.0
+Build the VMM	2026-12-29T20:43:59.1856027Z   Downloaded futures-executor v0.3.34
+Build the VMM	2026-12-29T20:43:59.1864822Z   Downloaded tinystr v0.8.5
+Build the VMM	2026-12-29T20:43:59.1878223Z   Downloaded tower-layer v0.3.3
+Build the VMM	2026-12-29T20:43:59.1892057Z   Downloaded tower-service v0.3.3
+Build the VMM	2026-12-29T20:43:59.1897823Z   Downloaded try-lock v0.2.5
+Build the VMM	2026-12-29T20:43:59.1898304Z   Downloaded once_cell v1.21.4
+Build the VMM	2026-12-29T20:43:59.1907538Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+Build the VMM	2026-12-29T20:43:59.1916535Z   Downloaded autocfg v1.5.1
+Build the VMM	2026-12-29T20:43:59.1927439Z   Downloaded httparse v1.10.1
+Build the VMM	2026-12-29T20:43:59.1942750Z   Downloaded getrandom v0.3.4
+Build the VMM	2026-12-29T20:43:59.1963046Z   Downloaded tonic-prost-build v0.14.9
+Build the VMM	2026-12-29T20:43:59.1970145Z   Downloaded futures-util v0.3.34
+Build the VMM	2026-12-29T20:43:59.2042611Z   Downloaded getrandom v0.2.17
+Build the VMM	2026-12-29T20:43:59.2061402Z   Downloaded hyper v1.12.0
+Build the VMM	2026-12-29T20:43:59.2102762Z   Downloaded find-msvc-tools v0.1.15
+Build the VMM	2026-12-29T20:43:59.2115487Z   Downloaded tonic-types v0.14.9
+Build the VMM	2026-12-29T20:43:59.2124895Z   Downloaded const-oid v0.10.3
+Build the VMM	2026-12-29T20:43:59.2137936Z   Downloaded futures-channel v0.3.34
+Build the VMM	2026-12-29T20:43:59.2147289Z   Downloaded potential_utf v0.1.6
+Build the VMM	2026-12-29T20:43:59.2152007Z   Downloaded toml_parser v1.1.6+spec-1.1.0
+Build the VMM	2026-12-29T20:43:59.2163455Z   Downloaded tracing-attributes v0.1.31
+Build the VMM	2026-12-29T20:43:59.2174302Z   Downloaded chacha20 v0.10.2
+Build the VMM	2026-12-29T20:43:59.2184834Z   Downloaded icu_locale_core v2.4.0
+Build the VMM	2026-12-29T20:43:59.2211767Z   Downloaded icu_properties_data v2.4.0
+Build the VMM	2026-12-29T20:43:59.2257546Z   Downloaded logos-codegen v0.16.1
+Build the VMM	2026-12-29T20:43:59.2278126Z   Downloaded tracing-opentelemetry v0.34.0
+Build the VMM	2026-12-29T20:43:59.2288433Z   Downloaded bitflags v2.13.2
+Build the VMM	2026-12-29T20:43:59.2305141Z   Downloaded clap v4.6.9
+Build the VMM	2026-12-29T20:43:59.2339980Z   Downloaded linux-loader v0.14.0
+Build the VMM	2026-12-29T20:43:59.2358629Z   Downloaded nu-ansi-term v0.50.3
+Build the VMM	2026-12-29T20:43:59.2368751Z   Downloaded toml v1.2.2+spec-1.1.0
+Build the VMM	2026-12-29T20:43:59.2385976Z   Downloaded anstyle-query v1.1.5
+Build the VMM	2026-12-29T20:43:59.2391129Z   Downloaded bytes v1.12.2
+Build the VMM	2026-12-29T20:43:59.2407442Z   Downloaded kvm-ioctls v0.25.1
+Build the VMM	2026-12-29T20:43:59.2419049Z   Downloaded unicode-ident v1.0.27
+Build the VMM	2026-12-29T20:43:59.2430849Z   Downloaded kvm-bindings v0.14.2
+Build the VMM	2026-12-29T20:43:59.2446531Z   Downloaded subtle v2.6.1
+Build the VMM	2026-12-29T20:43:59.2451574Z   Downloaded hyper-util v0.1.21
+Build the VMM	2026-12-29T20:43:59.2480899Z   Downloaded rustc_version v0.4.1
+Build the VMM	2026-12-29T20:43:59.2484728Z   Downloaded serde_urlencoded v0.7.1
+Build the VMM	2026-12-29T20:43:59.2493206Z   Downloaded url v2.5.9
+Build the VMM	2026-12-29T20:43:59.2506076Z   Downloaded want v0.3.2
+Build the VMM	2026-12-29T20:43:59.2509970Z   Downloaded openssl-probe v0.2.2
+Build the VMM	2026-12-29T20:43:59.2514524Z   Downloaded memchr v2.8.3
+Build the VMM	2026-12-29T20:43:59.2540288Z   Downloaded serde_spanned v1.1.3
+Build the VMM	2026-12-29T20:43:59.2542422Z   Downloaded tower v0.5.3
+Build the VMM	2026-12-29T20:43:59.2580920Z   Downloaded tracing-core v0.1.36
+Build the VMM	2026-12-29T20:43:59.2593603Z   Downloaded utf8parse v0.2.2
+Build the VMM	2026-12-29T20:43:59.2597962Z   Downloaded base64 v0.22.1
+Build the VMM	2026-12-29T20:43:59.2615338Z   Downloaded base64 v0.23.1
+Build the VMM	2026-12-29T20:43:59.2632001Z   Downloaded typenum v1.20.1
+Build the VMM	2026-12-29T20:43:59.2649676Z   Downloaded indexmap v2.14.2
+Build the VMM	2026-12-29T20:43:59.2669509Z   Downloaded percent-encoding v2.3.2
+Build the VMM	2026-12-29T20:43:59.2673235Z   Downloaded pin-project-lite v0.2.18
+Build the VMM	2026-12-29T20:43:59.2694285Z   Downloaded rand_chacha v0.9.0
+Build the VMM	2026-12-29T20:43:59.2700237Z   Downloaded sha2 v0.11.1
+Build the VMM	2026-12-29T20:43:59.2713801Z   Downloaded shlex v2.0.1
+Build the VMM	2026-12-29T20:43:59.2719571Z   Downloaded signal-hook-registry v1.4.8
+Build the VMM	2026-12-29T20:43:59.2724828Z   Downloaded slab v0.4.12
+Build the VMM	2026-12-29T20:43:59.2731099Z   Downloaded stable_deref_trait v1.2.1
+Build the VMM	2026-12-29T20:43:59.2734544Z   Downloaded sync_wrapper v1.0.2
+Build the VMM	2026-12-29T20:43:59.2738256Z   Downloaded thiserror v2.0.21
+Build the VMM	2026-12-29T20:43:59.2760350Z   Downloaded thiserror-impl v2.0.21
+Build the VMM	2026-12-29T20:43:59.2766521Z   Downloaded tonic-build v0.14.9
+Build the VMM	2026-12-29T20:43:59.2771391Z   Downloaded untrusted v0.9.0
+Build the VMM	2026-12-29T20:43:59.2777904Z   Downloaded utf8_iter v1.1.0
+Build the VMM	2026-12-29T20:43:59.2782809Z   Downloaded utf_types v1.0.0
+Build the VMM	2026-12-29T20:43:59.2788112Z   Downloaded vm-superio v0.8.2
+Build the VMM	2026-12-29T20:43:59.2793602Z   Downloaded writeable v0.6.4
+Build the VMM	2026-12-29T20:43:59.2802740Z   Downloaded yoke-derive v0.8.4
+Build the VMM	2026-12-29T20:43:59.2808218Z   Downloaded zerofrom v0.1.8
+Build the VMM	2026-12-29T20:43:59.2812885Z   Downloaded zerofrom-derive v0.1.8
+Build the VMM	2026-12-29T20:43:59.2817862Z   Downloaded anstream v1.0.0
+Build the VMM	2026-12-29T20:43:59.2827649Z   Downloaded anstyle v1.0.14
+Build the VMM	2026-12-29T20:43:59.2834337Z   Downloaded anstyle-parse v1.0.0
+Build the VMM	2026-12-29T20:43:59.2842147Z   Downloaded anyhow v1.0.105
+Build the VMM	2026-12-29T20:43:59.2858162Z   Downloaded icu_collections v2.4.0
+Build the VMM	2026-12-29T20:43:59.2884980Z   Downloaded idna v1.1.0
+Build the VMM	2026-12-29T20:43:59.2906542Z   Downloaded jiff-core v1.0.1
+Build the VMM	2026-12-29T20:43:59.2927571Z   Downloaded opentelemetry-appender-tracing v0.33.1
+Build the VMM	2026-12-29T20:43:59.2934917Z   Downloaded opentelemetry-http v0.33.1
+Build the VMM	2026-12-29T20:43:59.2940824Z   Downloaded pin-project-internal v1.2.0
+Build the VMM	2026-12-29T20:43:59.2948289Z   Downloaded ppv-lite86 v0.2.21
+Build the VMM	2026-12-29T20:43:59.2954215Z   Downloaded prost-derive v0.14.6
+Build the VMM	2026-12-29T20:43:59.2959710Z   Downloaded quote v1.0.47
+Build the VMM	2026-12-29T20:43:59.2970095Z   Downloaded rand_core v0.9.5
+Build the VMM	2026-12-29T20:43:59.2975322Z   Downloaded rand_core v0.10.1
+Build the VMM	2026-12-29T20:43:59.2981720Z   Downloaded rustls-native-certs v0.8.5
+Build the VMM	2026-12-29T20:43:59.2987589Z   Downloaded rustls-pki-types v1.16.0
+Build the VMM	2026-12-29T20:43:59.2998210Z   Downloaded semver v1.0.28
+Build the VMM	2026-12-29T20:43:59.3007915Z   Downloaded smallvec v1.16.6
+Build the VMM	2026-12-29T20:43:59.3014658Z   Downloaded tempfile v3.27.0
+Build the VMM	2026-12-29T20:43:59.3026014Z   Downloaded tokio-stream v0.1.19
+Build the VMM	2026-12-29T20:43:59.3045432Z   Downloaded tonic v0.14.9
+Build the VMM	2026-12-29T20:43:59.3072436Z   Downloaded yoke v0.8.4
+Build the VMM	2026-12-29T20:43:59.3080869Z   Downloaded zmij v1.0.23
+Build the VMM	2026-12-29T20:43:59.3088494Z   Downloaded cc v1.11.3
+Build the VMM	2026-12-29T20:43:59.3112156Z   Downloaded icu_properties v2.4.0
+Build the VMM	2026-12-29T20:43:59.3133219Z   Downloaded itertools v0.15.0
+Build the VMM	2026-12-29T20:43:59.3166393Z   Downloaded pin-project v1.2.0
+Build the VMM	2026-12-29T20:43:59.3211199Z   Downloaded prost v0.14.6
+Build the VMM	2026-12-29T20:43:59.3217913Z   Downloaded prost-build v0.14.6
+Build the VMM	2026-12-29T20:43:59.3232472Z   Downloaded prost-types v0.14.6
+Build the VMM	2026-12-29T20:43:59.3240749Z   Downloaded protox v0.10.0
+Build the VMM	2026-12-29T20:43:59.3256159Z   Downloaded protox-parse v0.10.0
+Build the VMM	2026-12-29T20:43:59.3265325Z   Downloaded pulldown-cmark-to-cmark v22.0.3
+Build the VMM	2026-12-29T20:43:59.3272997Z   Downloaded rustls-platform-verifier v0.7.1
+Build the VMM	2026-12-29T20:43:59.3289153Z   Downloaded ryu v1.0.23
+Build the VMM	2026-12-29T20:43:59.3302199Z   Downloaded serde_derive v1.0.229
+Build the VMM	2026-12-29T20:43:59.3315471Z   Downloaded sharded-slab v0.1.7
+Build the VMM	2026-12-29T20:43:59.3329389Z   Downloaded socket2 v0.6.5
+Build the VMM	2026-12-29T20:43:59.3338924Z   Downloaded tokio-util v0.7.20
+Build the VMM	2026-12-29T20:43:59.3373684Z   Downloaded tower-http v0.6.11
+Build the VMM	2026-12-29T20:43:59.3412396Z   Downloaded uuid v1.29.3
+Build the VMM	2026-12-29T20:43:59.3427135Z   Downloaded axum v0.8.9
+Build the VMM	2026-12-29T20:43:59.3464893Z   Downloaded hashbrown v0.17.2
+Build the VMM	2026-12-29T20:43:59.3491640Z   Downloaded prettyplease v0.2.37
+Build the VMM	2026-12-29T20:43:59.3506144Z   Downloaded prettyplease v0.3.0
+Build the VMM	2026-12-29T20:43:59.3521247Z   Downloaded proc-macro2 v1.0.107
+Build the VMM	2026-12-29T20:43:59.3533777Z   Downloaded serde v1.0.229
+Build the VMM	2026-12-29T20:43:59.3549629Z   Downloaded serde_core v1.0.229
+Build the VMM	2026-12-29T20:43:59.3562127Z   Downloaded vmm-sys-util v0.15.0
+Build the VMM	2026-12-29T20:43:59.3576500Z   Downloaded h2 v0.4.20
+Build the VMM	2026-12-29T20:43:59.3606551Z   Downloaded opentelemetry v0.33.1
+Build the VMM	2026-12-29T20:43:59.3626579Z   Downloaded rand v0.9.5
+Build the VMM	2026-12-29T20:43:59.3644281Z   Downloaded vm-memory v0.18.0
+Build the VMM	2026-12-29T20:43:59.3664258Z   Downloaded zerotrie v0.2.5
+Build the VMM	2026-12-29T20:43:59.3685059Z   Downloaded opentelemetry-otlp v0.33.1
+Build the VMM	2026-12-29T20:43:59.3700591Z   Downloaded rand v0.10.4
+Build the VMM	2026-12-29T20:43:59.3716541Z   Downloaded rustls-webpki v0.103.17
+Build the VMM	2026-12-29T20:43:59.3733797Z   Downloaded prost-reflect v0.16.5
+Build the VMM	2026-12-29T20:43:59.3791314Z   Downloaded tracing-subscriber v0.3.23
+Build the VMM	2026-12-29T20:43:59.3829985Z   Downloaded zerocopy-derive v0.8.64
+Build the VMM	2026-12-29T20:43:59.3875890Z   Downloaded zerovec v0.11.9
+Build the VMM	2026-12-29T20:43:59.3904500Z   Downloaded virtio-queue v0.18.0
+Build the VMM	2026-12-29T20:43:59.3921306Z   Downloaded pulldown-cmark v0.13.6
+Build the VMM	2026-12-29T20:43:59.3945176Z   Downloaded regex v1.13.2
+Build the VMM	2026-12-29T20:43:59.3972021Z   Downloaded reqwest v0.13.5
+Build the VMM	2026-12-29T20:43:59.4001912Z   Downloaded serde_json v1.0.154
+Build the VMM	2026-12-29T20:43:59.4034332Z   Downloaded winnow v1.0.5
+Build the VMM	2026-12-29T20:43:59.4075495Z   Downloaded aho-corasick v1.1.5
+Build the VMM	2026-12-29T20:43:59.4101880Z   Downloaded unicode-width v0.1.14
+Build the VMM	2026-12-29T20:43:59.4136060Z   Downloaded vhost v0.18.1
+Build the VMM	2026-12-29T20:43:59.4157849Z   Downloaded virtio-bindings v0.2.7
+Build the VMM	2026-12-29T20:43:59.4213461Z   Downloaded hashbrown v0.15.5
+Build the VMM	2026-12-29T20:43:59.4237872Z   Downloaded nix v0.32.0
+Build the VMM	2026-12-29T20:43:59.4292274Z   Downloaded quick-xml v0.42.0
+Build the VMM	2026-12-29T20:43:59.4323565Z   Downloaded syn v3.0.10
+Build the VMM	2026-12-29T20:43:59.4376444Z   Downloaded regex-syntax v0.8.12
+Build the VMM	2026-12-29T20:43:59.4416299Z   Downloaded zerocopy v0.8.64
+Build the VMM	2026-12-29T20:43:59.4520432Z   Downloaded icu_normalizer v2.4.0
+Build the VMM	2026-12-29T20:43:59.4580912Z   Downloaded syn v2.0.119
+Build the VMM	2026-12-29T20:43:59.4630931Z   Downloaded opentelemetry_sdk v0.33.1
+Build the VMM	2026-12-29T20:43:59.4679355Z   Downloaded tracing v0.1.44
+Build the VMM	2026-12-29T20:43:59.4756546Z   Downloaded rustix v1.1.6
+Build the VMM	2026-12-29T20:43:59.4862720Z   Downloaded jiff v1.0.2
+Build the VMM	2026-12-29T20:43:59.4949396Z   Downloaded rustls v0.23.46
+Build the VMM	2026-12-29T20:43:59.5006875Z   Downloaded libc v0.2.191
+Build the VMM	2026-12-29T20:43:59.5193416Z   Downloaded regex-automata v0.4.19
+Build the VMM	2026-12-29T20:43:59.5270431Z   Downloaded ring v0.17.14
+Build the VMM	2026-12-29T20:43:59.5484677Z   Downloaded tokio v1.54.1
+Build the VMM	2026-12-29T20:43:59.5681289Z   Downloaded petgraph v0.8.3
+Build the VMM	2026-12-29T20:43:59.5793727Z   Downloaded linux-raw-sys v0.12.1
+Build the VMM	2026-12-29T20:43:59.6677871Z    Compiling proc-macro2 v1.0.107
+Build the VMM	2026-12-29T20:43:59.6678356Z    Compiling quote v1.0.47
+Build the VMM	2026-12-29T20:43:59.6679581Z    Compiling unicode-ident v1.0.27
+Build the VMM	2026-12-29T20:43:59.6679946Z    Compiling libc v0.2.191
+Build the VMM	2026-12-29T20:43:59.7189668Z    Compiling cfg-if v1.0.5
+Build the VMM	2026-12-29T20:43:59.7404495Z    Compiling pin-project-lite v0.2.18
+Build the VMM	2026-12-29T20:43:59.7628948Z    Compiling bytes v1.12.2
+Build the VMM	2026-12-29T20:43:59.7851041Z    Compiling anyhow v1.0.105
+Build the VMM	2026-12-29T20:43:59.8976879Z    Compiling thiserror v2.0.21
+Build the VMM	2026-12-29T20:44:00.0146914Z    Compiling futures-core v0.3.34
+Build the VMM	2026-12-29T20:44:00.1854090Z    Compiling syn v3.0.10
+Build the VMM	2026-12-29T20:44:00.1947998Z    Compiling syn v2.0.119
+Build the VMM	2026-12-29T20:44:00.3206976Z    Compiling either v1.19.0
+Build the VMM	2026-12-29T20:44:00.4357299Z    Compiling once_cell v1.21.4
+Build the VMM	2026-12-29T20:44:00.5537097Z    Compiling itertools v0.15.0
+Build the VMM	2026-12-29T20:44:01.1927180Z    Compiling futures-sink v0.3.34
+Build the VMM	2026-12-29T20:44:01.2257080Z    Compiling errno v0.3.15
+Build the VMM	2026-12-29T20:44:01.2784964Z    Compiling tracing-core v0.1.36
+Build the VMM	2026-12-29T20:44:01.5987054Z    Compiling memchr v2.8.3
+Build the VMM	2026-12-29T20:44:01.7363556Z    Compiling signal-hook-registry v1.4.8
+Build the VMM	2026-12-29T20:44:01.9287239Z    Compiling socket2 v0.6.5
+Build the VMM	2026-12-29T20:44:01.9746924Z    Compiling mio v1.2.5
+Build the VMM	2026-12-29T20:44:02.2957044Z    Compiling itoa v1.0.19
+Build the VMM	2026-12-29T20:44:02.3407566Z    Compiling smallvec v1.16.6
+Build the VMM	2026-12-29T20:44:02.4007117Z    Compiling aho-corasick v1.1.5
+Build the VMM	2026-12-29T20:44:02.4807161Z    Compiling slab v0.4.12
+Build the VMM	2026-12-29T20:44:02.5744398Z    Compiling serde_core v1.0.229
+Build the VMM	2026-12-29T20:44:02.6767614Z    Compiling synstructure v0.14.0
+Build the VMM	2026-12-29T20:44:03.0177477Z    Compiling regex-syntax v0.8.12
+Build the VMM	2026-12-29T20:44:03.3527266Z    Compiling prost-derive v0.14.6
+Build the VMM	2026-12-29T20:44:03.4677195Z    Compiling tracing-attributes v0.1.31
+Build the VMM	2026-12-29T20:44:03.7437279Z    Compiling thiserror-impl v2.0.21
+Build the VMM	2026-12-29T20:44:04.1557312Z    Compiling tokio-macros v2.7.2
+Build the VMM	2026-12-29T20:44:04.2370684Z    Compiling tracing v0.1.44
+Build the VMM	2026-12-29T20:44:04.4076924Z    Compiling regex-automata v0.4.19
+Build the VMM	2026-12-29T20:44:04.4788009Z    Compiling tokio v1.54.1
+Build the VMM	2026-12-29T20:44:04.4967110Z    Compiling http v1.5.0
+Build the VMM	2026-12-29T20:44:04.6717133Z    Compiling find-msvc-tools v0.1.15
+Build the VMM	2026-12-29T20:44:04.7746935Z    Compiling shlex v2.0.1
+Build the VMM	2026-12-29T20:44:04.8527098Z    Compiling cc v1.11.3
+Build the VMM	2026-12-29T20:44:06.0227163Z    Compiling futures-macro v0.3.34
+Build the VMM	2026-12-29T20:44:06.4157700Z    Compiling zerofrom-derive v0.1.8
+Build the VMM	2026-12-29T20:44:07.1317109Z    Compiling percent-encoding v2.3.2
+Build the VMM	2026-12-29T20:44:07.2117229Z    Compiling futures-task v0.3.34
+Build the VMM	2026-12-29T20:44:07.2295380Z    Compiling log v0.4.35
+Build the VMM	2026-12-29T20:44:07.2876923Z    Compiling equivalent v1.0.3
+Build the VMM	2026-12-29T20:44:07.3069509Z    Compiling hashbrown v0.17.2
+Build the VMM	2026-12-29T20:44:07.3248080Z    Compiling futures-util v0.3.34
+Build the VMM	2026-12-29T20:44:07.4227154Z    Compiling zerofrom v0.1.8
+Build the VMM	2026-12-29T20:44:07.4727108Z    Compiling ring v0.17.14
+Build the VMM	2026-12-29T20:44:07.7127602Z    Compiling http-body v1.1.0
+Build the VMM	2026-12-29T20:44:07.7875910Z    Compiling yoke-derive v0.8.4
+Build the VMM	2026-12-29T20:44:07.8506967Z    Compiling indexmap v2.14.2
+Build the VMM	2026-12-29T20:44:08.3867151Z    Compiling tokio-util v0.7.20
+Build the VMM	2026-12-29T20:44:08.9037253Z    Compiling stable_deref_trait v1.2.1
+Build the VMM	2026-12-29T20:44:08.9317248Z    Compiling yoke v0.8.4
+Build the VMM	2026-12-29T20:44:08.9636830Z    Compiling prost v0.14.6
+Build the VMM	2026-12-29T20:44:09.1528173Z    Compiling bitflags v2.13.2
+Build the VMM	2026-12-29T20:44:09.2097111Z    Compiling zeroize v1.9.2
+Build the VMM	2026-12-29T20:44:09.2596694Z    Compiling tower-service v0.3.3
+Build the VMM	2026-12-29T20:44:09.2835312Z    Compiling fnv v1.0.7
+Build the VMM	2026-12-29T20:44:09.3141616Z    Compiling logos-codegen v0.16.1
+Build the VMM	2026-12-29T20:44:09.5026323Z    Compiling rustls-pki-types v1.16.0
+Build the VMM	2026-12-29T20:44:09.8937131Z    Compiling prost-types v0.14.6
+Build the VMM	2026-12-29T20:44:10.3057054Z    Compiling zerovec-derive v0.11.7
+Build the VMM	2026-12-29T20:44:10.6677228Z    Compiling getrandom v0.2.17
+Build the VMM	2026-12-29T20:44:10.7027260Z    Compiling untrusted v0.9.0
+Build the VMM	2026-12-29T20:44:10.7457002Z    Compiling rustix v1.1.6
+Build the VMM	2026-12-29T20:44:10.7564527Z    Compiling getrandom v0.4.3
+Build the VMM	2026-12-29T20:44:10.8366906Z    Compiling pulldown-cmark v0.13.6
+Build the VMM	2026-12-29T20:44:10.8690024Z    Compiling httparse v1.10.1
+Build the VMM	2026-12-29T20:44:10.9271587Z    Compiling logos-derive v0.16.1
+Build the VMM	2026-12-29T20:44:10.9340352Z    Compiling zerovec v0.11.9
+Build the VMM	2026-12-29T20:44:11.0467654Z    Compiling displaydoc v0.2.7
+Build the VMM	2026-12-29T20:44:11.3967769Z    Compiling miette-derive v7.6.0
+Build the VMM	2026-12-29T20:44:11.4071906Z    Compiling futures-channel v0.3.34
+Build the VMM	2026-12-29T20:44:11.5397058Z    Compiling prettyplease v0.3.0
+Build the VMM	2026-12-29T20:44:11.6097359Z    Compiling foldhash v0.1.5
+Build the VMM	2026-12-29T20:44:11.6767352Z    Compiling rustls v0.23.46
+Build the VMM	2026-12-29T20:44:11.7190257Z    Compiling unicase v2.10.0
+Build the VMM	2026-12-29T20:44:11.7367181Z    Compiling try-lock v0.2.5
+Build the VMM	2026-12-29T20:44:11.8026881Z    Compiling atomic-waker v1.1.2
+Build the VMM	2026-12-29T20:44:11.8637162Z    Compiling unicode-width v0.1.14
+Build the VMM	2026-12-29T20:44:11.9807238Z    Compiling heck v0.5.0
+Build the VMM	2026-12-29T20:44:12.0617175Z    Compiling prettyplease v0.2.37
+Build the VMM	2026-12-29T20:44:12.0826766Z    Compiling linux-raw-sys v0.12.1
+Build the VMM	2026-12-29T20:44:12.1246888Z    Compiling miette v7.6.0
+Build the VMM	2026-12-29T20:44:12.5127148Z    Compiling h2 v0.4.20
+Build the VMM	2026-12-29T20:44:13.4973631Z    Compiling want v0.3.2
+Build the VMM	2026-12-29T20:44:13.5488918Z    Compiling hashbrown v0.15.5
+Build the VMM	2026-12-29T20:44:13.5820170Z    Compiling logos v0.16.1
+Build the VMM	2026-12-29T20:44:13.8470755Z    Compiling sync_wrapper v1.0.2
+Build the VMM	2026-12-29T20:44:13.9124376Z    Compiling tower-layer v0.3.3
+Build the VMM	2026-12-29T20:44:13.9956941Z    Compiling fixedbitset v0.5.9
+Build the VMM	2026-12-29T20:44:14.0166952Z    Compiling fastrand v2.5.0
+Build the VMM	2026-12-29T20:44:14.1177117Z    Compiling httpdate v1.0.3
+Build the VMM	2026-12-29T20:44:14.1426953Z    Compiling subtle v2.6.1
+Build the VMM	2026-12-29T20:44:14.2048303Z    Compiling petgraph v0.8.3
+Build the VMM	2026-12-29T20:44:14.2716747Z    Compiling tempfile v3.27.0
+Build the VMM	2026-12-29T20:44:15.0409043Z    Compiling hyper v1.12.0
+Build the VMM	2026-12-29T20:44:15.2444328Z    Compiling pulldown-cmark-to-cmark v22.0.3
+Build the VMM	2026-12-29T20:44:15.9397332Z    Compiling regex v1.13.2
+Build the VMM	2026-12-29T20:44:16.2098280Z    Compiling rustls-webpki v0.103.17
+Build the VMM	2026-12-29T20:44:17.2886686Z    Compiling base64 v0.23.1
+Build the VMM	2026-12-29T20:44:17.3926808Z    Compiling multimap v0.10.1
+Build the VMM	2026-12-29T20:44:17.4627304Z    Compiling ipnet v2.12.2
+Build the VMM	2026-12-29T20:44:17.6168082Z    Compiling prost-build v0.14.6
+Build the VMM	2026-12-29T20:44:17.6838650Z    Compiling hyper-util v0.1.21
+Build the VMM	2026-12-29T20:44:17.9446323Z    Compiling tonic-build v0.14.9
+Build the VMM	2026-12-29T20:44:18.4133612Z    Compiling protox-parse v0.10.0
+Build the VMM	2026-12-29T20:44:18.4967302Z    Compiling tower v0.5.3
+Build the VMM	2026-12-29T20:44:19.2047403Z    Compiling prost-reflect v0.16.5
+Build the VMM	2026-12-29T20:44:19.2466838Z    Compiling tinystr v0.8.5
+Build the VMM	2026-12-29T20:44:19.3407209Z    Compiling http-body-util v0.1.5
+Build the VMM	2026-12-29T20:44:19.5137290Z    Compiling openssl-probe v0.2.2
+Build the VMM	2026-12-29T20:44:19.5218934Z    Compiling litemap v0.8.3
+Build the VMM	2026-12-29T20:44:19.6077196Z    Compiling writeable v0.6.4
+Build the VMM	2026-12-29T20:44:19.6327072Z    Compiling utf_types v1.0.0
+Build the VMM	2026-12-29T20:44:19.7573005Z    Compiling zerocopy v0.8.64
+Build the VMM	2026-12-29T20:44:19.7706961Z    Compiling tokio-rustls v0.26.6
+Build the VMM	2026-12-29T20:44:19.9137284Z    Compiling utf8_iter v1.1.0
+Build the VMM	2026-12-29T20:44:19.9357256Z    Compiling icu_locale_core v2.4.0
+Build the VMM	2026-12-29T20:44:19.9946685Z    Compiling rustls-native-certs v0.8.5
+Build the VMM	2026-12-29T20:44:20.3761720Z    Compiling tonic-prost-build v0.14.9
+Build the VMM	2026-12-29T20:44:20.6597236Z    Compiling zerotrie v0.2.5
+Build the VMM	2026-12-29T20:44:20.8797102Z    Compiling protox v0.10.0
+Build the VMM	2026-12-29T20:44:21.2317615Z    Compiling potential_utf v0.1.6
+Build the VMM	2026-12-29T20:44:21.2947155Z    Compiling zerocopy-derive v0.8.64
+Build the VMM	2026-12-29T20:44:21.3387400Z    Compiling icu_properties_data v2.4.0
+Build the VMM	2026-12-29T20:44:21.3918339Z    Compiling icu_normalizer_data v2.4.0
+Build the VMM	2026-12-29T20:44:21.4667643Z    Compiling icu_collections v2.4.0
+Build the VMM	2026-12-29T20:44:21.8627880Z    Compiling icu_provider v2.4.0
+Build the VMM	2026-12-29T20:44:22.1696810Z    Compiling serde v1.0.229
+Build the VMM	2026-12-29T20:44:22.2817205Z    Compiling mime v0.3.18
+Build the VMM	2026-12-29T20:44:22.4242150Z    Compiling axum-core v0.5.6
+Build the VMM	2026-12-29T20:44:22.6077210Z    Compiling tokio-stream v0.1.19
+Build the VMM	2026-12-29T20:44:22.9647688Z    Compiling serde_derive v1.0.229
+Build the VMM	2026-12-29T20:44:23.6187248Z    Compiling async-trait v0.1.92
+Build the VMM	2026-12-29T20:44:24.1156266Z    Compiling pin-project-internal v1.2.0
+Build the VMM	2026-12-29T20:44:24.7587582Z    Compiling matchit v0.8.4
+Build the VMM	2026-12-29T20:44:25.0557325Z    Compiling getrandom v0.3.4
+Build the VMM	2026-12-29T20:44:25.1757001Z    Compiling axum v0.8.9
+Build the VMM	2026-12-29T20:44:25.2286730Z    Compiling pin-project v1.2.0
+Build the VMM	2026-12-29T20:44:25.2496984Z    Compiling icu_normalizer v2.4.0
+Build the VMM	2026-12-29T20:44:25.5704619Z    Compiling icu_properties v2.4.0
+Build the VMM	2026-12-29T20:44:25.6657335Z    Compiling hyper-timeout v0.5.2
+Build the VMM	2026-12-29T20:44:25.7826781Z    Compiling zmij v1.0.23
+Build the VMM	2026-12-29T20:44:25.8737205Z    Compiling base64 v0.22.1
+Build the VMM	2026-12-29T20:44:26.0027593Z    Compiling opentelemetry v0.33.1
+Build the VMM	2026-12-29T20:44:26.1537419Z    Compiling form_urlencoded v1.2.3
+Build the VMM	2026-12-29T20:44:26.2587180Z    Compiling serde_json v1.0.154
+Build the VMM	2026-12-29T20:44:26.3226994Z    Compiling rand_core v0.10.1
+Build the VMM	2026-12-29T20:44:26.6178019Z    Compiling idna_adapter v1.2.2
+Build the VMM	2026-12-29T20:44:26.7417442Z    Compiling idna v1.1.0
+Build the VMM	2026-12-29T20:44:27.4746920Z    Compiling tonic v0.14.9
+Build the VMM	2026-12-29T20:44:28.2067638Z    Compiling rand_core v0.9.5
+Build the VMM	2026-12-29T20:44:28.4868051Z    Compiling ppv-lite86 v0.2.21
+Build the VMM	2026-12-29T20:44:29.1887579Z    Compiling lazy_static v1.5.1
+Build the VMM	2026-12-29T20:44:29.2177504Z    Compiling typenum v1.20.1
+Build the VMM	2026-12-29T20:44:29.7827317Z    Compiling cpufeatures v0.3.1
+Build the VMM	2026-12-29T20:44:29.8097134Z    Compiling hybrid-array v0.4.15
+Build the VMM	2026-12-29T20:44:29.8666929Z    Compiling matchers v0.2.0
+Build the VMM	2026-12-29T20:44:29.9147209Z    Compiling sharded-slab v0.1.7
+Build the VMM	2026-12-29T20:44:30.1553366Z    Compiling rand_chacha v0.9.0
+Build the VMM	2026-12-29T20:44:30.3887269Z    Compiling url v2.5.9
+Build the VMM	2026-12-29T20:44:31.5757241Z    Compiling rustls-platform-verifier v0.7.1
+Build the VMM	2026-12-29T20:44:31.6127237Z    Compiling tracing-log v0.2.0
+Build the VMM	2026-12-29T20:44:31.7507789Z    Compiling thread_local v1.1.10
+Build the VMM	2026-12-29T20:44:31.8027641Z    Compiling ryu v1.0.23
+Build the VMM	2026-12-29T20:44:31.8936991Z    Compiling nu-ansi-term v0.50.3
+Build the VMM	2026-12-29T20:44:31.9226950Z    Compiling semver v1.0.28
+Build the VMM	2026-12-29T20:44:32.0707143Z    Compiling bitflags v1.3.2
+Build the VMM	2026-12-29T20:44:32.0967853Z    Compiling autocfg v1.5.1
+Build the VMM	2026-12-29T20:44:32.1197053Z    Compiling vmm-sys-util v0.15.0
+Build the VMM	2026-12-29T20:44:32.1706975Z    Compiling rustc_version v0.4.1
+Build the VMM	2026-12-29T20:44:32.3098837Z    Compiling memoffset v0.9.1
+Build the VMM	2026-12-29T20:44:32.3167219Z    Compiling tracing-subscriber v0.3.23
+Build the VMM	2026-12-29T20:44:32.3667177Z    Compiling serde_urlencoded v0.7.1
+Build the VMM	2026-12-29T20:44:32.5138095Z    Compiling tower-http v0.6.11
+Build the VMM	2026-12-29T20:44:32.5746873Z    Compiling rand v0.9.5
+Build the VMM	2026-12-29T20:44:32.8527974Z    Compiling tonic-prost v0.14.9
+Build the VMM	2026-12-29T20:44:32.9257237Z    Compiling hyper-rustls v0.27.10
+Build the VMM	2026-12-29T20:44:33.0507075Z    Compiling futures-executor v0.3.34
+Build the VMM	2026-12-29T20:44:33.0796856Z    Compiling cfg_aliases v0.2.2
+Build the VMM	2026-12-29T20:44:33.0977151Z    Compiling nix v0.32.0
+Build the VMM	2026-12-29T20:44:33.2457336Z    Compiling opentelemetry_sdk v0.33.1
+Build the VMM	2026-12-29T20:44:33.2526710Z    Compiling reqwest v0.13.5
+Build the VMM	2026-12-29T20:44:33.5007057Z    Compiling crc32c v0.6.9
+Build the VMM	2026-12-29T20:44:33.5977119Z    Compiling crypto-common v0.2.2
+Build the VMM	2026-12-29T20:44:34.4103900Z    Compiling block-buffer v0.12.1
+Build the VMM	2026-12-29T20:44:34.4887469Z    Compiling chacha20 v0.10.2
+Build the VMM	2026-12-29T20:44:34.6507693Z    Compiling virtax-machine v0.0.0 (/home/runner/work/rewind/rewind/work/ci/machine)
+Build the VMM	2026-12-29T20:44:34.8717035Z    Compiling vm-memory v0.18.0
+Build the VMM	2026-12-29T20:44:35.2817187Z    Compiling utf8parse v0.2.2
+Build the VMM	2026-12-29T20:44:35.3142280Z    Compiling const-oid v0.10.3
+Build the VMM	2026-12-29T20:44:35.3306815Z    Compiling anstyle-parse v1.0.0
+Build the VMM	2026-12-29T20:44:35.4098942Z    Compiling digest v0.11.3
+Build the VMM	2026-12-29T20:44:35.4868372Z    Compiling rand v0.10.4
+Build the VMM	2026-12-29T20:44:35.4878755Z    Compiling opentelemetry-proto v0.33.1
+Build the VMM	2026-12-29T20:44:35.9997329Z    Compiling opentelemetry-http v0.33.1
+Build the VMM	2026-12-29T20:44:36.5937074Z    Compiling tonic-types v0.14.9
+Build the VMM	2026-12-29T20:44:37.6537269Z    Compiling virtax-bucket v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/storage/bucket)
+Build the VMM	2026-12-29T20:44:37.8111862Z    Compiling colorchoice v1.0.5
+Build the VMM	2026-12-29T20:44:37.8528083Z    Compiling virtax-program v0.0.0 (/home/runner/work/rewind/rewind/work/ci/program)
+Build the VMM	2026-12-29T20:44:37.8897416Z    Compiling virtax-host-module v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/kernel)
+Build the VMM	2026-12-29T20:44:37.9566975Z    Compiling vhost v0.18.1
+Build the VMM	2026-12-29T20:44:38.0046921Z    Compiling is_terminal_polyfill v1.70.2
+Build the VMM	2026-12-29T20:44:38.0326824Z    Compiling jiff-core v1.0.1
+Build the VMM	2026-12-29T20:44:38.3627078Z    Compiling anstyle v1.0.14
+Build the VMM	2026-12-29T20:44:38.4786941Z    Compiling anstyle-query v1.1.5
+Build the VMM	2026-12-29T20:44:38.5067552Z    Compiling winnow v1.0.5
+Build the VMM	2026-12-29T20:44:38.7739834Z    Compiling toml_parser v1.1.6+spec-1.1.0
+Build the VMM	2026-12-29T20:44:39.1536771Z    Compiling jiff v1.0.2
+Build the VMM	2026-12-29T20:44:39.4217069Z    Compiling anstream v1.0.0
+Build the VMM	2026-12-29T20:44:40.4527635Z    Compiling opentelemetry-otlp v0.33.1
+Build the VMM	2026-12-29T20:44:42.2221559Z    Compiling uuid v1.29.3
+Build the VMM	2026-12-29T20:44:42.9487269Z    Compiling sha2 v0.11.1
+Build the VMM	2026-12-29T20:44:43.9117388Z    Compiling virtax-guest-program v0.0.0 (/home/runner/work/rewind/rewind/work/ci/guest/program)
+Build the VMM	2026-12-29T20:44:44.0342850Z    Compiling opentelemetry-appender-tracing v0.33.1
+Build the VMM	2026-12-29T20:44:44.0930400Z    Compiling tracing-opentelemetry v0.34.0
+Build the VMM	2026-12-29T20:44:44.1077136Z    Compiling virtax-storage v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/storage)
+Build the VMM	2026-12-29T20:44:44.3487235Z    Compiling quick-xml v0.42.0
+Build the VMM	2026-12-29T20:44:44.5637117Z    Compiling serde_spanned v1.1.3
+Build the VMM	2026-12-29T20:44:44.6186796Z    Compiling toml_datetime v1.1.3+spec-1.1.0
+Build the VMM	2026-12-29T20:44:44.8186902Z    Compiling toml_writer v1.2.0+spec-1.1.0
+Build the VMM	2026-12-29T20:44:44.9447298Z    Compiling clap_lex v1.1.2
+Build the VMM	2026-12-29T20:44:45.0945372Z    Compiling strsim v0.11.1
+Build the VMM	2026-12-29T20:44:45.4666863Z    Compiling virtio-bindings v0.2.7
+Build the VMM	2026-12-29T20:44:45.5767120Z    Compiling kvm-ioctls v0.25.1
+Build the VMM	2026-12-29T20:44:45.6556739Z    Compiling clap_builder v4.6.7
+Build the VMM	2026-12-29T20:44:45.7728632Z    Compiling virtio-queue v0.18.0
+Build the VMM	2026-12-29T20:44:46.5487223Z    Compiling toml v1.2.2+spec-1.1.0
+Build the VMM	2026-12-29T20:44:51.9557103Z    Compiling kvm-bindings v0.14.2
+Build the VMM	2026-12-29T20:44:52.3910987Z    Compiling virtax-vmm v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/vmm)
+Build the VMM	2026-12-29T20:44:52.6517769Z    Compiling clap_derive v4.6.9
+Build the VMM	2026-12-29T20:44:53.8077985Z    Compiling virtax-pool v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/storage/pool)
+Build the VMM	2026-12-29T20:44:54.1338534Z    Compiling clap v4.6.9
+Build the VMM	2026-12-29T20:44:54.6336836Z    Compiling linux-loader v0.14.0
+Build the VMM	2026-12-29T20:44:57.6987377Z    Compiling acpi_tables v0.2.1
+Build the VMM	2026-12-29T20:44:58.6047848Z    Compiling vm-superio v0.8.2
+Build the VMM	2026-12-29T20:46:11.3961877Z     Finished `release` profile [optimized] target(s) in 2m 12s
+One machine on our VMM build	﻿2026-12-29T20:46:11.5072985Z ##[group]Run ci/machine-on.sh work/ci/target/release/virtax-vmm
+One machine on our VMM build	2026-12-29T20:46:11.5073394Z ^[[36;1mci/machine-on.sh work/ci/target/release/virtax-vmm^[[0m
+One machine on our VMM build	2026-12-29T20:46:11.5102284Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+One machine on our VMM build	2026-12-29T20:46:11.5102673Z env:
+One machine on our VMM build	2026-12-29T20:46:11.5102893Z   RUSTUP_TOOLCHAIN: 1.100
+One machine on our VMM build	2026-12-29T20:46:11.5103141Z ##[endgroup]
+One machine on our VMM build	2026-12-29T20:46:11.5399200Z machine-on: stock VMM c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27
+One machine on our VMM build	2026-12-29T20:46:11.5399835Z machine-on: our VMM   80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37
+One machine on our VMM build	2026-12-29T20:46:11.7157132Z setup-host: /usr/local/bin/virtax-vmm is now 80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37 from work/ci/target/release/virtax-vmm
+One machine on our VMM build	2026-12-29T20:46:11.7158111Z setup-host: done
+One machine on our VMM build	2026-12-29T20:46:11.7264969Z │ Waiting for the disk dsk_f7cd1af253c0e64c3cb4…
+One machine on our VMM build	2026-12-29T20:46:14.8607168Z The disk dsk_f7cd1af253c0e64c3cb4 is ready.
+One machine on our VMM build	2026-12-29T20:46:14.8658669Z │ Creating machine mch_71a12d3d9d419b3f5c3b
+One machine on our VMM build	2026-12-29T20:46:16.1063159Z machine-on: VMM process 11217 runs 80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37
+One machine on our VMM build	2026-12-29T20:46:16.1177856Z machine-on: VMM process 11224 runs 80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37
+One machine on our VMM build	2026-12-29T20:46:16.1291219Z machine-on: VMM process 11282 runs 80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37
+One machine on our VMM build	2026-12-29T20:46:16.1292134Z machine-on: inside the machine: Linux mch_71a12d3d9d419b3f5c3b 6.18.66 #1 SMP PREEMPT_DYNAMIC Mon Nov 30 11:54:05 UTC 2026 x86_64 Linux
+One machine on our VMM build	2026-12-29T20:46:16.1293231Z machine-on: PASS: machine mch_71a12d3d9d419b3f5c3b is running on our VMM build 80b7cd273df3ba91e5ba035b2b66f73ada0067bce2b5aa1b562049d1c0113e37
+One machine on our VMM build	2026-12-29T20:46:16.1326404Z │ Stopping machine mch_71a12d3d9d419b3f5c3b
+One machine on our VMM build	2026-12-29T20:46:26.2175429Z The machine mch_71a12d3d9d419b3f5c3b is stopped.
+One machine on our VMM build	2026-12-29T20:46:26.2223426Z Removed the machine mch_71a12d3d9d419b3f5c3b.
+One machine on our VMM build	2026-12-29T20:46:26.2224102Z Removed its disks dsk_f7cd1af253c0e64c3cb4.
+Standalone VMM and host module (upstream's frozen.rs)	﻿2026-12-29T20:46:26.2273624Z ##[group]Run worker/vmm/try/guest "$RUNNER_TEMP/try"
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2274003Z ^[[36;1mworker/vmm/try/guest "$RUNNER_TEMP/try"^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2274483Z ^[[36;1mcargo test --release --locked --package virtax-vmm --test frozen --no-run --message-format json |^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2275042Z ^[[36;1m  jq -r 'select(.executable != null and .target.name == "frozen") | .executable' >"$RUNNER_TEMP/frozen"^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2275591Z ^[[36;1msudo env TMPDIR="$RUNNER_TEMP" VIRTAX_TRY_VMM="$PWD/target/release/virtax-vmm" \^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2276256Z ^[[36;1m  VIRTAX_TRY_KERNEL="$RUNNER_TEMP/try/vmlinuz" VIRTAX_TRY_ROOT="$RUNNER_TEMP/try/root.ext4" \^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2276711Z ^[[36;1m  VIRTAX_TRY_CPUS=1 "$(cat "$RUNNER_TEMP/frozen")" --ignored --nocapture^[[0m
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2306123Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2306495Z env:
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2306712Z   RUSTUP_TOOLCHAIN: 1.100
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:26.2306980Z ##[endgroup]
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.5990397Z Creating regular file /home/runner/work/_temp/try/root.ext4
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.6206109Z /home/runner/work/_temp/try/vmlinuz /home/runner/work/_temp/try/root.ext4
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.7800248Z    Compiling tokio v1.54.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.7860906Z    Compiling bitflags v2.13.2
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.7905935Z    Compiling nix v0.32.0
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.7930288Z    Compiling virtax-program v0.0.0 (/home/runner/work/rewind/rewind/work/ci/program)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.9097144Z    Compiling virtio-queue v0.18.0
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:27.9622860Z    Compiling vhost v0.18.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:28.1677309Z    Compiling virtax-vmm v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/vmm)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:28.5022234Z    Compiling kvm-ioctls v0.25.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:28.8927183Z    Compiling virtax-init-proto v0.0.0 (/home/runner/work/rewind/rewind/work/ci/guest/init/proto)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:29.1277033Z    Compiling rustix v1.1.6
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:29.1642864Z    Compiling linux-raw-sys v0.12.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:29.5387448Z    Compiling virtax-host-module v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/kernel)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:30.2332922Z    Compiling fastrand v2.5.0
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:30.6006999Z    Compiling tempfile v3.27.0
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:31.3550329Z    Compiling tokio-util v0.7.20
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:31.3551162Z    Compiling tokio-rustls v0.26.6
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:31.6767215Z    Compiling h2 v0.4.20
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:31.6806696Z    Compiling tower v0.5.3
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:31.8718183Z    Compiling tokio-stream v0.1.19
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:32.2377039Z    Compiling opentelemetry_sdk v0.33.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:32.4419936Z    Compiling axum v0.8.9
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:33.8759134Z    Compiling tower-http v0.6.11
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:34.2406817Z    Compiling hyper v1.12.0
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:35.3927729Z    Compiling hyper-util v0.1.21
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:36.3560493Z    Compiling hyper-timeout v0.5.2
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:36.3561378Z    Compiling hyper-rustls v0.27.10
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:36.4617479Z    Compiling tonic v0.14.9
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:36.5189745Z    Compiling reqwest v0.13.5
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:37.4355376Z    Compiling opentelemetry-http v0.33.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:38.1234083Z    Compiling tonic-prost v0.14.9
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:38.2022255Z    Compiling opentelemetry-proto v0.33.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:39.1156891Z    Compiling tonic-types v0.14.9
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:40.3357902Z    Compiling opentelemetry-otlp v0.33.1
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:40.4345947Z    Compiling virtax-guest-program v0.0.0 (/home/runner/work/rewind/rewind/work/ci/guest/program)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:42.8553938Z    Compiling virtax-bucket v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/storage/bucket)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:46:46.8987270Z    Compiling virtax-storage v0.0.0 (/home/runner/work/rewind/rewind/work/ci/worker/storage)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.0127037Z     Finished `release` profile [optimized] target(s) in 1m 40s
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.0726931Z 
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.0729264Z running 1 test
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.1602191Z virtax-try: the first machine's memory is virtax-try-11735-first: region region-2 with its own layer virtax-try-11735-first-own
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.1617034Z ^[[2m2026-12-29T20:48:08.161539Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_guest_program^[[0m^[[2m:^[[0m listening ^[[3mat^[[0m^[[2m=^[[0m/home/runner/work/_temp/.tmp8q1gYZ/first.sock
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.2134121Z ^[[2m2026-12-29T20:48:08.212473Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine is taken ^[[3mtook_us^[[0m^[[2m=^[[0m158
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.2274959Z ^[[2m2026-12-29T20:48:08.224679Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::vm^[[0m^[[2m:^[[0m the machine is made ^[[3mhow^[[0m^[[2m=^[[0m"booted" ^[[3mtotal_us^[[0m^[[2m=^[[0m11968 ^[[3msteps_us^[[0m^[[2m=^[[0m"vm=384 memory=2497 disks=1036 nets=0 devices=32 processors=314 set=7624 started=71 told=0"
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:08.2276853Z ^[[2m2026-12-29T20:48:08.224723Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine is started ^[[3mtook_us^[[0m^[[2m=^[[0m12032 ^[[3mpaused^[[0m^[[2m=^[[0mfalse
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.2898445Z virtax-try: virtax-guest: up with 1 processors and 984708 kB
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.4180160Z ^[[2m2026-12-29T20:48:10.417668Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine's state is taken ^[[3mmachine^[[0m^[[2m=^[[0mvirtax-try ^[[3mbytes^[[0m^[[2m=^[[0m24154 ^[[3mtotal_us^[[0m^[[2m=^[[0m547 ^[[3msteps_us^[[0m^[[2m=^[[0m"pause=74 root=46 vsock=0 balloon=92 quiesce=350 save=13 cpu0=145 processors=145 chips=10 assets=0 encode=18"
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.5229884Z virtax-try: pause 587.667µs + save 1.033851ms (24154 bytes) + resume 1.576938ms = 3.198456ms; freezing the region took 26.861072ms and copying the disk 76.438009ms while it was held
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.5231339Z virtax-try: froze virtax-try-11735-first-own; the first machine writes into virtax-try-11735-first-own.next now
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.5876635Z ^[[2m2026-12-29T20:48:10.587413Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_guest_program^[[0m^[[2m:^[[0m listening ^[[3mat^[[0m^[[2m=^[[0m/home/runner/work/_temp/.tmp8q1gYZ/plain.sock
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6383104Z ^[[2m2026-12-29T20:48:10.638075Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine is taken ^[[3mtook_us^[[0m^[[2m=^[[0m149
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6384595Z ^[[2m2026-12-29T20:48:10.638331Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine's state is read ^[[3massets_us^[[0m^[[2m=^[[0m3 ^[[3mdecoded_us^[[0m^[[2m=^[[0m38 ^[[3mbytes^[[0m^[[2m=^[[0m24154
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6385973Z virtax-try: plain memory is refused: the machine cannot be built on this worker: a machine carries on from a state only in memory that holds what it had then, and plain memory starts empty
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6390572Z virtax-try: the second machine's memory is virtax-try-11735-second: region region-3 over virtax-try-11735-first-own, with its own layer virtax-try-11735-second-own
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6405253Z ^[[2m2026-12-29T20:48:10.640376Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_guest_program^[[0m^[[2m:^[[0m listening ^[[3mat^[[0m^[[2m=^[[0m/home/runner/work/_temp/.tmp8q1gYZ/second.sock
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6913961Z ^[[2m2026-12-29T20:48:10.691159Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine is taken ^[[3mtook_us^[[0m^[[2m=^[[0m195
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6915008Z ^[[2m2026-12-29T20:48:10.691372Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine's state is read ^[[3massets_us^[[0m^[[2m=^[[0m6 ^[[3mdecoded_us^[[0m^[[2m=^[[0m30 ^[[3mbytes^[[0m^[[2m=^[[0m24154
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6953979Z ^[[2m2026-12-29T20:48:10.695129Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::vm^[[0m^[[2m:^[[0m the machine is made ^[[3mhow^[[0m^[[2m=^[[0m"carried on" ^[[3mtotal_us^[[0m^[[2m=^[[0m3739 ^[[3msteps_us^[[0m^[[2m=^[[0m"vm=446 memory=2361 disks=72 nets=0 devices=40 processors=331 set=445 started=31 told=4"
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6956957Z ^[[2m2026-12-29T20:48:10.695169Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_vmm::orders^[[0m^[[2m:^[[0m the machine is started ^[[3mtook_us^[[0m^[[2m=^[[0m3839 ^[[3mpaused^[[0m^[[2m=^[[0mfalse
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.6973803Z virtax-try: the second vmm carried on from the state in 4.060805ms
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.8979581Z [first] virtax-tr
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.9096040Z [second] o virtax-try: second-$((40 + 2)) $(echo also-here)
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.9292564Z [second] virtax-
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.9487532Z virtax-try: both machines run, from uptime 1.09: the second at 1.16
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.9489363Z virtax-try: the second machine has written 408 pages into its own layer virtax-try-11735-second-own
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:10.9720919Z ^[[2m2026-12-29T20:48:10.971887Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_guest_program^[[0m^[[2m:^[[0m stopping
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.0431179Z ^[[2m2026-12-29T20:48:11.042912Z^[[0m ^[[32m INFO^[[0m ^[[2mvirtax_guest_program^[[0m^[[2m:^[[0m stopping
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.0948149Z virtax-try: both regions are given up
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.1153963Z test a_second_vmm_carries_on_over_the_frozen_layer ... ok
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.1154249Z 
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.1154492Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.04s
+Standalone VMM and host module (upstream's frozen.rs)	2026-12-29T20:48:11.1154801Z 
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	﻿2026-12-29T20:48:11.1220129Z ##[group]Run cp -r rewind work/ci/
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1220471Z ^[[36;1mcp -r rewind work/ci/^[[0m
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1220715Z ^[[36;1mcd work/ci^[[0m
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1220933Z ^[[36;1mrewind/check loop controls^[[0m
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1221299Z ^[[36;1mLOGS=target/check-copy-back COPY_BACK=1 rewind/check loop^[[0m
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1249288Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1249610Z env:
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1249874Z   RUSTUP_TOOLCHAIN: 1.100
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1250155Z   FILES: /home/runner/work/_temp/try
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:48:11.1250407Z ##[endgroup]
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:55:04.3983475Z PASS loop
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:55:04.4012984Z            1 1000/1000 exact
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0255398Z PASS controls
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0282866Z            1 without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0283401Z            1 without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0284619Z            1 without tlb: MISMATCH in tlb: flushed 0 times in the last 100 rewinds;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0285368Z            1 without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0286315Z            1 without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0286877Z            1 without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0287452Z            1 without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0288065Z            1 without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0288515Z            1 without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0288929Z            1 without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0289344Z            1 without cpu: 0/2 exact;MISMATCH in cpu: 2 of 2;ENDED: the guest found its memory torn: byte 0x3;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0289801Z            1 without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0290129Z            1 without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0290457Z            1 without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T20:59:32.0290745Z            1 every control was told
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T21:03:31.5859843Z PASS loop
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T21:03:31.5887784Z            1 kept to be copied back: 1107 pages
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T21:03:31.5888269Z            1 flushed 1000 times in the last 500 rewinds
+1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)	2026-12-29T21:03:31.5888604Z            1 1000/1000 exact
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2026-12-29T21:03:31.5994802Z Post job cleanup.
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6871670Z [command]/usr/bin/git version
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6872500Z git version 2.56.1
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6928715Z Temporarily overriding HOME='/home/runner/work/_temp/8f88862b-d647-4aab-9294-de89bf5d5d3d' before making global git config changes
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6929545Z Adding repository directory to the temporary git global config as a safe directory
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6930167Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rewind/rewind
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6930959Z Removing SSH command configuration
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6931390Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.6932611Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7148605Z Removing HTTP extra header
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7149190Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7223080Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7431687Z Removing includeIf entries pointing to credentials config files
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7436329Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-29T21:03:31.7468187Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Complete job	﻿2026-12-29T21:03:31.7750090Z Cleaning up orphan processes

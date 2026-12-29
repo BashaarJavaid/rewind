@@ -165,8 +165,7 @@ jobs:
       - name: One machine on our VMM build
         run: ci/machine-on.sh work/ci/target/release/virtax-vmm
 
-      # Upstream's own test on our VMM and the loaded host module, with no worker. It has no rewind in it: the rewind's
-      # own tests are rewind/check, which is not run here.
+      # Upstream's own test on our VMM and the loaded host module, with no worker. It has no rewind in it.
       - name: Standalone VMM and host module (upstream's frozen.rs)
         working-directory: work/ci
         run: |
@@ -177,9 +176,23 @@ jobs:
             VIRTAX_TRY_KERNEL="$RUNNER_TEMP/try/vmlinuz" VIRTAX_TRY_ROOT="$RUNNER_TEMP/try/root.ext4" \
             VIRTAX_TRY_CPUS=1 "$(cat "$RUNNER_TEMP/frozen")" --ignored --nocapture
 
+      # Two of the suites of rewind/check, on our VMM with no worker. `loop`: after each rewind the oracle's five hashes
+      # (memory, processor, TSC, interrupt chips and clock, devices) have to be those of the mark. `controls`: rewinds that
+      # each leave one thing out, and the step fails if one is not told. KVM is nested here and the host module is the
+      # release's, so patch 0021 is not run. The other suites are not run here either.
+      - name: 1,000 rewinds against the oracle, and the broken rewinds it has to tell (nested, stock host module)
+        env:
+          FILES: ${{ runner.temp }}/try
+        run: |
+          cp -r rewind work/ci/
+          cd work/ci
+          rewind/check loop controls
+          LOGS=target/check-copy-back COPY_BACK=1 rewind/check loop
+
       - name: On failure, what the host says
         if: failure()
         run: |
+          tail -n 40 work/ci/target/check*/* || true
           sudo dmesg | tail -n 60
           systemctl --no-pager --failed
           systemctl --no-pager list-units 'virtax*'

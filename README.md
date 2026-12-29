@@ -128,6 +128,14 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-29 (UTC), with p
 
 [Every limit we know of](docs/DETAILS.md#limits), and [what came out worse than hoped](MEASUREMENTS.md#11-what-is-worse-than-hoped-and-what-is-not-here).
 
+## What comes next
+
+Not built, in the order we would build it:
+
+- **Copy-back in `vx machine rewind`.** The VMM has both ways to put a page back; the worker's order leaves the choice at its default, release ([0040](patches/0040-worker-mark-and-rewind.patch#L628-L631)). Passing the choice through the worker, the control node and `vx` would bring the faster way to the product command. We left it out because it could not be measured on bare metal in the time we had.
+- **A mark for each guess.** Backtracking now runs a guess again from the first mark ([details](docs/DETAILS.md#what-it-unlocks)). The module's layers do not allow more than one mark to go back to.
+- **Times on Intel, and a host with AVIC.** Exactness was shown on one nested Intel host; no time was taken there, and AVIC was never on.
+
 ## What is new
 
 **Everything in this repository was made during the hackathon.** The first commit is of 2026-12-26. Virtax, Valkey, Linux and the crates are [not ours](docs/DETAILS.md#what-is-ours-and-what-is-not).

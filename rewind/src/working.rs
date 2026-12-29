@@ -1,5 +1,6 @@
 //! A machine that works: a shell's loop, timers, a program that takes and
-//! gives back memory, and streams to the host. It is marked wherever it is,
+//! gives back memory, one that reads a device by instructions KVM does in
+//! parts, and streams to the host. It is marked wherever it is,
 //! and again and again runs for a random while and is rewound.
 
 use std::path::PathBuf;
@@ -45,7 +46,7 @@ impl Random {
 
 /// The shell's loop, which starts a program each time round.
 const SHELL: &str = "i=0; while :; do i=$((i+1)); echo $i >/tmp/shell; ls /proc >/dev/null; done";
-const PROGRAMS: [&str; 4] = ["shell", "timer", "alloc", "chat"];
+const PROGRAMS: [&str; 5] = ["shell", "timer", "alloc", "wide", "chat"];
 
 /// A client of the VMM whose private socket is `orders`.
 pub async fn attached(orders: PathBuf) -> VmmClient<Channel> {
@@ -166,7 +167,7 @@ pub async fn begin(machine: &Standalone) {
             "programs",
             &format!(
                 "touch /tmp/errors; sh -c '{SHELL}' >/dev/null 2>&1 & \
-                 for p in timer alloc chat; do /tmp/rewind-work $p >/dev/null 2>&1 & done; echo on"
+                 for p in timer alloc wide chat; do /tmp/rewind-work $p >/dev/null 2>&1 & done; echo on"
             ),
         )
         .await;

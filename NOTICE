@@ -26,6 +26,7 @@ Each part keeps the licence that Virtax's REUSE.toml gives the file it changes:
   patches/0004-rewind-copy-back.patch            core
   patches/0005-intel-segments.patch              core
   patches/0006-disk-use-count.patch              core
+  patches/0007-rewind-guards.patch               core
   patches/0010-harness-port.patch                core
   patches/0021-module-batched-release.patch      GPL-2.0-only
   patches/0022-module-release-test.patch         core
@@ -33,6 +34,7 @@ Each part keeps the licence that Virtax's REUSE.toml gives the file it changes:
   patches/0041-control-mark-and-rewind.patch     control/api: Apache-2.0
                                                  control/bin: core
   patches/0042-sdk-and-vx-mark-and-rewind.patch  Apache-2.0
+  ci/measure/mark/steps.patch                    core
   rewind/src/standalone.rs                       core (it follows
                                                  worker/vmm/tests/frozen.rs)
   targets/module/planted.patch                   GPL-2.0-only

@@ -129,6 +129,7 @@ pub async fn run(files: &Files) -> bool {
     processor(&mut told, files).await;
     deep(&mut told, files).await;
     came_back(&mut told, files).await;
+    left(&mut told, files).await;
 
     // One machine for what does not spoil its mark.
     let mut machine = Standalone::boot(files).await;
@@ -379,6 +380,77 @@ async fn came_back(told: &mut Told, files: &Files) {
     let said = rewind(&mut machine, None).await;
     told.check("a disk used and reset since", &wanted, &said);
     machine.end().await;
+}
+
+/// A machine without its processor, and one that has ended itself.
+async fn left(told: &mut Told, files: &Files) {
+    const ENDED: &str = "the machine has ended itself";
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    // Which reads the disk to find it.
+    machine.run("once", "sleep 0").await;
+    told.check("(a processor to go)", "marked", &mark(&mut machine).await);
+    machine
+        .run(
+            "eject",
+            "{ sleep 0.3; /tmp/rewind-work eject; } >/dev/null & echo soon",
+        )
+        .await;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let wanted = "the machine gave its processor up";
+    let said = rewind(&mut machine, None).await;
+    told.check(
+        "a processor given up since",
+        &format!("{UNCHANGED}{wanted}"),
+        &said,
+    );
+    let said = mark(&mut machine).await;
+    told.check("a processor given up", wanted, &said);
+    machine.end().await;
+
+    // It resets by a triple fault, which ends the processor's thread, while
+    // rewinds are asked for one after another. They are refused, for it has
+    // no mark; but the one that comes as the thread has ended finds none to
+    // hold. Whether one does is by chance.
+    let resetting = Odd {
+        append: "reboot=t",
+        ..Odd::default()
+    };
+    let mut hit = "no rewind came as it ended".to_owned();
+    for _ in 0..10 {
+        let mut machine = Standalone::boot_odd(files, &resetting).await;
+        machine
+            .run(
+                "end",
+                "{ sleep 0.3; echo b >/proc/sysrq-trigger; } >/dev/null & echo soon",
+            )
+            .await;
+        let began = Instant::now();
+        while began.elapsed() < Duration::from_secs(2) {
+            let request = machine.client.rewind(RewindRequest::default());
+            let answer = tokio::time::timeout(Duration::from_secs(5), request).await;
+            let Ok(answer) = answer else {
+                told.check("a rewind as the machine ends", ENDED, "no answer in 5 s");
+                machine.kill();
+                return;
+            };
+            let said = match answer {
+                Ok(reply) => reply.into_inner().refused,
+                Err(status) => status.message().to_owned(),
+            };
+            if !said.contains("has no mark") {
+                hit = said;
+                if hit == ENDED {
+                    break;
+                }
+            }
+        }
+        machine.end().await;
+        if hit == ENDED {
+            break;
+        }
+    }
+    told.check("a rewind as the machine ends", ENDED, &hit);
 }
 
 /// Marks until the host module takes no layer more: the last good mark stays.

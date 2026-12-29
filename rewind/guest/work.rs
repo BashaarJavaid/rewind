@@ -3,6 +3,7 @@
 //!
 //!   work timer    sleeps a millisecond at a time and checks the clock
 //!   work alloc    takes memory, fills it, checks it and gives it back
+//!   work wide     reads more of a device at once than the 8 bytes KVM hands out, and again and again
 //!   work chat     opens a stream to the host, which refuses it
 //!
 //! and what a test has it do once:
@@ -11,6 +12,7 @@
 //!   work listen   takes one stream from the host and says nothing, until it ends
 //!   work msr INDEX FLIP    flips bits of an MSR, both in hexadecimal
 //!   work spoil DEVICE      starts a virtio device nobody drives on a queue outside memory
+//!   work eject             gives the machine's first processor back, as if it were unplugged
 //!   work reset DEVICE      resets a virtio device and starts it as its driver had, which does not know
 //!   work read DISK TIMES   reads the first sector of a disk, each time by a request of its own
 
@@ -132,6 +134,35 @@ fn alloc() {
     });
 }
 
+/// Reads the first 16 bytes of a disk's configuration, its size and more, by
+/// one instruction and by one that repeats.
+fn wide() {
+    use std::os::fd::AsRawFd;
+    let devices = std::fs::read_dir("/sys/bus/pci/devices").expect("the devices");
+    let disk = devices
+        .map(|device| device.expect("a device").path())
+        .find(|device| {
+            std::fs::read_to_string(device.join("class"))
+                .is_ok_and(|class| class.starts_with("0x0180"))
+        })
+        .expect("a disk");
+    let bar = std::fs::File::open(disk.join("resource0")).expect("the BAR");
+    let at = unsafe { mmap(std::ptr::null_mut(), 0x4000, 1, 1, bar.as_raw_fd(), 0) };
+    assert_ne!(at.addr() as isize, -1, "it is mapped");
+    let read = || unsafe {
+        let from = at.byte_add(0x2000);
+        let (mut once, mut parts) = ([0u64; 2], [0u64; 2]);
+        asm!("movups xmm0, [{}]", "movups [{}], xmm0", in(reg) from, in(reg) &mut once, out("xmm0") _);
+        asm!("rep movsq", inout("rsi") from => _, inout("rdi") &mut parts => _, inout("rcx") 2 => _);
+        [once, parts]
+    };
+    let first = read();
+    count("wide", 100, |_| match read() {
+        again if again == first => Ok(()),
+        again => Err(format!("read {again:x?}, not {first:x?}")),
+    });
+}
+
 fn chat() {
     count("chat", 1, |_| {
         let refused = unsafe {
@@ -220,6 +251,27 @@ fn spoil(device: &str) {
     }
 }
 
+/// By the register of the processor in the window that the machine's ACPI
+/// tables name.
+fn eject() {
+    use std::os::fd::AsRawFd;
+    let mut options = std::fs::File::options();
+    let memory = options.read(true).write(true).open("/dev/mem");
+    let memory = memory.expect("the memory");
+    unsafe {
+        let at = mmap(
+            std::ptr::null_mut(),
+            4096,
+            3,
+            1,
+            memory.as_raw_fd(),
+            0xe010_1000,
+        );
+        assert_ne!(at.addr() as isize, -1, "it is mapped");
+        at.cast::<u32>().write_volatile(8);
+    }
+}
+
 /// Resets a device of one queue and starts it again as it was, by the layout
 /// `spoil` goes by. It begins its ring at 0, so it is asked again for all that
 /// its driver had put there.
@@ -285,13 +337,15 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("timer") => timer(),
         Some("alloc") => alloc(),
+        Some("wide") => wide(),
         Some("chat") => chat(),
         Some("poke") => poke(),
         Some("listen") => hold(),
         Some("msr") => msr(&word(2), &word(3)),
         Some("spoil") => spoil(&word(2)),
+        Some("eject") => eject(),
         Some("reset") => reset(&word(2)),
         Some("read") => read_disk(&word(2), &word(3)),
-        _ => panic!("work timer|alloc|chat|poke|listen|msr|spoil|reset|read"),
+        _ => panic!("work timer|alloc|wide|chat|poke|listen|msr|spoil|eject|reset|read"),
     }
 }

@@ -1,0 +1,61 @@
+Seven timers in a mark, for ci/measure/mark-steps alone: no build that anything else is measured with has them, and
+patches/apply.sh does not know this file. For a checkout with patches/ applied. The VMM says two lines for each mark.
+
+Licence: that of the file it changes, Virtax's core: PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception
+(LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index 1e3ae82..9fd38e1 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -474,9 +474,11 @@ impl Vm {
+     ) -> Result<proto::MarkReply, Failed> {
+         let refused = |why: anyhow::Error| Failed::Refused(format!("{why:#}"));
+         self.markable().map_err(refused)?;
++        let mut steps = Steps(Instant::now());
+         self.pause();
+         let fit = self.fit();
+         self.run_on()?;
++        let look = steps.took();
+         fit.map_err(refused)?;
+         let_go();
+         // The stream may be on its way to its end, which takes the machine
+@@ -485,7 +487,9 @@ impl Vm {
+         while self.connector.streams() && since.elapsed() < STREAMS_END {
+             std::thread::sleep(MOMENT);
+         }
++        let stream = steps.took();
+         self.pause();
++        let pause = steps.took();
+         let marked = fresh().and_then(|own| self.marked(own));
+         let marked = marked.map(|(marked, pages_total)| {
+             let mut kept = lock(&self.marked);
+@@ -495,6 +499,7 @@ impl Vm {
+                 true => self.oracle(marked, false),
+                 false => Ok(Vec::new()),
+             };
++            eprintln!("mark: look={look} stream={stream} pause={pause} held={}", steps.took());
+             state_hash.map(|state_hash| proto::MarkReply {
+                 state_hash,
+                 pages_total,
+@@ -611,14 +616,19 @@ impl Vm {
+     /// writes from then on, and how many pages its memory has. The last step
+     /// freezes the memory: a failure leaves an earlier mark whole.
+     fn marked(&self, own: MemoryLayerName) -> anyhow::Result<(Marked, u64)> {
++        let mut steps = Steps(Instant::now());
+         self.settle()?;
++        let settle = steps.took();
+         if !skips("segments") {
+             arch::set_as_read(&lock(&self.processors.vcpus()[0]))?;
+         }
+         let state = self.save()?;
++        let save = steps.took();
+         let processor = state.processors.first().context("no processor")?;
+         let (msrs, clocks, control, region) = self.standing(processor)?;
++        let standing = steps.took();
+         control.freeze(&region.region, &own)??;
++        eprintln!("mark: settle={settle} save={save} standing={standing} freeze={}", steps.took());
+         lock(&self.root).mark();
+         let marked = Marked {
+             state,

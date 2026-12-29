@@ -21,9 +21,11 @@ path = [
   "patches/0004-rewind-copy-back.patch",
   "patches/0005-intel-segments.patch",
   "patches/0006-disk-use-count.patch",
+  "patches/0007-rewind-guards.patch",
   "patches/0010-harness-port.patch",
   "patches/0022-module-release-test.patch",
   "patches/0040-worker-mark-and-rewind.patch",
+  "ci/measure/mark/steps.patch",
   "rewind/src/standalone.rs",
 ]
 SPDX-FileCopyrightText = ["2026 Azin Tech Operating Company B.V.", "2026 Malik Bashaar Javaid"]

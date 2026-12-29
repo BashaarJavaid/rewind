@@ -351,23 +351,33 @@ impl Standalone {
         let _ = self.client.stop(StopRequest::default()).await;
         drop(self.typing);
         assert!(self.running.stop().await.success(), "the vmm ends well");
-        let own = MemoryLayerName::try_from(format!("rewind-{}-last", std::process::id()))
-            .expect("a name");
-        let last = self
-            .control
-            .freeze(&self.region.name, &own)
+        give_up(&self.control, &self.region);
+    }
+
+    /// Kills a VMM that answers no more, and gives the machine's memory up.
+    pub fn kill(self) {
+        drop(self.running);
+        give_up(&self.control, &self.region);
+    }
+}
+
+/// Gives a region that no VMM has, and every layer of it, up.
+fn give_up(control: &Control, region: &Region) {
+    let own =
+        MemoryLayerName::try_from(format!("rewind-{}-last", std::process::id())).expect("a name");
+    let last = control
+        .freeze(&region.name, &own)
+        .expect("the module answers")
+        .expect("it is frozen");
+    control
+        .remove(&region.name)
+        .expect("the module answers")
+        .expect("it is removed");
+    for under in last.chain.under.iter().rev() {
+        let (Under::Provided(layer) | Under::Shared(layer)) = under;
+        control
+            .forget(layer)
             .expect("the module answers")
-            .expect("it is frozen");
-        self.control
-            .remove(&self.region.name)
-            .expect("the module answers")
-            .expect("it is removed");
-        for under in last.chain.under.iter().rev() {
-            let (Under::Provided(layer) | Under::Shared(layer)) = under;
-            self.control
-                .forget(layer)
-                .expect("the module answers")
-                .expect("it is forgotten");
-        }
+            .expect("it is forgotten");
     }
 }

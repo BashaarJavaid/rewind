@@ -1,0 +1,178 @@
+A mark and a rewind need a processor that is there, still runs, and is between
+two instructions.
+
+- Between instructions. KVM keeps the rest of an instruction that reads or
+  writes a device to itself until the next KVM_RUN (`complete_userspace_io`,
+  x86.c:11936 in Linux 6.18), and setting the registers does not take it back.
+  One of more than 8 bytes, or one that repeats, leaves KVM_RUN once for each
+  part (`complete_emulated_mmio`, x86.c:11761). As the machine is held, its
+  parts are now served until KVM_RUN has none left and says EINTR
+  (x86.c:11947). Otherwise the rest of an instruction of after the mark is
+  carried out on the registers of the mark, once the machine runs on.
+- There. A guest can give its only processor back, by the register that unplugs
+  one: nothing runs in it then, whatever is put back. A mark and a rewind of it
+  are refused, and the oracle has which processors there are.
+- Running. A guest that resets itself ends the processor's thread, which then
+  parks no more. A mark or a rewind that comes then is refused, and waits for it
+  no longer.
+
+Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
+1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+diff --git a/worker/vmm/src/vm/rewind.rs b/worker/vmm/src/vm/rewind.rs
+index 1e3ae82..9286524 100644
+--- a/worker/vmm/src/vm/rewind.rs
++++ b/worker/vmm/src/vm/rewind.rs
+@@ -438,6 +438,7 @@ impl Vm {
+             self.hotplug.pending(),
+             root.restless(),
+             self.connector.listened(),
++            self.processors.present(),
+         );
+         for class in [
+             processor.encode_to_vec(),
+@@ -450,6 +451,27 @@ impl Vm {
+         Ok(hash)
+     }
+ 
++    /// Holds the running machine, unless its processor has ended: a guest that
++    /// resets itself can have it so before the VMM has heard of it.
++    fn hold(&self) -> Result<(), Failed> {
++        self.maker.joins.hold();
++        if self.processors.pause_running() {
++            return Ok(());
++        }
++        self.maker.joins.let_go();
++        Err(Failed::Refused("the machine has ended itself".into()))
++    }
++
++    /// Fails for a machine that gave its only processor back, as one is
++    /// unplugged: nothing runs in it, whatever is put back.
++    fn has_processor(&self) -> anyhow::Result<()> {
++        anyhow::ensure!(
++            self.processors.present() == [true],
++            "the machine gave its processor up"
++        );
++        Ok(())
++    }
++
+     /// Lets the machine run on, untold that it was held.
+     fn run_on(&self) -> Result<(), Failed> {
+         self.go_on(false).map_err(|lost| {
+@@ -474,7 +496,7 @@ impl Vm {
+     ) -> Result<proto::MarkReply, Failed> {
+         let refused = |why: anyhow::Error| Failed::Refused(format!("{why:#}"));
+         self.markable().map_err(refused)?;
+-        self.pause();
++        self.hold()?;
+         let fit = self.fit();
+         self.run_on()?;
+         fit.map_err(refused)?;
+@@ -485,7 +507,7 @@ impl Vm {
+         while self.connector.streams() && since.elapsed() < STREAMS_END {
+             std::thread::sleep(MOMENT);
+         }
+-        self.pause();
++        self.hold()?;
+         let marked = fresh().and_then(|own| self.marked(own));
+         let marked = marked.map(|(marked, pages_total)| {
+             let mut kept = lock(&self.marked);
+@@ -558,6 +580,7 @@ impl Vm {
+         &self,
+         processor: &saved::Processor,
+     ) -> anyhow::Result<(Vec<kvm_msr_entry>, arch::Clocks, Control, Listed)> {
++        self.has_processor()?;
+         let module = self
+             .module
+             .as_ref()
+@@ -639,7 +662,7 @@ impl Vm {
+     /// there. A refused rewind leaves it running on from where it was.
+     pub fn rewind(&self, request: &proto::RewindRequest) -> Result<proto::RewindReply, Failed> {
+         let started = Instant::now();
+-        self.pause();
++        self.hold()?;
+         let paused = started.elapsed();
+         let rewound = self.rewound(request);
+         let resuming = Instant::now();
+@@ -734,6 +757,7 @@ impl Vm {
+                 "the machine was told of its slots or its power button since the mark"
+             );
+         }
++        self.has_processor()?;
+         anyhow::ensure!(
+             module.region(&marked.control)?.own == marked.own,
+             "a snapshot or a fork froze the memory since the mark"
+diff --git a/worker/vmm/src/vm/vcpu.rs b/worker/vmm/src/vm/vcpu.rs
+index 6b269da..abbd2b6 100644
+--- a/worker/vmm/src/vm/vcpu.rs
++++ b/worker/vmm/src/vm/vcpu.rs
+@@ -288,6 +288,24 @@ impl Processors {
+         }
+     }
+ 
++    /// As [`Processors::pause`], for a rewind or a mark: false, with nothing
++    /// held, once a processor has ended, which parks no more.
++    pub fn pause_running(&self) -> bool {
++        self.gate.set(Wanted::Pause);
++        loop {
++            self.kick();
++            let running = self.running.len();
++            if self.gate.all_parked(running, Duration::from_millis(20)) {
++                return true;
++            }
++            let mut processors = self.running.iter();
++            if processors.any(|processor| processor.thread.is_finished()) {
++                self.resume();
++                return false;
++            }
++        }
++    }
++
+     pub fn resume(&self) {
+         self.gate.set(Wanted::Run);
+     }
+@@ -308,12 +326,29 @@ impl Drop for Processors {
+     }
+ }
+ 
+-fn settle(vcpu: &mut VcpuFd) {
++/// Has the processor finish the instruction it is in, for a rewind needs it
++/// between two: KVM keeps what is left of one to itself, and setting the
++/// registers does not take that back. An instruction that reads or writes more
++/// than 8 bytes of a device, or repeats, leaves KVM_RUN once for each part. It
++/// is done when KVM_RUN has nothing left to complete and says EINTR.
++fn settle(vcpu: &mut VcpuFd, buses: &Buses) {
+     vcpu.set_kvm_immediate_exit(1);
+-    match vcpu.run() {
+-        Err(error) if error.errno() == libc::EINTR => {}
+-        Ok(exit) => tracing::debug!(?exit, "a processor left while settling"),
+-        Err(error) => tracing::warn!(%error, "a processor cannot settle"),
++    loop {
++        match vcpu.run() {
++            Err(error) if error.errno() == libc::EINTR => break,
++            Ok(VcpuExit::IoIn(port, data)) => buses.ports.read(u64::from(port), data),
++            Ok(VcpuExit::IoOut(port, data)) => buses.ports.write(u64::from(port), data),
++            Ok(VcpuExit::MmioRead(address, data)) => buses.memory.read(address, data),
++            Ok(VcpuExit::MmioWrite(address, data)) => buses.memory.write(address, data),
++            Ok(exit) => {
++                tracing::debug!(?exit, "a processor left while settling");
++                break;
++            }
++            Err(error) => {
++                tracing::warn!(%error, "a processor cannot settle");
++                break;
++            }
++        }
+     }
+     vcpu.set_kvm_immediate_exit(0);
+ }
+@@ -330,7 +365,7 @@ fn run(id: usize, cell: Vcpu, gate: &Gate, buses: &Buses, endings: &UnboundedSen
+                 // A start the machine was answered SUCCESS for is applied
+                 // before the pause, so that a state taken now has it.
+                 buses.psci.before_run(id, &vcpu);
+-                settle(&mut vcpu);
++                settle(&mut vcpu, buses);
+                 drop(vcpu);
+                 match gate.park(id) {
+                     Wanted::Stop => break None,

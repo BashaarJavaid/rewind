@@ -1,0 +1,35 @@
+1: time=1.3s execs=62 execs/s=46 corpus=10 edges=4835 crashes=0 hangs=0 | median us: run=9393 rewind=4496 held=3715
+1: time=2.4s execs=80 execs/s=16 corpus=10 edges=5000 crashes=0 hangs=0 | median us: run=11424 rewind=5399 held=4449
+1: time=3.4s execs=128 execs/s=48 corpus=10 edges=5258 crashes=0 hangs=0 | median us: run=9013 rewind=4807 held=3985
+1: time=4.4s execs=183 execs/s=55 corpus=10 edges=5709 crashes=0 hangs=0 | median us: run=10817 rewind=5398 held=4546
+1: time=5.5s execs=241 execs/s=58 corpus=10 edges=5866 crashes=0 hangs=0 | median us: run=10163 rewind=5149 held=4310
+1: time=6.5s execs=295 execs/s=53 corpus=10 edges=6237 crashes=0 hangs=0 | median us: run=11292 rewind=5569 held=4561
+1: time=7.5s execs=350 execs/s=55 corpus=10 edges=6425 crashes=0 hangs=0 | median us: run=10804 rewind=5223 held=4574
+1: time=8.5s execs=402 execs/s=51 corpus=10 edges=6576 crashes=0 hangs=0 | median us: run=10988 rewind=5287 held=4670
+1: time=9.5s execs=445 execs/s=42 corpus=10 edges=6897 crashes=0 hangs=0 | median us: run=9903 rewind=4899 held=4290
+1: time=10.5s execs=483 execs/s=38 corpus=10 edges=6985 crashes=0 hangs=0 | median us: run=9679 rewind=4828 held=4203
+1: time=11.5s execs=530 execs/s=46 corpus=10 edges=7174 crashes=0 hangs=0 | median us: run=10084 rewind=4916 held=4247
+1: time=12.5s execs=585 execs/s=55 corpus=10 edges=7285 crashes=0 hangs=0 | median us: run=12355 rewind=5612 held=4927
+1: time=13.5s execs=635 execs/s=49 corpus=10 edges=7364 crashes=0 hangs=0 | median us: run=13005 rewind=5832 held=5165
+1: time=14.6s execs=683 execs/s=47 corpus=10 edges=7419 crashes=0 hangs=0 | median us: run=11794 rewind=5377 held=4780
+1: time=15.6s execs=736 execs/s=53 corpus=10 edges=7437 crashes=0 hangs=0 | median us: run=10691 rewind=5217 held=4540
+1: time=16.6s execs=787 execs/s=51 corpus=10 edges=7529 crashes=0 hangs=0 | median us: run=11060 rewind=5393 held=4737
+1: time=17.6s execs=834 execs/s=47 corpus=10 edges=7602 crashes=0 hangs=0 | median us: run=10638 rewind=5236 held=4495
+1: time=18.6s execs=896 execs/s=61 corpus=10 edges=7663 crashes=0 hangs=0 | median us: run=10608 rewind=5235 held=4583
+1: time=19.6s execs=960 execs/s=63 corpus=10 edges=7804 crashes=0 hangs=0 | median us: run=10463 rewind=5129 held=4517
+1: time=20.6s execs=1011 execs/s=51 corpus=10 edges=7882 crashes=0 hangs=0 | median us: run=10849 rewind=5375 held=4570
+1: time=21.6s execs=1068 execs/s=57 corpus=10 edges=7923 crashes=0 hangs=0 | median us: run=10563 rewind=5211 held=4548
+1: time=22.6s execs=1130 execs/s=59 corpus=10 edges=7980 crashes=0 hangs=0 | median us: run=10523 rewind=5187 held=4481
+1: time=23.6s execs=1179 execs/s=49 corpus=10 edges=8184 crashes=0 hangs=0 | median us: run=10317 rewind=5030 held=4331
+1: time=24.6s execs=1245 execs/s=66 corpus=10 edges=8251 crashes=0 hangs=0 | median us: run=8658 rewind=4532 held=3928
+1: time=25.8s execs=1299 execs/s=47 corpus=10 edges=8307 crashes=0 hangs=0 | median us: run=8839 rewind=4555 held=3958
+1: time=26.8s execs=1373 execs/s=74 corpus=10 edges=8317 crashes=0 hangs=0 | median us: run=8609 rewind=4537 held=3867
+1: time=27.8s execs=1429 execs/s=55 corpus=10 edges=8339 crashes=0 hangs=0 | median us: run=8639 rewind=4522 held=3930
+1: time=28.8s execs=1486 execs/s=57 corpus=10 edges=8348 crashes=0 hangs=0 | median us: run=10568 rewind=5088 held=4440
+1: time=29.8s execs=1537 execs/s=51 corpus=10 edges=8362 crashes=0 hangs=0 | median us: run=10313 rewind=5061 held=4350
+1: total: time=30.0s execs=1550 execs/s=52 corpus=10 edges=8363 crashes=0 hangs=0
+1:        us      mean    median       p99      most
+1:       run     13472     10341    137777    160648
+1:    rewind      5803      5080     25721     34114
+1:      held      5094      4380     24451     32681
+1: oracle: 1/1 exact, one rewind in 1000 looked at

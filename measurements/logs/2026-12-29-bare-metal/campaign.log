@@ -1,0 +1,14 @@
+command: RUNS=5 LEG=600 ci/measure/campaign start /home/ubuntu/last/measure-campaign valkey 64 /home/ubuntu/last/measure-bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500
+date: 2026-12-29T16:07:44Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+command: RUNS=5 LEG=600 ci/measure/campaign start /home/ubuntu/last/measure-campaign module 64 /home/ubuntu/last/measure-bundle/targets/module /home/ubuntu/last/measure-bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000
+date: 2026-12-29T16:07:44Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm

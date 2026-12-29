@@ -1,0 +1,12 @@
+       us      mean    median       p99      most
+    input        12        11        31       166
+      run      8036      5554     95716    172647
+    pause        22        21        36       753
+  release      2312      1794     18798     27365
+  devices       271       255       566      1174
+      cpu        24        23        35        63
+   resume       109       106       148       205
+    order       248       195       797      1540
+    pages       771       569      7106     10293
+     kept         0         0         0         0
+oracle: 10/10 exact, one rewind in 1000 looked at

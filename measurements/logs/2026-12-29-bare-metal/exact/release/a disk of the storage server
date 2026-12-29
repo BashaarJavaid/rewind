@@ -1,0 +1,34 @@
+command: RUNS=5 ci/measure/public with /home/ubuntu/last/measure-programs ci/measure/disk-use /home/ubuntu/last/measure-programs
+date: 2026-12-29T14:18:23Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+a5811514d106b4ff94bf27db32140b7b6c4d5b7b00065f462cf50d4acc2f6bac  /home/ubuntu/last/measure-programs/virtax-control
+2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9  /home/ubuntu/last/measure-programs/virtax-vmm
+d3ba77e939e1c59af442f84fbef08d6496ce4db73f0649987dc7952bcd87516a  /home/ubuntu/last/measure-programs/virtax-worker
+66d0d5cba201ab62e2ef7102ee51cb7cecf8591276afbab5a539f673ac1459bf  /home/ubuntu/last/measure-programs/vx
+b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32  /usr/local/lib/virtax-stock/virtax-control
+c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27  /usr/local/lib/virtax-stock/virtax-vmm
+009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff  /usr/local/lib/virtax-stock/virtax-worker
+setup-host: /usr/local/bin/virtax-vmm is now 2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9 from /home/ubuntu/last/measure-programs/virtax-vmm
+setup-host: done
+│ Creating machine mch_b5173c03af433ced03b7
+The machine mch_b5173c03af433ced03b7 is marked.
+ok a disk with 0 requests since the mark: rewound
+    The machine mch_b5173c03af433ced03b7 is back at its mark: 2.6 MiB written since were put back, and it was held still 3.1 ms.
+ok a disk with 1 requests since the mark: refused
+    error: the machine used its disk boot since the mark, and what is on a disk is not put back
+ok a disk with 65535 requests since the mark: refused
+    error: the machine used its disk boot since the mark, and what is on a disk is not put back
+ok a disk with 65536 requests since the mark: refused
+    error: the machine used its disk boot since the mark, and what is on a disk is not put back
+ok a disk with 65537 requests since the mark: refused
+    error: the machine used its disk boot since the mark, and what is on a disk is not put back
+ok a disk with 131072 requests since the mark: refused
+    error: the machine used its disk boot since the mark, and what is on a disk is not put back
+setup-host: /usr/local/bin/virtax-vmm is now c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27 from /usr/local/lib/virtax-stock/virtax-vmm
+setup-host: done
+worker, VMM and control node: v0.1.21's own, by their sha256
+No machines.

@@ -1,0 +1,38 @@
+    search: nodes=171 time=11.63s nodes/s=14.7 rewinds=140 exact=140/140 replayed=605 way=6 mean: pages=507 rewind=77.13ms first-step=1.75ms later-step=0.92ms
+    the program printed 1 lines
+      queens: solution 1 3 5 0 2 4; 18 files, 6 processes
+    put back to the first guess at the end: exact
+PASS  queens 6
+    search: nodes=1 time=0.02s nodes/s=46.6 rewinds=0 exact=0/0 replayed=0 way=1 mean: pages=0 rewind=0.00ms first-step=21.28ms later-step=0.00ms
+    the program printed 1 lines
+      queens: LEFT OVER: 3 files and 1 processes, of 0 queens
+    put back to the first guess at the end: exact
+    amb-over-2: 1
+    amb: the program ended with 1
+PASS  queens 6 litter
+    search: nodes=18 time=1.02s nodes/s=17.7 rewinds=12 exact=12/12 replayed=24 way=0 mean: pages=469 rewind=78.48ms first-step=3.77ms later-step=0.86ms
+    the program printed 0 lines
+    put back to the first guess at the end: exact
+    amb: there is no solution: every number of every guess failed
+PASS  queens 3
+    search: nodes=39 time=1.99s nodes/s=19.6 rewinds=26 exact=26/26 replayed=66 way=0 mean: pages=29 rewind=75.94ms first-step=0.28ms later-step=0.11ms
+    the program printed 0 lines
+    put back to the first guess at the end: exact
+    amb: there is no solution: every number of every guess failed
+PASS  odd hopeless
+    search: nodes=64 time=0.01s nodes/s=7969.2 rewinds=0 exact=0/0 replayed=0 way=64 mean: pages=0 rewind=0.00ms first-step=1.17ms later-step=0.10ms
+    the program printed 0 lines
+    put back to the first guess at the end: exact
+    amb: guess 65 is refused: a way has at most 64 guesses
+PASS  odd deep
+    search: nodes=3 time=0.08s nodes/s=37.8 rewinds=1 exact=1/1 replayed=1 way=2 mean: pages=51 rewind=77.99ms first-step=0.64ms later-step=0.07ms
+    the program printed 0 lines
+    put back to the first guess at the end: exact
+    amb: the program is not the same each time: its guess 2 was of 159238 and is now of 922089
+PASS  odd strange
+    search: nodes=17 time=0.08s nodes/s=205.4 rewinds=1 exact=1/1 replayed=15 way=16 mean: pages=80 rewind=76.83ms first-step=0.97ms later-step=0.12ms
+    the program printed 0 lines
+    put back to the first guess at the end: exact
+    amb: the program is not the same each time: it fails where it made guess 16
+PASS  odd turncoat
+0 failed

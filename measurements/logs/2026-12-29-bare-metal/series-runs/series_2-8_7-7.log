@@ -1,0 +1,49 @@
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 15:41:26 up  1:52,  1 user,  load average: 12.11, 11.14, 9.60
+free on the host disk: 172G
+baseline: 8 machines wait, 2 at a time
+time=1.4s execs=27 execs/s=17 corpus=10 edges=4637 crashes=0 hangs=0 | median us: disk=11282 start=95368 run=16168 stop=198426 remove=26639
+time=2.4s execs=44 execs/s=17 corpus=10 edges=4721 crashes=0 hangs=0 | median us: disk=12786 start=106728 run=17492 stop=199840 remove=26035
+time=3.6s execs=62 execs/s=15 corpus=10 edges=4837 crashes=0 hangs=0 | median us: disk=12634 start=102133 run=20456 stop=195233 remove=26998
+time=4.7s execs=80 execs/s=15 corpus=10 edges=5002 crashes=0 hangs=0 | median us: disk=13839 start=103818 run=25581 stop=216426 remove=28844
+time=5.8s execs=100 execs/s=19 corpus=10 edges=5113 crashes=0 hangs=0 | median us: disk=14949 start=103448 run=22320 stop=193102 remove=29100
+time=6.8s execs=115 execs/s=15 corpus=10 edges=5224 crashes=0 hangs=0 | median us: disk=12935 start=101269 run=19104 stop=193148 remove=28817
+time=7.9s execs=135 execs/s=19 corpus=10 edges=5302 crashes=0 hangs=0 | median us: disk=14385 start=105062 run=20302 stop=198030 remove=28880
+time=8.9s execs=152 execs/s=17 corpus=10 edges=5496 crashes=0 hangs=0 | median us: disk=13139 start=98936 run=20050 stop=195801 remove=27049
+time=9.9s execs=170 execs/s=17 corpus=10 edges=5577 crashes=0 hangs=0 | median us: disk=13223 start=105732 run=23767 stop=194730 remove=25033
+time=11.0s execs=188 execs/s=17 corpus=10 edges=5762 crashes=0 hangs=0 | median us: disk=12998 start=102957 run=25055 stop=195753 remove=29096
+time=12.0s execs=205 execs/s=17 corpus=10 edges=5782 crashes=0 hangs=0 | median us: disk=13629 start=107264 run=20643 stop=194719 remove=27409
+time=13.1s execs=223 execs/s=17 corpus=10 edges=5830 crashes=0 hangs=0 | median us: disk=12614 start=107885 run=22402 stop=195332 remove=30173
+time=14.1s execs=240 execs/s=17 corpus=10 edges=5868 crashes=0 hangs=0 | median us: disk=12980 start=102752 run=17719 stop=209036 remove=28209
+time=15.1s execs=257 execs/s=17 corpus=10 edges=5894 crashes=0 hangs=0 | median us: disk=15478 start=102181 run=24565 stop=198701 remove=29453
+time=16.1s execs=274 execs/s=16 corpus=10 edges=6067 crashes=0 hangs=0 | median us: disk=12978 start=108078 run=23235 stop=194327 remove=26363
+time=17.2s execs=292 execs/s=17 corpus=10 edges=6136 crashes=0 hangs=0 | median us: disk=13041 start=106990 run=22685 stop=201176 remove=29616
+time=18.2s execs=309 execs/s=17 corpus=10 edges=6350 crashes=0 hangs=0 | median us: disk=12509 start=108726 run=21657 stop=200069 remove=29734
+time=19.2s execs=326 execs/s=17 corpus=10 edges=6408 crashes=0 hangs=0 | median us: disk=12913 start=105894 run=24164 stop=200501 remove=28344
+time=20.3s execs=344 execs/s=17 corpus=10 edges=6423 crashes=0 hangs=0 | median us: disk=12376 start=107104 run=21290 stop=197464 remove=26031
+time=21.3s execs=361 execs/s=17 corpus=10 edges=6428 crashes=0 hangs=0 | median us: disk=12429 start=105647 run=22660 stop=210920 remove=26977
+time=22.4s execs=378 execs/s=15 corpus=10 edges=6517 crashes=0 hangs=0 | median us: disk=12001 start=109472 run=21239 stop=202878 remove=28743
+time=23.5s execs=397 execs/s=18 corpus=10 edges=6565 crashes=0 hangs=0 | median us: disk=13966 start=107173 run=20714 stop=205165 remove=27471
+time=24.5s execs=414 execs/s=17 corpus=10 edges=6604 crashes=0 hangs=0 | median us: disk=12911 start=103968 run=24866 stop=201597 remove=27493
+time=25.5s execs=431 execs/s=16 corpus=10 edges=6802 crashes=0 hangs=0 | median us: disk=13840 start=103920 run=21422 stop=205212 remove=28208
+time=26.5s execs=448 execs/s=17 corpus=10 edges=6897 crashes=0 hangs=0 | median us: disk=13555 start=101793 run=24143 stop=197418 remove=25796
+time=27.6s execs=466 execs/s=17 corpus=10 edges=6970 crashes=0 hangs=0 | median us: disk=14338 start=103956 run=23517 stop=193784 remove=25727
+time=28.8s execs=483 execs/s=15 corpus=10 edges=6984 crashes=0 hangs=0 | median us: disk=12811 start=104416 run=21680 stop=200349 remove=27307
+time=29.8s execs=503 execs/s=20 corpus=10 edges=7013 crashes=0 hangs=0 | median us: disk=12649 start=105566 run=18839 stop=202579 remove=27909
+total: time=30.0s execs=507 execs/s=17 corpus=10 edges=7023 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk     13495     12913     25155     32017
+    start    104844    104361    139818    164310
+      run     27243     21601    171547    186023
+     stop    200670    198605    244217    276115
+   remove     27543     27498     42422     49859
+baseline: 507 inputs in 30.0 s, those done before their turn too: 16.9 a second; 0 failures
+processor time stolen from this host: 0%
+ 15:41:59 up  1:52,  1 user,  load average: 12.34, 11.25, 9.69
+free on the host disk: 172G
+== baseline, best: 16.9 inputs/s
+== all rounds: lowest, median, highest

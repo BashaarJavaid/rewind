@@ -6,8 +6,9 @@ NOTICE has the notices that go with them. REUSE.toml says the same for tools.
 
    Everything in this repository that is not named below: rewind/ (but for one
    file), fuzz/, harness/, targets/ (but for two files), view/, ci/, .github/,
-   patches/apply.sh and the documents. harness/src/bin/module/abi.rs has layouts
-   of Virtax's in it, which are used under MIT (LICENSES/MIT.txt).
+   measurements/, patches/apply.sh and the documents.
+   harness/src/bin/module/abi.rs has layouts of Virtax's in it, which are used
+   under MIT (LICENSES/MIT.txt).
 
    Copyright 2026 Malik Bashaar Javaid
    Licence: LICENSES/Apache-2.0.txt

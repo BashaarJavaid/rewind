@@ -1,0 +1,38 @@
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T14:14:46.189609Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp21Y7VM/vmm.sock
+[2m2026-12-29T14:14:46.229714Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m181
+[2m2026-12-29T14:14:46.332891Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T14:14:46.354057Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15605 [3msteps_us[0m[2m=[0m"vm=1625 memory=1282 disks=102 nets=0 devices=62 processors=503 set=11923 started=99 told=0"
+[2m2026-12-29T14:14:46.354116Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m124057 [3mpaused[0m[2m=[0mfalse
+ok    copied back 12 times: exact
+ok    1106 pages: true kept
+ok    refused with pages kept: (unchanged) the coverage asked for is not in the machine's memory
+ok    (then): exact
+ok    every page given back: exact
+ok    (the kept ones too): true
+ok    copied back again: exact
+ok    a second mark: the machine was put back to its mark before, and keeps that one
+ok    the memory of a fork: true
+ok    a rewind then: (unchanged) a snapshot or a fork froze the memory since the mark
+afterwards, 2 s apart: ["shell", "timer", "alloc", "wide", "chat"] went from [560, 980, 241, 74000, 294] to [1602, 2900, 687, 102200, 854]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+ok    the machine: true
+[2m2026-12-29T14:14:59.997190Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's state is taken [3mmachine[0m[2m=[0mrewind [3mbytes[0m[2m=[0m28601 [3mtotal_us[0m[2m=[0m1105 [3msteps_us[0m[2m=[0m"pause=63 root=294 vsock=73 assets=94 balloon=67 quiesce=856 save=72 cpu0=117 processors=117 chips=10 assets=1 encode=36"
+[2m2026-12-29T14:15:00.041662Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T14:15:00.104432Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp21Y7VM/vmm.sock
+[2m2026-12-29T14:15:00.153733Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is carried on over the very assets its state was taken on [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mfrom[0m[2m=[0mits own directories, which make the very same
+[2m2026-12-29T14:15:00.153806Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m9168
+[2m2026-12-29T14:15:00.154158Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's state is read [3massets_us[0m[2m=[0m1 [3mdecoded_us[0m[2m=[0m43 [3mbytes[0m[2m=[0m28601
+[2m2026-12-29T14:15:00.158847Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"carried on" [3mtotal_us[0m[2m=[0m4671 [3msteps_us[0m[2m=[0m"vm=1491 memory=1691 disks=79 nets=0 devices=49 processors=672 set=630 started=49 told=3"
+[2m2026-12-29T14:15:00.158884Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m4786 [3mpaused[0m[2m=[0mfalse
+ok    copied back 12 times: exact
+ok    1383 pages: true kept
+ok    woken, marked, copied back: exact
+afterwards, 2 s apart: ["shell", "timer", "alloc", "wide", "chat"] went from [2803, 5140, 1214, 133300, 1504] to [3855, 7060, 1677, 161200, 2060]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+ok    the woken machine: true
+[2m2026-12-29T14:15:07.717992Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+0 not as wanted

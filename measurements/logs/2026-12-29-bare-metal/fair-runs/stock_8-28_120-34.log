@@ -1,0 +1,133 @@
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 14:58:14 up  1:08,  1 user,  load average: 0.98, 4.24, 6.04
+free on the host disk: 173G
+baseline: 28 machines wait, 8 at a time
+time=1.0s execs=43 execs/s=33 corpus=10 edges=4699 crashes=0 hangs=0 | median us: disk=16161 start=190795 run=13794 stop=452568 remove=65097
+time=2.1s execs=68 execs/s=23 corpus=10 edges=4861 crashes=0 hangs=0 | median us: disk=24561 start=221032 run=37798 stop=615084 remove=42314
+time=3.2s execs=95 execs/s=26 corpus=10 edges=5090 crashes=0 hangs=0 | median us: disk=21104 start=210997 run=25459 stop=814532 remove=40922
+time=4.2s execs=122 execs/s=25 corpus=10 edges=5258 crashes=0 hangs=0 | median us: disk=16162 start=220847 run=25320 stop=751130 remove=27194
+time=5.3s execs=146 execs/s=23 corpus=10 edges=5464 crashes=0 hangs=0 | median us: disk=14154 start=213132 run=26452 stop=628332 remove=55440
+time=6.3s execs=175 execs/s=27 corpus=10 edges=5607 crashes=0 hangs=0 | median us: disk=21991 start=214103 run=17695 stop=848806 remove=29396
+time=7.3s execs=199 execs/s=23 corpus=10 edges=5778 crashes=0 hangs=0 | median us: disk=13543 start=212490 run=31953 stop=725128 remove=35085
+time=8.4s execs=225 execs/s=24 corpus=10 edges=5838 crashes=0 hangs=0 | median us: disk=13948 start=199199 run=24881 stop=783500 remove=32499
+time=9.5s execs=248 execs/s=20 corpus=10 edges=5889 crashes=0 hangs=0 | median us: disk=14508 start=222686 run=23850 stop=884258 remove=33296
+time=10.6s execs=274 execs/s=26 corpus=10 edges=6066 crashes=0 hangs=0 | median us: disk=13454 start=190672 run=28374 stop=947907 remove=36013
+time=11.6s execs=299 execs/s=24 corpus=10 edges=6271 crashes=0 hangs=0 | median us: disk=15425 start=195790 run=34702 stop=809706 remove=33336
+time=12.6s execs=320 execs/s=21 corpus=10 edges=6383 crashes=0 hangs=0 | median us: disk=14309 start=234130 run=22712 stop=883520 remove=36604
+time=13.7s execs=345 execs/s=24 corpus=10 edges=6422 crashes=0 hangs=0 | median us: disk=18370 start=215955 run=22625 stop=845634 remove=33729
+time=14.7s execs=372 execs/s=26 corpus=10 edges=6451 crashes=0 hangs=0 | median us: disk=15666 start=213374 run=30766 stop=747141 remove=44579
+time=15.8s execs=398 execs/s=23 corpus=10 edges=6569 crashes=0 hangs=0 | median us: disk=14775 start=214409 run=39490 stop=784744 remove=43836
+time=16.9s execs=420 execs/s=20 corpus=10 edges=6673 crashes=0 hangs=0 | median us: disk=17862 start=220553 run=25108 stop=720637 remove=31382
+time=18.1s execs=448 execs/s=25 corpus=10 edges=6897 crashes=0 hangs=0 | median us: disk=13607 start=210873 run=41161 stop=809620 remove=40143
+time=19.1s execs=473 execs/s=23 corpus=10 edges=6979 crashes=0 hangs=0 | median us: disk=15795 start=212827 run=23555 stop=796999 remove=35779
+time=20.1s execs=497 execs/s=24 corpus=10 edges=7012 crashes=0 hangs=0 | median us: disk=13811 start=201851 run=42067 stop=839410 remove=25991
+time=21.2s execs=516 execs/s=18 corpus=10 edges=7028 crashes=0 hangs=0 | median us: disk=12762 start=211343 run=42991 stop=859733 remove=33781
+time=22.2s execs=542 execs/s=26 corpus=10 edges=7210 crashes=0 hangs=0 | median us: disk=12927 start=195057 run=36323 stop=797212 remove=46049
+time=23.2s execs=569 execs/s=26 corpus=10 edges=7269 crashes=0 hangs=0 | median us: disk=13835 start=253437 run=25725 stop=803893 remove=29595
+time=24.3s execs=592 execs/s=22 corpus=10 edges=7295 crashes=0 hangs=0 | median us: disk=10587 start=203730 run=39894 stop=897358 remove=30476
+time=25.3s execs=615 execs/s=23 corpus=10 edges=7301 crashes=0 hangs=0 | median us: disk=11199 start=200148 run=54370 stop=831601 remove=29431
+time=26.3s execs=634 execs/s=18 corpus=10 edges=7361 crashes=0 hangs=0 | median us: disk=12894 start=216063 run=32369 stop=1010919 remove=32359
+time=27.4s execs=660 execs/s=24 corpus=10 edges=7384 crashes=0 hangs=0 | median us: disk=22459 start=231397 run=45532 stop=735319 remove=40176
+time=28.5s execs=683 execs/s=21 corpus=10 edges=7418 crashes=0 hangs=0 | median us: disk=14273 start=214111 run=37607 stop=646589 remove=29313
+time=29.5s execs=707 execs/s=24 corpus=10 edges=7427 crashes=0 hangs=0 | median us: disk=9903 start=199936 run=36141 stop=825720 remove=33217
+time=30.6s execs=730 execs/s=22 corpus=10 edges=7436 crashes=0 hangs=0 | median us: disk=13378 start=205766 run=31018 stop=723984 remove=27915
+time=31.6s execs=752 execs/s=22 corpus=10 edges=7454 crashes=0 hangs=0 | median us: disk=12047 start=219335 run=31428 stop=798924 remove=38625
+time=32.6s execs=776 execs/s=24 corpus=10 edges=7503 crashes=0 hangs=0 | median us: disk=16337 start=224400 run=35546 stop=758586 remove=29889
+time=33.7s execs=800 execs/s=22 corpus=10 edges=7534 crashes=0 hangs=0 | median us: disk=13415 start=208602 run=31053 stop=834329 remove=34584
+time=34.8s execs=822 execs/s=21 corpus=10 edges=7583 crashes=0 hangs=0 | median us: disk=14107 start=225302 run=27101 stop=685087 remove=49255
+time=35.8s execs=849 execs/s=27 corpus=10 edges=7628 crashes=0 hangs=0 | median us: disk=17799 start=182146 run=27630 stop=880735 remove=35766
+time=36.8s execs=871 execs/s=21 corpus=10 edges=7652 crashes=0 hangs=0 | median us: disk=17306 start=220526 run=30937 stop=737380 remove=34863
+time=37.8s execs=894 execs/s=23 corpus=10 edges=7661 crashes=0 hangs=0 | median us: disk=14030 start=225764 run=35240 stop=827169 remove=31501
+time=38.9s execs=915 execs/s=20 corpus=10 edges=7707 crashes=0 hangs=0 | median us: disk=12024 start=203507 run=31488 stop=922826 remove=32471
+time=40.0s execs=943 execs/s=25 corpus=10 edges=7793 crashes=0 hangs=0 | median us: disk=13867 start=255807 run=42490 stop=753825 remove=31364
+time=41.0s execs=964 execs/s=20 corpus=10 edges=7805 crashes=0 hangs=0 | median us: disk=13810 start=206753 run=30161 stop=760815 remove=53948
+time=42.0s execs=989 execs/s=25 corpus=10 edges=7854 crashes=0 hangs=0 | median us: disk=23142 start=206938 run=17356 stop=887251 remove=34837
+time=43.1s execs=1010 execs/s=20 corpus=10 edges=7881 crashes=0 hangs=0 | median us: disk=25074 start=226892 run=35452 stop=783167 remove=29590
+time=44.2s execs=1033 execs/s=20 corpus=10 edges=7887 crashes=0 hangs=0 | median us: disk=11823 start=225908 run=36100 stop=864031 remove=26024
+time=45.2s execs=1061 execs/s=28 corpus=10 edges=7921 crashes=0 hangs=0 | median us: disk=12646 start=223866 run=37102 stop=867503 remove=30579
+time=46.3s execs=1085 execs/s=23 corpus=10 edges=7923 crashes=0 hangs=0 | median us: disk=12337 start=208607 run=31322 stop=788581 remove=29485
+time=47.4s execs=1109 execs/s=21 corpus=10 edges=7934 crashes=0 hangs=0 | median us: disk=12850 start=198634 run=30467 stop=871969 remove=26027
+time=48.5s execs=1130 execs/s=20 corpus=10 edges=7980 crashes=0 hangs=0 | median us: disk=12789 start=217642 run=33195 stop=713523 remove=44900
+time=49.6s execs=1159 execs/s=27 corpus=10 edges=8132 crashes=0 hangs=0 | median us: disk=17843 start=228084 run=19377 stop=892419 remove=42570
+time=50.6s execs=1181 execs/s=22 corpus=10 edges=8185 crashes=0 hangs=0 | median us: disk=18655 start=221377 run=37980 stop=722137 remove=31254
+time=51.7s execs=1204 execs/s=21 corpus=10 edges=8214 crashes=0 hangs=0 | median us: disk=10882 start=219541 run=34024 stop=749305 remove=38275
+time=52.9s execs=1228 execs/s=20 corpus=10 edges=8247 crashes=0 hangs=0 | median us: disk=13585 start=213460 run=25397 stop=830776 remove=45754
+time=53.9s execs=1248 execs/s=20 corpus=10 edges=8251 crashes=0 hangs=0 | median us: disk=15353 start=214333 run=23250 stop=1042629 remove=27675
+time=55.0s execs=1273 execs/s=23 corpus=10 edges=8261 crashes=0 hangs=0 | median us: disk=15010 start=251897 run=29617 stop=943922 remove=34842
+time=56.0s execs=1297 execs/s=23 corpus=10 edges=8307 crashes=0 hangs=0 | median us: disk=12656 start=216205 run=29935 stop=979861 remove=34032
+time=57.0s execs=1320 execs/s=23 corpus=10 edges=8307 crashes=0 hangs=0 | median us: disk=17012 start=208064 run=15833 stop=817242 remove=36326
+time=58.0s execs=1341 execs/s=21 corpus=10 edges=8309 crashes=0 hangs=0 | median us: disk=14899 start=209268 run=13679 stop=832064 remove=36045
+time=59.1s execs=1366 execs/s=24 corpus=10 edges=8315 crashes=0 hangs=0 | median us: disk=11542 start=210032 run=32941 stop=795645 remove=34785
+time=60.1s execs=1389 execs/s=22 corpus=10 edges=8317 crashes=0 hangs=0 | median us: disk=16735 start=210626 run=25751 stop=866447 remove=34429
+time=61.2s execs=1410 execs/s=21 corpus=10 edges=8338 crashes=0 hangs=0 | median us: disk=13897 start=212016 run=28328 stop=863816 remove=35392
+time=62.2s execs=1429 execs/s=19 corpus=10 edges=8339 crashes=0 hangs=0 | median us: disk=17858 start=216108 run=30716 stop=917031 remove=31836
+time=63.2s execs=1455 execs/s=24 corpus=10 edges=8344 crashes=0 hangs=0 | median us: disk=16961 start=219133 run=41388 stop=705935 remove=41184
+time=64.4s execs=1477 execs/s=19 corpus=10 edges=8347 crashes=0 hangs=0 | median us: disk=18595 start=218756 run=30726 stop=920679 remove=35145
+time=65.4s execs=1503 execs/s=25 corpus=10 edges=8349 crashes=0 hangs=0 | median us: disk=14004 start=209523 run=33132 stop=969220 remove=30227
+time=66.5s execs=1527 execs/s=23 corpus=10 edges=8360 crashes=0 hangs=0 | median us: disk=13111 start=240539 run=33359 stop=903730 remove=31062
+time=67.5s execs=1548 execs/s=21 corpus=10 edges=8363 crashes=0 hangs=0 | median us: disk=12868 start=213348 run=31945 stop=1035890 remove=30741
+time=68.5s execs=1568 execs/s=20 corpus=10 edges=8421 crashes=0 hangs=0 | median us: disk=11693 start=210063 run=31525 stop=905375 remove=31076
+time=69.5s execs=1585 execs/s=17 corpus=10 edges=8421 crashes=0 hangs=0 | median us: disk=12630 start=229181 run=31754 stop=898636 remove=40014
+time=70.6s execs=1609 execs/s=23 corpus=10 edges=8453 crashes=0 hangs=0 | median us: disk=16858 start=223565 run=18104 stop=950496 remove=27368
+time=71.6s execs=1631 execs/s=22 corpus=10 edges=8461 crashes=0 hangs=0 | median us: disk=13174 start=241971 run=20562 stop=1235773 remove=34623
+time=72.6s execs=1653 execs/s=22 corpus=10 edges=8467 crashes=0 hangs=0 | median us: disk=13609 start=214858 run=17440 stop=897939 remove=34885
+time=73.7s execs=1676 execs/s=22 corpus=10 edges=8480 crashes=0 hangs=0 | median us: disk=15280 start=233781 run=19181 stop=879957 remove=26357
+time=74.7s execs=1695 execs/s=18 corpus=10 edges=8503 crashes=0 hangs=0 | median us: disk=12123 start=231932 run=32059 stop=1006568 remove=27997
+time=75.8s execs=1715 execs/s=19 corpus=10 edges=8510 crashes=0 hangs=0 | median us: disk=11890 start=222909 run=29674 stop=948652 remove=34115
+time=76.8s execs=1741 execs/s=25 corpus=10 edges=8514 crashes=0 hangs=0 | median us: disk=13768 start=252678 run=23301 stop=999136 remove=21518
+time=77.9s execs=1760 execs/s=18 corpus=10 edges=8516 crashes=0 hangs=0 | median us: disk=15045 start=254463 run=15229 stop=850457 remove=27525
+time=79.0s execs=1780 execs/s=18 corpus=10 edges=8540 crashes=0 hangs=0 | median us: disk=12241 start=259556 run=14758 stop=983834 remove=27661
+time=80.0s execs=1803 execs/s=23 corpus=10 edges=8540 crashes=0 hangs=0 | median us: disk=13461 start=203916 run=16929 stop=906860 remove=25373
+time=81.2s execs=1825 execs/s=20 corpus=10 edges=8551 crashes=0 hangs=0 | median us: disk=13684 start=285703 run=35471 stop=796734 remove=34813
+time=82.2s execs=1843 execs/s=18 corpus=10 edges=8558 crashes=0 hangs=0 | median us: disk=13540 start=267828 run=33457 stop=796652 remove=33070
+time=83.2s execs=1864 execs/s=20 corpus=10 edges=8572 crashes=0 hangs=0 | median us: disk=15201 start=266136 run=29864 stop=1245856 remove=27198
+time=84.3s execs=1883 execs/s=17 corpus=10 edges=8575 crashes=0 hangs=0 | median us: disk=13018 start=217494 run=35802 stop=1220637 remove=31660
+time=85.3s execs=1902 execs/s=19 corpus=10 edges=8587 crashes=0 hangs=0 | median us: disk=15655 start=237327 run=32674 stop=1067672 remove=24459
+time=86.4s execs=1921 execs/s=19 corpus=10 edges=8596 crashes=0 hangs=0 | median us: disk=10730 start=313638 run=32774 stop=1007046 remove=19564
+time=87.4s execs=1941 execs/s=19 corpus=10 edges=8617 crashes=0 hangs=0 | median us: disk=13416 start=317359 run=33369 stop=941147 remove=37870
+time=88.5s execs=1961 execs/s=19 corpus=10 edges=8624 crashes=0 hangs=0 | median us: disk=17169 start=307326 run=30359 stop=959665 remove=35693
+time=89.6s execs=1980 execs/s=17 corpus=10 edges=8626 crashes=0 hangs=0 | median us: disk=19310 start=281995 run=25812 stop=1034167 remove=30411
+time=90.6s execs=1999 execs/s=18 corpus=10 edges=8632 crashes=0 hangs=0 | median us: disk=14236 start=263512 run=17567 stop=977011 remove=29668
+time=91.8s execs=2020 execs/s=18 corpus=10 edges=8633 crashes=0 hangs=0 | median us: disk=12234 start=314649 run=18063 stop=1090209 remove=25053
+time=92.8s execs=2042 execs/s=21 corpus=10 edges=8634 crashes=0 hangs=0 | median us: disk=14199 start=306014 run=27871 stop=1124227 remove=29601
+time=93.9s execs=2059 execs/s=15 corpus=10 edges=8638 crashes=0 hangs=0 | median us: disk=13842 start=351949 run=20808 stop=848646 remove=28463
+time=95.0s execs=2077 execs/s=17 corpus=10 edges=8639 crashes=0 hangs=0 | median us: disk=13871 start=331678 run=20795 stop=1511808 remove=30362
+time=96.1s execs=2097 execs/s=17 corpus=10 edges=8650 crashes=0 hangs=0 | median us: disk=13935 start=242623 run=28799 stop=1100224 remove=28092
+time=97.2s execs=2114 execs/s=16 corpus=10 edges=8671 crashes=0 hangs=0 | median us: disk=12790 start=296085 run=21127 stop=1127784 remove=26363
+time=98.3s execs=2135 execs/s=18 corpus=10 edges=8679 crashes=0 hangs=0 | median us: disk=12427 start=284554 run=31715 stop=1141376 remove=26098
+time=99.4s execs=2151 execs/s=16 corpus=10 edges=8689 crashes=0 hangs=0 | median us: disk=15689 start=343720 run=30932 stop=1063522 remove=26841
+time=100.5s execs=2171 execs/s=18 corpus=10 edges=8690 crashes=0 hangs=0 | median us: disk=11784 start=305002 run=21006 stop=848593 remove=28592
+time=101.8s execs=2192 execs/s=17 corpus=10 edges=8698 crashes=0 hangs=0 | median us: disk=13037 start=310941 run=28051 stop=1394008 remove=33668
+time=103.0s execs=2211 execs/s=15 corpus=10 edges=8700 crashes=0 hangs=0 | median us: disk=11792 start=374054 run=19497 stop=1104129 remove=28101
+time=104.3s execs=2231 execs/s=16 corpus=10 edges=8713 crashes=0 hangs=0 | median us: disk=15256 start=323781 run=31242 stop=998725 remove=27292
+time=105.4s execs=2250 execs/s=17 corpus=10 edges=8735 crashes=0 hangs=0 | median us: disk=14775 start=422342 run=25651 stop=1301149 remove=28350
+time=106.5s execs=2267 execs/s=15 corpus=10 edges=8735 crashes=0 hangs=0 | median us: disk=16470 start=330439 run=17782 stop=1438971 remove=25289
+time=107.7s execs=2287 execs/s=16 corpus=10 edges=8743 crashes=0 hangs=0 | median us: disk=15162 start=328828 run=24883 stop=1136728 remove=28845
+time=108.8s execs=2307 execs/s=19 corpus=10 edges=8751 crashes=0 hangs=0 | median us: disk=12658 start=334631 run=17270 stop=1103841 remove=26550
+time=109.9s execs=2329 execs/s=19 corpus=10 edges=8755 crashes=0 hangs=0 | median us: disk=12912 start=356107 run=34437 stop=818007 remove=24240
+time=111.1s execs=2351 execs/s=19 corpus=10 edges=8758 crashes=0 hangs=0 | median us: disk=12037 start=262520 run=32112 stop=1016657 remove=20058
+time=112.1s execs=2368 execs/s=17 corpus=10 edges=8764 crashes=0 hangs=0 | median us: disk=13812 start=275363 run=21207 stop=1287171 remove=24807
+time=113.1s execs=2386 execs/s=18 corpus=10 edges=8764 crashes=0 hangs=0 | median us: disk=11275 start=335307 run=16041 stop=1332668 remove=23501
+time=114.3s execs=2402 execs/s=14 corpus=10 edges=8767 crashes=0 hangs=0 | median us: disk=11236 start=291775 run=19614 stop=1117704 remove=22292
+time=115.3s execs=2420 execs/s=17 corpus=10 edges=8771 crashes=0 hangs=0 | median us: disk=13844 start=269726 run=17567 stop=1114670 remove=25652
+time=116.6s execs=2439 execs/s=15 corpus=10 edges=8772 crashes=0 hangs=0 | median us: disk=14876 start=317349 run=16683 stop=961076 remove=31435
+time=117.7s execs=2459 execs/s=19 corpus=10 edges=8779 crashes=0 hangs=0 | median us: disk=14092 start=357012 run=17459 stop=1034851 remove=37658
+time=118.7s execs=2475 execs/s=16 corpus=10 edges=8779 crashes=0 hangs=0 | median us: disk=14014 start=344507 run=15324 stop=1141232 remove=21343
+time=119.7s execs=2491 execs/s=15 corpus=10 edges=8782 crashes=0 hangs=0 | median us: disk=12957 start=340755 run=15324 stop=990748 remove=27514
+total: time=120.3s execs=2500 execs/s=21 corpus=10 edges=8782 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk     16072     13835     41900     54295
+    start    246989    232008    524618    645070
+      run     34444     28281    171711    302572
+     stop   1008005    877224   2852502   4510504
+   remove     33683     31076     77590    107878
+baseline: 2502 inputs in 120.3 s, those done before their turn too: 20.8 a second; 0 failures
+processor time stolen from this host: 0%
+ 15:00:18 up  1:11,  1 user,  load average: 32.04, 16.30, 10.27
+free on the host disk: 172G
+== baseline, best: 20.8 inputs/s
+== all rounds: lowest, median, highest

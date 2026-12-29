@@ -1,0 +1,22 @@
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T14:00:01.465065Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpieF2qM/vmm.sock
+[2m2026-12-29T14:00:01.505909Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m165
+[2m2026-12-29T14:00:01.607959Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T14:00:01.628152Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14826 [3msteps_us[0m[2m=[0m"vm=1551 memory=2488 disks=95 nets=0 devices=65 processors=649 set=9864 started=104 told=0"
+[2m2026-12-29T14:00:01.628207Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122032 [3mpaused[0m[2m=[0mfalse
+1000/1000 exact
+       us   median      p99      max
+    pause       29       50      188
+  release     2673     6880     7187
+  devices      359      713     1192
+      cpu       35       56       96
+   resume      136      182      243
+    total     3241     7810     8385
+     call    80956    86362    87658
+      run    11098  3001207  3001292
+  (pages)      835     2439     2494
+afterwards, 2 s apart: ["shell", "timer", "alloc", "wide", "chat"] went from [588, 1070, 278, 15200, 322] to [1635, 2970, 736, 43200, 879]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-29T14:02:40.185772Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping

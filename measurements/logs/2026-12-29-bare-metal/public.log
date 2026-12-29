@@ -1,0 +1,51 @@
+command: RUNS=5 ci/measure/public /home/ubuntu/last/measure-programs
+date: 2026-12-29T16:01:32Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+a5811514d106b4ff94bf27db32140b7b6c4d5b7b00065f462cf50d4acc2f6bac  /home/ubuntu/last/measure-programs/virtax-control
+2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9  /home/ubuntu/last/measure-programs/virtax-vmm
+d3ba77e939e1c59af442f84fbef08d6496ce4db73f0649987dc7952bcd87516a  /home/ubuntu/last/measure-programs/virtax-worker
+66d0d5cba201ab62e2ef7102ee51cb7cecf8591276afbab5a539f673ac1459bf  /home/ubuntu/last/measure-programs/vx
+b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32  /usr/local/lib/virtax-stock/virtax-control
+c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27  /usr/local/lib/virtax-stock/virtax-vmm
+009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff  /usr/local/lib/virtax-stock/virtax-worker
+setup-host: /usr/local/bin/virtax-vmm is now 2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9 from /home/ubuntu/last/measure-programs/virtax-vmm
+setup-host: done
+│ Creating machine mch_dd24c9cf0f65238eb15f
+== round 1
+ 16:01:49 up  2:12,  1 user,  load average: 1.21, 1.94, 6.05
+busy before: 2% of one processor
+ 16:01:54 up  2:12,  1 user,  load average: 1.19, 1.93, 6.02
+stolen: 0.0%; clean: yes
+@ public clean=yes rewinds=100 pages=1170 command=9949 command_p99=12090 held=4535 held_p99=5801 get=8136
+== round 2
+ 16:01:57 up  2:12,  1 user,  load average: 1.19, 1.93, 6.02
+busy before: 2% of one processor
+ 16:02:02 up  2:12,  1 user,  load average: 1.18, 1.91, 5.99
+stolen: 0.0%; clean: yes
+@ public clean=yes rewinds=100 pages=1170 command=10347 command_p99=11803 held=4592 held_p99=5101 get=8102
+== round 3
+ 16:02:05 up  2:12,  1 user,  load average: 1.08, 1.88, 5.96
+busy before: 3% of one processor
+ 16:02:10 up  2:12,  1 user,  load average: 1.08, 1.87, 5.93
+stolen: 0.0%; clean: yes
+@ public clean=yes rewinds=100 pages=1170 command=10317 command_p99=11446 held=4618 held_p99=5078 get=8164
+== round 4
+ 16:02:13 up  2:12,  1 user,  load average: 0.99, 1.83, 5.90
+busy before: 2% of one processor
+ 16:02:18 up  2:13,  1 user,  load average: 0.99, 1.82, 5.87
+stolen: 0.0%; clean: yes
+@ public clean=yes rewinds=100 pages=1170 command=10221 command_p99=11708 held=4528 held_p99=5155 get=8199
+== round 5
+ 16:02:21 up  2:13,  1 user,  load average: 0.99, 1.82, 5.87
+busy before: 6% of one processor
+ 16:02:26 up  2:13,  1 user,  load average: 0.99, 1.81, 5.85
+stolen: 0.0%; clean: yes
+@ public clean=yes rewinds=100 pages=1170 command=10087 command_p99=11441 held=4527 held_p99=5095 get=8185
+setup-host: /usr/local/bin/virtax-vmm is now c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27 from /usr/local/lib/virtax-stock/virtax-vmm
+setup-host: done
+worker, VMM and control node: v0.1.21's own, by their sha256
+No machines.

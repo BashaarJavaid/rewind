@@ -1,0 +1,129 @@
+1: time=1.1s execs=72 execs/s=58 corpus=10 edges=4973 crashes=0 hangs=0 | median us: input=0 run=662 pause=20 release=401 devices=264 cpu=27 resume=108 order=164 pages=228 kept=737
+1: time=2.1s execs=188 execs/s=116 corpus=10 edges=5760 crashes=0 hangs=0 | median us: input=0 run=987 pause=19 release=789 devices=256 cpu=27 resume=115 order=161 pages=287 kept=1500
+1: time=3.1s execs=400 execs/s=212 corpus=10 edges=6568 crashes=0 hangs=0 | median us: input=0 run=1180 pause=19 release=845 devices=246 cpu=27 resume=112 order=135 pages=332 kept=1500
+1: time=4.2s execs=490 execs/s=88 corpus=10 edges=6985 crashes=0 hangs=0 | median us: input=0 run=1034 pause=20 release=809 devices=249 cpu=28 resume=110 order=152 pages=259 kept=1500
+1: time=5.2s execs=649 execs/s=157 corpus=10 edges=7372 crashes=0 hangs=0 | median us: input=0 run=2312 pause=19 release=1176 devices=260 cpu=28 resume=120 order=162 pages=449 kept=1500
+1: time=6.2s execs=822 execs/s=169 corpus=10 edges=7582 crashes=0 hangs=0 | median us: input=0 run=1349 pause=19 release=838 devices=251 cpu=27 resume=114 order=126 pages=369 kept=1500
+1: time=7.3s execs=1036 execs/s=198 corpus=10 edges=7890 crashes=0 hangs=0 | median us: input=0 run=1385 pause=19 release=927 devices=257 cpu=27 resume=116 order=134 pages=353 kept=1500
+1: time=8.3s execs=1246 execs/s=203 corpus=10 edges=8250 crashes=0 hangs=0 | median us: input=0 run=930 pause=19 release=801 devices=249 cpu=27 resume=112 order=130 pages=273 kept=1500
+1: time=9.3s execs=1449 execs/s=196 corpus=10 edges=8343 crashes=0 hangs=0 | median us: input=0 run=503 pause=19 release=704 devices=239 cpu=26 resume=109 order=124 pages=192 kept=1500
+1: time=10.3s execs=1624 execs/s=175 corpus=10 edges=8455 crashes=0 hangs=0 | median us: input=0 run=1265 pause=19 release=876 devices=253 cpu=27 resume=114 order=141 pages=364 kept=1500
+1: time=11.3s execs=1760 execs/s=136 corpus=10 edges=8515 crashes=0 hangs=0 | median us: input=0 run=1008 pause=19 release=809 devices=250 cpu=28 resume=115 order=146 pages=284 kept=1500
+1: time=12.3s execs=1852 execs/s=92 corpus=10 edges=8567 crashes=0 hangs=0 | median us: input=0 run=1608 pause=19 release=1041 devices=256 cpu=27 resume=114 order=153 pages=398 kept=1500
+1: time=13.3s execs=2032 execs/s=180 corpus=10 edges=8633 crashes=0 hangs=0 | median us: input=0 run=1782 pause=19 release=1037 devices=258 cpu=28 resume=117 order=144 pages=401 kept=1500
+1: time=14.3s execs=2266 execs/s=234 corpus=10 edges=8734 crashes=0 hangs=0 | median us: input=0 run=1405 pause=20 release=858 devices=248 cpu=27 resume=113 order=133 pages=358 kept=1500
+1: time=15.3s execs=2519 execs/s=253 corpus=10 edges=8782 crashes=0 hangs=0 | median us: input=0 run=1043 pause=20 release=796 devices=241 cpu=26 resume=111 order=131 pages=317 kept=1500
+1: time=16.3s execs=2664 execs/s=145 corpus=10 edges=8820 crashes=0 hangs=0 | median us: input=0 run=534 pause=19 release=701 devices=236 cpu=26 resume=110 order=125 pages=227 kept=1500
+1: time=17.4s execs=2834 execs/s=162 corpus=10 edges=8887 crashes=0 hangs=0 | median us: input=0 run=1146 pause=19 release=840 devices=252 cpu=27 resume=112 order=135 pages=322 kept=1500
+1: time=18.4s execs=3000 execs/s=160 corpus=10 edges=8927 crashes=0 hangs=0 | median us: input=0 run=1172 pause=19 release=826 devices=252 cpu=27 resume=113 order=159 pages=327 kept=1500
+1: time=19.4s execs=3132 execs/s=132 corpus=10 edges=8967 crashes=0 hangs=0 | median us: input=0 run=1437 pause=19 release=939 devices=256 cpu=28 resume=116 order=157 pages=329 kept=1500
+1: time=20.4s execs=3251 execs/s=119 corpus=10 edges=9040 crashes=0 hangs=0 | median us: input=0 run=2230 pause=18 release=1183 devices=259 cpu=31 resume=122 order=173 pages=444 kept=1500
+1: time=21.5s execs=3415 execs/s=158 corpus=10 edges=9113 crashes=0 hangs=0 | median us: input=0 run=1358 pause=18 release=857 devices=248 cpu=27 resume=113 order=135 pages=363 kept=1500
+1: time=22.5s execs=3560 execs/s=144 corpus=10 edges=9156 crashes=0 hangs=0 | median us: input=0 run=1543 pause=20 release=959 devices=248 cpu=27 resume=114 order=134 pages=356 kept=1500
+1: time=23.5s execs=3777 execs/s=216 corpus=10 edges=9191 crashes=0 hangs=0 | median us: input=0 run=1204 pause=21 release=855 devices=238 cpu=28 resume=113 order=129 pages=322 kept=1500
+1: time=24.5s execs=3914 execs/s=136 corpus=10 edges=9223 crashes=0 hangs=0 | median us: input=0 run=607 pause=24 release=793 devices=263 cpu=29 resume=115 order=122 pages=203 kept=1500
+1: time=25.5s execs=4043 execs/s=129 corpus=10 edges=9238 crashes=0 hangs=0 | median us: input=0 run=1106 pause=24 release=944 devices=266 cpu=29 resume=121 order=138 pages=288 kept=1500
+1: time=26.5s execs=4238 execs/s=194 corpus=10 edges=9263 crashes=0 hangs=0 | median us: input=0 run=1561 pause=24 release=1032 devices=267 cpu=29 resume=122 order=139 pages=358 kept=1500
+1: time=27.5s execs=4406 execs/s=167 corpus=10 edges=9278 crashes=0 hangs=0 | median us: input=0 run=1217 pause=24 release=939 devices=267 cpu=29 resume=123 order=124 pages=280 kept=1500
+1: time=28.6s execs=4587 execs/s=166 corpus=10 edges=9389 crashes=0 hangs=0 | median us: input=0 run=2241 pause=24 release=1228 devices=272 cpu=29 resume=125 order=169 pages=420 kept=1500
+1: time=29.6s execs=4803 execs/s=206 corpus=10 edges=9438 crashes=0 hangs=0 | median us: input=0 run=1583 pause=24 release=999 devices=262 cpu=28 resume=120 order=128 pages=347 kept=1500
+1: time=30.6s execs=5009 execs/s=205 corpus=10 edges=9498 crashes=0 hangs=0 | median us: input=0 run=1659 pause=25 release=1056 devices=271 cpu=29 resume=125 order=137 pages=352 kept=1500
+1: time=31.6s execs=5161 execs/s=152 corpus=10 edges=9505 crashes=0 hangs=0 | median us: input=0 run=684 pause=25 release=826 devices=264 cpu=29 resume=125 order=135 pages=236 kept=1500
+1: time=32.6s execs=5287 execs/s=126 corpus=10 edges=9511 crashes=0 hangs=0 | median us: input=0 run=660 pause=25 release=811 devices=264 cpu=29 resume=125 order=133 pages=239 kept=1500
+1: time=33.6s execs=5489 execs/s=202 corpus=10 edges=9560 crashes=0 hangs=0 | median us: input=0 run=1789 pause=24 release=1045 devices=264 cpu=28 resume=125 order=137 pages=391 kept=1500
+1: time=34.8s execs=5617 execs/s=115 corpus=10 edges=9589 crashes=0 hangs=0 | median us: input=0 run=1185 pause=25 release=942 devices=264 cpu=29 resume=126 order=134 pages=252 kept=1500
+1: time=35.8s execs=5761 execs/s=143 corpus=10 edges=9639 crashes=0 hangs=0 | median us: input=0 run=2895 pause=25 release=1435 devices=283 cpu=30 resume=128 order=145 pages=460 kept=1500
+1: time=36.8s execs=6000 execs/s=223 corpus=10 edges=9709 crashes=0 hangs=0 | median us: input=0 run=1486 pause=24 release=1010 devices=267 cpu=29 resume=125 order=134 pages=345 kept=1500
+1: time=37.9s execs=6193 execs/s=182 corpus=10 edges=9727 crashes=0 hangs=0 | median us: input=0 run=1643 pause=25 release=1104 devices=269 cpu=29 resume=125 order=134 pages=361 kept=1500
+1: time=38.9s execs=6420 execs/s=219 corpus=10 edges=9743 crashes=0 hangs=0 | median us: input=0 run=1143 pause=24 release=906 devices=258 cpu=28 resume=122 order=123 pages=276 kept=1500
+1: time=39.9s execs=6515 execs/s=94 corpus=10 edges=9749 crashes=0 hangs=0 | median us: input=0 run=531 pause=25 release=788 devices=265 cpu=29 resume=124 order=133 pages=199 kept=1500
+1: time=41.0s execs=6723 execs/s=195 corpus=10 edges=9773 crashes=0 hangs=0 | median us: input=0 run=1461 pause=25 release=1050 devices=271 cpu=29 resume=126 order=137 pages=325 kept=1500
+1: time=42.0s execs=6852 execs/s=128 corpus=10 edges=9782 crashes=0 hangs=0 | median us: input=0 run=1188 pause=25 release=948 devices=271 cpu=30 resume=126 order=137 pages=285 kept=1500
+1: time=43.0s execs=6933 execs/s=81 corpus=10 edges=9785 crashes=0 hangs=0 | median us: input=0 run=1294 pause=25 release=972 devices=273 cpu=30 resume=128 order=141 pages=256 kept=1500
+1: time=44.0s execs=7003 execs/s=70 corpus=10 edges=9803 crashes=0 hangs=0 | median us: input=0 run=3311 pause=26 release=1769 devices=294 cpu=31 resume=131 order=155 pages=525 kept=1500
+1: time=45.0s execs=7191 execs/s=188 corpus=10 edges=9825 crashes=0 hangs=0 | median us: input=0 run=1952 pause=25 release=1144 devices=275 cpu=30 resume=124 order=139 pages=395 kept=1500
+1: time=46.1s execs=7350 execs/s=151 corpus=10 edges=9844 crashes=0 hangs=0 | median us: input=0 run=1386 pause=24 release=1010 devices=273 cpu=30 resume=129 order=136 pages=326 kept=1500
+1: time=47.2s execs=7523 execs/s=159 corpus=10 edges=9859 crashes=0 hangs=0 | median us: input=0 run=1649 pause=24 release=1073 devices=265 cpu=28 resume=125 order=135 pages=356 kept=1500
+1: time=48.3s execs=7727 execs/s=179 corpus=10 edges=9885 crashes=0 hangs=0 | median us: input=0 run=840 pause=25 release=860 devices=259 cpu=29 resume=124 order=133 pages=248 kept=1500
+1: time=49.3s execs=7893 execs/s=166 corpus=10 edges=9896 crashes=0 hangs=0 | median us: input=0 run=1042 pause=25 release=924 devices=268 cpu=29 resume=125 order=133 pages=292 kept=1500
+1: time=50.4s execs=8067 execs/s=154 corpus=10 edges=9912 crashes=0 hangs=0 | median us: input=0 run=1889 pause=25 release=1082 devices=275 cpu=30 resume=126 order=138 pages=389 kept=1500
+1: time=51.4s execs=8182 execs/s=115 corpus=10 edges=9919 crashes=0 hangs=0 | median us: input=0 run=1143 pause=25 release=936 devices=263 cpu=29 resume=123 order=133 pages=257 kept=1500
+1: time=52.4s execs=8250 execs/s=68 corpus=10 edges=9920 crashes=0 hangs=0 | median us: input=0 run=3546 pause=26 release=1583 devices=286 cpu=30 resume=128 order=148 pages=533 kept=1500
+1: time=53.4s execs=8346 execs/s=95 corpus=10 edges=9927 crashes=0 hangs=0 | median us: input=0 run=2972 pause=25 release=1545 devices=281 cpu=30 resume=128 order=142 pages=458 kept=1500
+1: time=54.4s execs=8542 execs/s=196 corpus=10 edges=9942 crashes=0 hangs=0 | median us: input=0 run=1568 pause=25 release=1026 devices=265 cpu=29 resume=124 order=133 pages=364 kept=1500
+1: time=55.5s execs=8686 execs/s=144 corpus=10 edges=9966 crashes=0 hangs=0 | median us: input=0 run=1746 pause=25 release=1116 devices=273 cpu=29 resume=126 order=136 pages=376 kept=1500
+1: time=56.5s execs=8892 execs/s=204 corpus=10 edges=9979 crashes=0 hangs=0 | median us: input=0 run=1387 pause=24 release=946 devices=273 cpu=28 resume=129 order=136 pages=329 kept=1500
+1: time=57.5s execs=9066 execs/s=164 corpus=10 edges=9983 crashes=0 hangs=0 | median us: input=0 run=596 pause=24 release=772 devices=269 cpu=28 resume=127 order=132 pages=200 kept=1500
+1: time=58.5s execs=9168 execs/s=101 corpus=10 edges=9998 crashes=0 hangs=0 | median us: input=0 run=1374 pause=24 release=1004 devices=283 cpu=29 resume=120 order=177 pages=315 kept=1500
+1: time=59.5s execs=9355 execs/s=187 corpus=10 edges=10023 crashes=0 hangs=0 | median us: input=0 run=1713 pause=24 release=1044 devices=281 cpu=29 resume=125 order=169 pages=372 kept=1500
+1: time=60.5s execs=9473 execs/s=118 corpus=10 edges=10024 crashes=0 hangs=0 | median us: input=0 run=1162 pause=24 release=897 devices=272 cpu=28 resume=127 order=136 pages=252 kept=1500
+1: time=61.5s execs=9614 execs/s=141 corpus=10 edges=10028 crashes=0 hangs=0 | median us: input=0 run=3035 pause=25 release=1544 devices=293 cpu=29 resume=128 order=197 pages=461 kept=1500
+1: time=62.5s execs=9820 execs/s=205 corpus=10 edges=10100 crashes=0 hangs=0 | median us: input=0 run=1608 pause=24 release=1003 devices=277 cpu=28 resume=129 order=138 pages=360 kept=1500
+1: time=63.5s execs=10001 execs/s=181 corpus=10 edges=10103 crashes=0 hangs=0 | median us: input=0 run=1733 pause=24 release=1102 devices=274 cpu=28 resume=131 order=137 pages=353 kept=1500
+1: time=64.5s execs=10150 execs/s=149 corpus=10 edges=10105 crashes=0 hangs=0 | median us: input=0 run=1277 pause=24 release=936 devices=275 cpu=28 resume=126 order=138 pages=303 kept=1500
+1: time=65.6s execs=10279 execs/s=124 corpus=10 edges=10116 crashes=0 hangs=0 | median us: input=0 run=610 pause=24 release=786 devices=272 cpu=28 resume=129 order=134 pages=202 kept=1500
+1: time=66.6s execs=10442 execs/s=162 corpus=10 edges=10127 crashes=0 hangs=0 | median us: input=0 run=857 pause=24 release=808 devices=273 cpu=28 resume=126 order=133 pages=264 kept=1500
+1: time=67.7s execs=10652 execs/s=196 corpus=10 edges=10153 crashes=0 hangs=0 | median us: input=0 run=1569 pause=24 release=1020 devices=275 cpu=28 resume=127 order=170 pages=337 kept=1500
+1: time=68.7s execs=10733 execs/s=80 corpus=10 edges=10154 crashes=0 hangs=0 | median us: input=0 run=1142 pause=24 release=902 devices=276 cpu=29 resume=125 order=142 pages=249 kept=1500
+1: time=69.7s execs=10885 execs/s=152 corpus=10 edges=10198 crashes=0 hangs=0 | median us: input=0 run=2957 pause=24 release=1476 devices=292 cpu=29 resume=132 order=194 pages=454 kept=1500
+1: time=70.7s execs=11031 execs/s=137 corpus=10 edges=10208 crashes=0 hangs=0 | median us: input=0 run=1720 pause=24 release=1026 devices=281 cpu=29 resume=134 order=168 pages=374 kept=1500
+1: time=71.7s execs=11258 execs/s=227 corpus=10 edges=10221 crashes=0 hangs=0 | median us: input=0 run=1803 pause=24 release=1083 devices=278 cpu=28 resume=128 order=140 pages=361 kept=1500
+1: time=72.7s execs=11463 execs/s=205 corpus=10 edges=10234 crashes=0 hangs=0 | median us: input=0 run=1241 pause=24 release=925 devices=275 cpu=28 resume=127 order=133 pages=313 kept=1500
+1: time=73.8s execs=11563 execs/s=94 corpus=10 edges=10239 crashes=0 hangs=0 | median us: input=0 run=743 pause=24 release=788 devices=271 cpu=28 resume=128 order=129 pages=234 kept=1500
+1: time=74.8s execs=11627 execs/s=64 corpus=10 edges=10242 crashes=0 hangs=0 | median us: input=0 run=624 pause=24 release=772 devices=273 cpu=29 resume=126 order=143 pages=211 kept=1500
+1: time=75.8s execs=11752 execs/s=124 corpus=10 edges=10248 crashes=0 hangs=0 | median us: input=0 run=1426 pause=24 release=988 devices=278 cpu=28 resume=126 order=174 pages=313 kept=1500
+1: time=76.8s execs=11918 execs/s=160 corpus=10 edges=10249 crashes=0 hangs=0 | median us: input=0 run=1476 pause=24 release=992 devices=277 cpu=28 resume=128 order=146 pages=338 kept=1500
+1: time=77.8s execs=12052 execs/s=134 corpus=10 edges=10249 crashes=0 hangs=0 | median us: input=0 run=1143 pause=24 release=898 devices=270 cpu=28 resume=125 order=136 pages=255 kept=1500
+1: time=78.8s execs=12222 execs/s=170 corpus=10 edges=10255 crashes=0 hangs=0 | median us: input=0 run=2612 pause=24 release=1256 devices=282 cpu=28 resume=126 order=185 pages=447 kept=1500
+1: time=79.9s execs=12381 execs/s=155 corpus=10 edges=10260 crashes=0 hangs=0 | median us: input=0 run=1555 pause=24 release=969 devices=277 cpu=28 resume=130 order=136 pages=358 kept=1500
+1: time=80.9s execs=12544 execs/s=163 corpus=10 edges=10273 crashes=0 hangs=0 | median us: input=0 run=1670 pause=24 release=1034 devices=277 cpu=29 resume=129 order=154 pages=366 kept=1500
+1: time=81.9s execs=12800 execs/s=256 corpus=10 edges=10283 crashes=0 hangs=0 | median us: input=0 run=1103 pause=24 release=873 devices=275 cpu=29 resume=129 order=133 pages=286 kept=1500
+1: time=82.9s execs=12903 execs/s=100 corpus=10 edges=10284 crashes=0 hangs=0 | median us: input=0 run=672 pause=24 release=781 devices=268 cpu=28 resume=128 order=132 pages=244 kept=1500
+1: time=83.9s execs=13004 execs/s=101 corpus=10 edges=10288 crashes=0 hangs=0 | median us: input=0 run=1418 pause=25 release=988 devices=286 cpu=29 resume=130 order=171 pages=316 kept=1500
+1: time=84.9s execs=13210 execs/s=205 corpus=10 edges=10295 crashes=0 hangs=0 | median us: input=0 run=1543 pause=24 release=955 devices=277 cpu=28 resume=127 order=147 pages=358 kept=1500
+1: time=86.0s execs=13343 execs/s=128 corpus=10 edges=10301 crashes=0 hangs=0 | median us: input=0 run=1158 pause=24 release=898 devices=277 cpu=29 resume=130 order=134 pages=255 kept=1500
+1: time=87.0s execs=13469 execs/s=126 corpus=10 edges=10305 crashes=0 hangs=0 | median us: input=0 run=2907 pause=25 release=1363 devices=289 cpu=29 resume=126 order=197 pages=477 kept=1500
+1: time=88.0s execs=13630 execs/s=161 corpus=10 edges=10327 crashes=0 hangs=0 | median us: input=0 run=1566 pause=24 release=955 devices=278 cpu=28 resume=124 order=144 pages=350 kept=1500
+1: time=89.0s execs=13738 execs/s=104 corpus=10 edges=10335 crashes=0 hangs=0 | median us: input=0 run=1659 pause=24 release=1011 devices=278 cpu=29 resume=126 order=170 pages=357 kept=1500
+1: time=90.0s execs=13952 execs/s=206 corpus=10 edges=10341 crashes=0 hangs=0 | median us: input=0 run=1693 pause=24 release=1036 devices=268 cpu=28 resume=119 order=138 pages=359 kept=1500
+1: time=91.2s execs=14093 execs/s=124 corpus=10 edges=10345 crashes=0 hangs=0 | median us: input=0 run=719 pause=21 release=770 devices=254 cpu=26 resume=110 order=138 pages=252 kept=1500
+1: time=92.3s execs=14163 execs/s=61 corpus=10 edges=10348 crashes=0 hangs=0 | median us: input=0 run=516 pause=21 release=722 devices=268 cpu=27 resume=110 order=178 pages=194 kept=1500
+1: time=93.3s execs=14240 execs/s=77 corpus=10 edges=10358 crashes=0 hangs=0 | median us: input=0 run=865 pause=21 release=762 devices=265 cpu=27 resume=110 order=154 pages=286 kept=1500
+1: time=94.3s execs=14426 execs/s=185 corpus=10 edges=10365 crashes=0 hangs=0 | median us: input=0 run=1477 pause=21 release=944 devices=265 cpu=27 resume=112 order=150 pages=356 kept=1500
+1: time=95.3s execs=14519 execs/s=93 corpus=10 edges=10365 crashes=0 hangs=0 | median us: input=0 run=1155 pause=21 release=873 devices=259 cpu=26 resume=108 order=156 pages=292 kept=1500
+1: time=96.4s execs=14589 execs/s=63 corpus=10 edges=10365 crashes=0 hangs=0 | median us: input=0 run=1163 pause=21 release=861 devices=259 cpu=26 resume=107 order=177 pages=255 kept=1500
+1: time=97.4s execs=14755 execs/s=166 corpus=10 edges=10378 crashes=0 hangs=0 | median us: input=0 run=2497 pause=21 release=1273 devices=262 cpu=26 resume=111 order=203 pages=439 kept=1500
+1: time=98.4s execs=14946 execs/s=191 corpus=10 edges=10381 crashes=0 hangs=0 | median us: input=0 run=1478 pause=21 release=909 devices=259 cpu=26 resume=109 order=140 pages=359 kept=1500
+1: time=99.4s execs=15060 execs/s=114 corpus=10 edges=10391 crashes=0 hangs=0 | median us: input=0 run=1539 pause=21 release=954 devices=258 cpu=26 resume=108 order=173 pages=352 kept=1500
+1: time=100.6s execs=15258 execs/s=173 corpus=10 edges=10399 crashes=0 hangs=0 | median us: input=0 run=1327 pause=21 release=860 devices=254 cpu=26 resume=109 order=138 pages=343 kept=1500
+1: time=101.7s execs=15458 execs/s=181 corpus=10 edges=10407 crashes=0 hangs=0 | median us: input=0 run=555 pause=21 release=727 devices=249 cpu=26 resume=105 order=132 pages=187 kept=1500
+1: time=102.7s execs=15697 execs/s=236 corpus=10 edges=10415 crashes=0 hangs=0 | median us: input=0 run=1259 pause=21 release=888 devices=253 cpu=26 resume=108 order=140 pages=320 kept=1500
+1: time=103.7s execs=15860 execs/s=163 corpus=10 edges=10417 crashes=0 hangs=0 | median us: input=0 run=969 pause=19 release=817 devices=249 cpu=26 resume=112 order=132 pages=283 kept=1500
+1: time=104.7s execs=16049 execs/s=188 corpus=10 edges=10419 crashes=0 hangs=0 | median us: input=0 run=2045 pause=18 release=1052 devices=250 cpu=26 resume=111 order=163 pages=421 kept=1500
+1: time=105.7s execs=16235 execs/s=185 corpus=10 edges=10420 crashes=0 hangs=0 | median us: input=0 run=1350 pause=18 release=827 devices=244 cpu=25 resume=107 order=128 pages=374 kept=1500
+1: time=106.7s execs=16454 execs/s=219 corpus=10 edges=10434 crashes=0 hangs=0 | median us: input=0 run=1251 pause=18 release=830 devices=244 cpu=26 resume=110 order=133 pages=344 kept=1500
+1: time=107.8s execs=16688 execs/s=218 corpus=10 edges=10439 crashes=0 hangs=0 | median us: input=0 run=741 pause=18 release=720 devices=245 cpu=26 resume=110 order=133 pages=261 kept=1500
+1: time=108.8s execs=16812 execs/s=124 corpus=10 edges=10445 crashes=0 hangs=0 | median us: input=0 run=657 pause=20 release=734 devices=243 cpu=27 resume=109 order=128 pages=259 kept=1500
+1: time=109.9s execs=17047 execs/s=210 corpus=10 edges=10450 crashes=0 hangs=0 | median us: input=0 run=1217 pause=21 release=852 devices=257 cpu=27 resume=110 order=131 pages=324 kept=1500
+1: time=110.9s execs=17191 execs/s=144 corpus=10 edges=10453 crashes=0 hangs=0 | median us: input=0 run=941 pause=18 release=767 devices=247 cpu=27 resume=111 order=131 pages=262 kept=1500
+1: time=111.9s execs=17429 execs/s=237 corpus=10 edges=10456 crashes=0 hangs=0 | median us: input=0 run=1701 pause=19 release=910 devices=248 cpu=27 resume=113 order=146 pages=396 kept=1500
+1: time=112.9s execs=17638 execs/s=208 corpus=10 edges=10468 crashes=0 hangs=0 | median us: input=0 run=1333 pause=19 release=879 devices=247 cpu=28 resume=112 order=132 pages=354 kept=1500
+1: time=113.9s execs=17764 execs/s=122 corpus=10 edges=10489 crashes=0 hangs=0 | median us: input=0 run=1363 pause=19 release=865 devices=257 cpu=28 resume=111 order=133 pages=376 kept=1500
+1: time=114.9s execs=17980 execs/s=216 corpus=10 edges=10491 crashes=0 hangs=0 | median us: input=0 run=653 pause=19 release=721 devices=244 cpu=26 resume=106 order=125 pages=251 kept=1500
+1: time=116.0s execs=18115 execs/s=125 corpus=10 edges=10494 crashes=0 hangs=0 | median us: input=0 run=911 pause=19 release=790 devices=257 cpu=26 resume=107 order=126 pages=284 kept=1500
+1: time=117.1s execs=18316 execs/s=187 corpus=10 edges=10500 crashes=0 hangs=0 | median us: input=0 run=1192 pause=19 release=797 devices=249 cpu=26 resume=110 order=133 pages=336 kept=1500
+1: time=118.1s execs=18495 execs/s=178 corpus=10 edges=10510 crashes=0 hangs=0 | median us: input=0 run=1041 pause=19 release=773 devices=250 cpu=26 resume=112 order=131 pages=306 kept=1500
+1: time=119.2s execs=18718 execs/s=211 corpus=10 edges=10526 crashes=0 hangs=0 | median us: input=0 run=1677 pause=18 release=903 devices=254 cpu=27 resume=119 order=143 pages=404 kept=1500
+1: total: time=120.0s execs=18896 execs/s=157 corpus=10 edges=10534 crashes=0 hangs=0
+1:        us      mean    median       p99      most
+1:     input         0         0         0       167
+1:       run      3927      1339     93118    159127
+1:     pause        22        24        35       548
+1:   release      1696       927     25786     39763
+1:   devices       279       267       584      1000
+1:       cpu        29        28        42        99
+1:    resume       122       122       160       491
+1:     order       157       138       420      1241
+1:     pages       539       332      6833     10039
+1:      kept      1497      1500      1500      1500
+1: oracle: 18/18 exact, one rewind in 1000 looked at

@@ -1,0 +1,69 @@
+Allocated inode: 529
+Allocated inode: 530
+[2m2026-12-29T16:05:15.721779Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpq6pqFN/vmm.sock
+[2m2026-12-29T16:05:15.762167Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m251
+[2m2026-12-29T16:05:15.778471Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15763 [3msteps_us[0m[2m=[0m"vm=1558 memory=1093 disks=60 nets=0 devices=56 processors=150 set=12743 started=92 told=0"
+[2m2026-12-29T16:05:15.778523Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m15898 [3mpaused[0m[2m=[0mfalse
+                                   written  without     told   target   kernel  unknown
+heap                                     0        0        0        1       33        7  ok
+heap                                     0        0        0        1       34        7  ok
+heap                                     0        0        0        1       34        7  ok
+heap                                     1        0        1        2       37        7  ok
+heap                                     1        0        1        2       37        7  ok
+heap                                     1        0        1        2       37        7  ok
+heap                                   100        0      100      101       37        7  ok
+heap                                   100        0      100      101       37        7  ok
+heap                                   100        0      100      101       37        7  ok
+heap                                 10000        0    10000    10001       81       10  ok
+heap                                 10000        0    10000    10001       58        7  ok
+heap                                 10000        0    10000    10001       58        7  ok
+file view-check                          0        0        0        1       34        7  ok
+file view-check                          0        0        0        1       34        7  ok
+file view-check                          0        0        0        1       34        7  ok
+file view-check                          1        0        1        2       35        7  ok
+file view-check                          1        0        1        2       35        7  ok
+file view-check                          1        0        1        2       35        7  ok
+file view-check                        100        0      100      101       35        7  ok
+file view-check                        100        0      100      101       35        7  ok
+file view-check                        100        0      100      101       35        7  ok
+file view-check                      10000        0    10000    10001       79       10  ok
+file view-check                      10000        0    10000    10001       56        7  ok
+file view-check                      10000        0    10000    10001       56        7  ok
+anonymous mapping                        0        0        0        1       34        7  ok
+anonymous mapping                        0        0        0        1       34        7  ok
+anonymous mapping                        0        0        0        1       34        7  ok
+anonymous mapping                        1        0        1        2       35        7  ok
+anonymous mapping                        1        0        1        2       35        7  ok
+anonymous mapping                        1        0        1        2       35        7  ok
+anonymous mapping                      100        0      100      101       35        7  ok
+anonymous mapping                      100        0      100      101       35        7  ok
+anonymous mapping                      100        0      100      101       35        7  ok
+anonymous mapping                    10000        0    10000    10001       79       10  ok
+anonymous mapping                    10000        0    10000    10001       56        7  ok
+anonymous mapping                    10000        0    10000    10001       56        7  ok
+stack                                    0        1        1        1       34        7  ok
+stack                                    0        1        1        1       34        7  ok
+stack                                    0        1        1        1       34        7  ok
+stack                                    1        1        2        2       34        7  ok
+stack                                    1        1        2        2       34        7  ok
+stack                                    1        1        2        2       34        7  ok
+stack                                  100        1      101      101       35        7  ok
+stack                                  100        1      101      101       35        7  ok
+stack                                  100        1      101      101       35        7  ok
+stack                                 1000        1     1001     1001       36        7  ok
+stack                                 1000        1     1001     1001       36        7  ok
+stack                                 1000        1     1001     1001       36        7  ok
+mapped after the mark: unknown           0        7        7        1       46        7  ok
+mapped after the mark: unknown           0        7        7        1       46        7  ok
+mapped after the mark: unknown           0        7        7        1       46        7  ok
+mapped after the mark: unknown           1        7       10        1       56       10  ok
+mapped after the mark: unknown           1        7       10        1       56       10  ok
+mapped after the mark: unknown           1        7       10        1       56       10  ok
+mapped after the mark: unknown         100        7      109        1       63      109  ok
+mapped after the mark: unknown         100        7      109        1       63      109  ok
+mapped after the mark: unknown         100        7      109        1       63      109  ok
+mapped after the mark: unknown       10000        7    10030        1      249    10030  ok
+mapped after the mark: unknown       10000        7    10030        1      249    10030  ok
+mapped after the mark: unknown       10000        7    10030        1      249    10030  ok
+[2m2026-12-29T16:05:18.557352Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS

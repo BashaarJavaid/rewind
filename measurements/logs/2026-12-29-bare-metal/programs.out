@@ -1,0 +1,13 @@
+built programs in 555 s
+a5811514d106b4ff94bf27db32140b7b6c4d5b7b00065f462cf50d4acc2f6bac  /home/ubuntu/last/measure-programs/virtax-control
+2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9  /home/ubuntu/last/measure-programs/virtax-vmm
+d3ba77e939e1c59af442f84fbef08d6496ce4db73f0649987dc7952bcd87516a  /home/ubuntu/last/measure-programs/virtax-worker
+66d0d5cba201ab62e2ef7102ee51cb7cecf8591276afbab5a539f673ac1459bf  /home/ubuntu/last/measure-programs/vx
+built points
+command: RUNS=5 ci/measure/mark-steps build
+date: 2026-12-29T14:07:58Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm

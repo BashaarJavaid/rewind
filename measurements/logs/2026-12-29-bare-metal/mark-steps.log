@@ -1,0 +1,95 @@
+command: RUNS=5 ci/measure/mark-steps run
+date: 2026-12-29T15:56:01Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+the VMM with timers: 6dabe466491b4ce7cb89ed0bedf21c73ed560b3182e54b86813c1ca838fa33f4  target/release/virtax-vmm
+ 15:56:04 up  2:06,  1 user,  load average: 0.88, 4.14, 8.37
+busy before: 1% of one processor
+pages=100 settle=425 save=412 standing=144 freeze=12927 look=1276 stream=0 pause=5 held=13925 marked in 16.125199ms 
+pages=1000 settle=344 save=298 standing=137 freeze=13552 look=1343 stream=0 pause=5 held=14353 marked in 16.392199ms 
+pages=10000 settle=406 save=458 standing=117 freeze=21284 look=1237 stream=0 pause=4 held=22284 marked in 24.123245ms 
+pages=100 settle=340 save=831 standing=122 freeze=13510 look=1496 stream=0 pause=4 held=14820 marked in 16.890016ms 
+pages=1000 settle=495 save=405 standing=121 freeze=14595 look=1384 stream=0 pause=4 held=15633 marked in 17.924087ms 
+pages=10000 settle=905 save=407 standing=121 freeze=17981 look=1206 stream=0 pause=5 held=19429 marked in 21.2627ms 
+pages=100 settle=1043 save=284 standing=122 freeze=13811 look=1235 stream=0 pause=5 held=15277 marked in 17.140423ms 
+pages=1000 settle=561 save=320 standing=123 freeze=14725 look=1334 stream=0 pause=4 held=15746 marked in 17.757956ms 
+pages=10000 settle=330 save=370 standing=147 freeze=17762 look=1609 stream=0 pause=4 held=18628 marked in 21.234994ms 
+pages=100 settle=448 save=393 standing=139 freeze=9849 look=1266 stream=0 pause=4 held=10846 marked in 12.767575ms 
+pages=1000 settle=395 save=538 standing=145 freeze=13174 look=1467 stream=0 pause=5 held=14271 marked in 16.334597ms 
+pages=10000 settle=407 save=376 standing=140 freeze=21717 look=1220 stream=0 pause=4 held=22657 marked in 24.459263ms 
+pages=100 settle=354 save=346 standing=118 freeze=16403 look=1131 stream=0 pause=4 held=17240 marked in 19.062126ms 
+pages=1000 settle=267 save=371 standing=113 freeze=13762 look=1411 stream=0 pause=4 held=14530 marked in 16.682618ms 
+pages=10000 settle=559 save=344 standing=138 freeze=16124 look=1203 stream=0 pause=4 held=17181 marked in 19.066661ms 
+pages=100 settle=324 save=260 standing=112 freeze=13209 look=1407 stream=0 pause=4 held=13921 marked in 15.970312ms 
+pages=1000 settle=321 save=379 standing=150 freeze=14615 look=1342 stream=0 pause=5 held=15484 marked in 17.511648ms 
+pages=10000 settle=351 save=513 standing=145 freeze=19771 look=1290 stream=0 pause=21 held=20799 marked in 22.656231ms 
+pages=100 settle=673 save=380 standing=146 freeze=13089 look=1535 stream=0 pause=5 held=14316 marked in 16.719598ms 
+pages=1000 settle=738 save=335 standing=120 freeze=9119 look=1408 stream=0 pause=4 held=10327 marked in 12.267228ms 
+pages=10000 settle=521 save=444 standing=134 freeze=21870 look=1312 stream=0 pause=13 held=22988 marked in 24.91383ms 
+pages=100 settle=366 save=393 standing=120 freeze=15430 look=1443 stream=0 pause=4 held=16328 marked in 18.65444ms 
+pages=1000 settle=365 save=314 standing=113 freeze=12368 look=1203 stream=0 pause=5 held=13176 marked in 15.002318ms 
+pages=10000 settle=641 save=374 standing=121 freeze=22780 look=1351 stream=0 pause=4 held=23935 marked in 25.845957ms 
+pages=100 settle=563 save=821 standing=121 freeze=13932 look=1184 stream=0 pause=4 held=15458 marked in 17.230668ms 
+pages=1000 settle=628 save=391 standing=142 freeze=13448 look=1449 stream=0 pause=5 held=14631 marked in 16.867835ms 
+pages=10000 settle=535 save=357 standing=118 freeze=20580 look=1167 stream=0 pause=4 held=21606 marked in 23.545074ms 
+pages=100 settle=553 save=388 standing=137 freeze=15756 look=1369 stream=0 pause=4 held=16852 marked in 18.833065ms 
+pages=1000 settle=506 save=466 standing=139 freeze=13838 look=1345 stream=0 pause=4 held=14964 marked in 17.179446ms 
+pages=10000 settle=309 save=368 standing=128 freeze=20179 look=1639 stream=0 pause=4 held=20999 marked in 23.494843ms 
+ 16:00:01 up  2:10,  1 user,  load average: 0.65, 2.31, 6.67
+stolen: 0.0%; clean: yes
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=425 save=412 standing=144 freeze=12927 look=1276 stream=0 pause=5 held=13925 call=16125
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=344 save=298 standing=137 freeze=13552 look=1343 stream=0 pause=5 held=14353 call=16392
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=406 save=458 standing=117 freeze=21284 look=1237 stream=0 pause=4 held=22284 call=24123
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=340 save=831 standing=122 freeze=13510 look=1496 stream=0 pause=4 held=14820 call=16890
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=495 save=405 standing=121 freeze=14595 look=1384 stream=0 pause=4 held=15633 call=17924
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=905 save=407 standing=121 freeze=17981 look=1206 stream=0 pause=5 held=19429 call=21262
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=1043 save=284 standing=122 freeze=13811 look=1235 stream=0 pause=5 held=15277 call=17140
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=561 save=320 standing=123 freeze=14725 look=1334 stream=0 pause=4 held=15746 call=17757
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=330 save=370 standing=147 freeze=17762 look=1609 stream=0 pause=4 held=18628 call=21234
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=448 save=393 standing=139 freeze=9849 look=1266 stream=0 pause=4 held=10846 call=12767
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=395 save=538 standing=145 freeze=13174 look=1467 stream=0 pause=5 held=14271 call=16334
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=407 save=376 standing=140 freeze=21717 look=1220 stream=0 pause=4 held=22657 call=24459
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=354 save=346 standing=118 freeze=16403 look=1131 stream=0 pause=4 held=17240 call=19062
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=267 save=371 standing=113 freeze=13762 look=1411 stream=0 pause=4 held=14530 call=16682
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=559 save=344 standing=138 freeze=16124 look=1203 stream=0 pause=4 held=17181 call=19066
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=324 save=260 standing=112 freeze=13209 look=1407 stream=0 pause=4 held=13921 call=15970
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=321 save=379 standing=150 freeze=14615 look=1342 stream=0 pause=5 held=15484 call=17511
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=351 save=513 standing=145 freeze=19771 look=1290 stream=0 pause=21 held=20799 call=22656
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=673 save=380 standing=146 freeze=13089 look=1535 stream=0 pause=5 held=14316 call=16719
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=738 save=335 standing=120 freeze=9119 look=1408 stream=0 pause=4 held=10327 call=12267
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=521 save=444 standing=134 freeze=21870 look=1312 stream=0 pause=13 held=22988 call=24913
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=366 save=393 standing=120 freeze=15430 look=1443 stream=0 pause=4 held=16328 call=18654
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=365 save=314 standing=113 freeze=12368 look=1203 stream=0 pause=5 held=13176 call=15002
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=641 save=374 standing=121 freeze=22780 look=1351 stream=0 pause=4 held=23935 call=25845
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=563 save=821 standing=121 freeze=13932 look=1184 stream=0 pause=4 held=15458 call=17230
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=628 save=391 standing=142 freeze=13448 look=1449 stream=0 pause=5 held=14631 call=16867
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=535 save=357 standing=118 freeze=20580 look=1167 stream=0 pause=4 held=21606 call=23545
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=100 settle=553 save=388 standing=137 freeze=15756 look=1369 stream=0 pause=4 held=16852 call=18833
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=1000 settle=506 save=466 standing=139 freeze=13838 look=1345 stream=0 pause=4 held=14964 call=17179
+@ mark quiet=yes pinned=no kernel=7.0.0-1021-aws pages=10000 settle=309 save=368 standing=128 freeze=20179 look=1639 stream=0 pause=4 held=20999 call=23494
+ 16:00:04 up  2:10,  1 user,  load average: 0.60, 2.27, 6.64
+busy before: 2% of one processor
+pages=100 settle=460 save=231 standing=120 freeze=14089 look=926 stream=0 pause=4 held=14920 marked in 19.048983ms 
+pages=1000 settle=296 save=230 standing=111 freeze=11742 look=921 stream=0 pause=3 held=12401 marked in 17.040662ms 
+pages=10000 settle=311 save=217 standing=110 freeze=23317 look=898 stream=0 pause=4 held=23975 marked in 27.000226ms 
+pages=100 settle=302 save=234 standing=112 freeze=11627 look=957 stream=0 pause=4 held=12294 marked in 17.043659ms 
+pages=1000 settle=290 save=229 standing=111 freeze=13123 look=903 stream=1 pause=3 held=13771 marked in 18.041286ms 
+pages=10000 settle=286 save=242 standing=111 freeze=19958 look=909 stream=0 pause=4 held=20616 marked in 25.620988ms 
+pages=100 settle=289 save=232 standing=111 freeze=12423 look=966 stream=0 pause=3 held=13073 marked in 18.059215ms 
+pages=1000 settle=295 save=224 standing=110 freeze=12662 look=899 stream=0 pause=3 held=13311 marked in 18.058506ms 
+pages=10000 settle=290 save=230 standing=111 freeze=19929 look=918 stream=0 pause=3 held=20579 marked in 25.054206ms 
+ 16:01:20 up  2:12,  1 user,  load average: 0.94, 1.97, 6.19
+stolen: 0.0%; clean: yes
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=100 settle=460 save=231 standing=120 freeze=14089 look=926 stream=0 pause=4 held=14920 call=19048
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=1000 settle=296 save=230 standing=111 freeze=11742 look=921 stream=0 pause=3 held=12401 call=17040
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=10000 settle=311 save=217 standing=110 freeze=23317 look=898 stream=0 pause=4 held=23975 call=27000
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=100 settle=302 save=234 standing=112 freeze=11627 look=957 stream=0 pause=4 held=12294 call=17043
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=1000 settle=290 save=229 standing=111 freeze=13123 look=903 stream=1 pause=3 held=13771 call=18041
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=10000 settle=286 save=242 standing=111 freeze=19958 look=909 stream=0 pause=4 held=20616 call=25620
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=100 settle=289 save=232 standing=111 freeze=12423 look=966 stream=0 pause=3 held=13073 call=18059
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=1000 settle=295 save=224 standing=110 freeze=12662 look=899 stream=0 pause=3 held=13311 call=18058
+@ mark quiet=yes pinned=yes kernel=7.0.0-1021-aws pages=10000 settle=290 save=230 standing=111 freeze=19929 look=918 stream=0 pause=3 held=20579 call=25054
+freeze traced: 1138 lines

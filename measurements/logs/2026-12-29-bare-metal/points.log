@@ -1,0 +1,20 @@
+command: RUNS=5 SECONDS_EACH=30 ci/measure/checks points /home/ubuntu/last/measure-programs /home/ubuntu/last/measure-bundle/targets/valkey-planted
+date: 2026-12-29T16:05:18Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+@ check clean=yes check=fuzz/points mode=release result=PASS passed=1 failed=0
+    == the base point
+    == a campaign with the planted input among its seeds
+    crash saved: /tmp/tmp.gCLFJXmhUc/crash/crash-1 is point pnt_7483299d8d2d28aec75e, found at 0.1 s, saved in 0.3 s: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+    sum: time=20.0s machines=1 execs=900 execs/s=45.0 shared=348 edges=7714 crashes=1 hangs=0 exact=90/90
+    == opened, the first time
+    == opened, the second time
+    == the control: the same point with another input, which is to end well
+    PASS: no crash without the crash's input
+    == four machines from one point
+    sum: time=30.0s machines=1 execs=1650 execs/s=55.0 shared=480 edges=8456 crashes=0 hangs=0 exact=16/16
+    sum: time=30.0s machines=4 execs=7046 execs/s=234.9 shared=875 edges=9816 crashes=0 hangs=0 exact=68/68
+    == left: 0 machines, 0 points of this run;  170G free

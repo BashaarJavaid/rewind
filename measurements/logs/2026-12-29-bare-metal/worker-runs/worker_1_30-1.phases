@@ -1,0 +1,5 @@
+       us      mean    median       p99      most
+      run     13472     10341    137777    160648
+   rewind      5803      5080     25721     34114
+     held      5094      4380     24451     32681
+oracle: 1/1 exact, one rewind in 1000 looked at

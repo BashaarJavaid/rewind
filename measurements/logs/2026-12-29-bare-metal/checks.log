@@ -1,0 +1,98 @@
+command: RUNS=5 ci/measure/checks parts
+date: 2026-12-29T16:02:38Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+@ check clean=yes check=fuzz/bin/check mode=release result=PASS passed=5 failed=0
+    PASS ends
+        oracle: 100/100 exact, one rewind in 1 looked at
+    PASS refused
+        oracle: 0/1 exact, one rewind in 1 looked at
+    PASS control-memory
+        oracle: 0/1 exact, one rewind in 5 looked at
+    PASS control-cpu
+        oracle: 0/1 exact, one rewind in 5 looked at
+    PASS control-tsc
+        oracle: 0/1 exact, one rewind in 5 looked at
+@ check clean=yes check=harness/amb mode=release result=FAIL passed=6 failed=1
+        search: nodes=171 time=12.83s nodes/s=13.3 rewinds=140 exact=140/140 replayed=605 way=6 mean: pages=638 rewind=79.06ms first-step=6.93ms later-step=1.23ms
+        put back to the first guess at the end: exact
+    PASS  queens 6
+        search: nodes=1 time=0.02s nodes/s=44.6 rewinds=0 exact=0/0 replayed=0 way=1 mean: pages=0 rewind=0.00ms first-step=22.36ms later-step=0.00ms
+        put back to the first guess at the end: exact
+    PASS  queens 6 litter
+        search: nodes=18 time=1.07s nodes/s=16.9 rewinds=12 exact=12/12 replayed=24 way=0 mean: pages=561 rewind=78.74ms first-step=7.21ms later-step=0.97ms
+        put back to the first guess at the end: exact
+    PASS  queens 3
+        search: nodes=39 time=2.00s nodes/s=19.5 rewinds=26 exact=26/26 replayed=66 way=0 mean: pages=63 rewind=75.93ms first-step=0.44ms later-step=0.14ms
+        put back to the first guess at the end: exact
+    PASS  odd hopeless
+        search: nodes=64 time=0.01s nodes/s=7905.6 rewinds=0 exact=0/0 replayed=0 way=64 mean: pages=0 rewind=0.00ms first-step=1.36ms later-step=0.10ms
+        put back to the first guess at the end: exact
+    PASS  odd deep
+        search: nodes=3 time=0.08s nodes/s=38.7 rewinds=1 exact=1/1 replayed=1 way=2 mean: pages=81 rewind=75.46ms first-step=0.94ms later-step=0.08ms
+        put back to the first guess at the end: exact
+    PASS  odd strange
+        search: nodes=44 time=0.11s nodes/s=416.0 rewinds=1 exact=1/1 replayed=18 way=43 mean: pages=65 rewind=76.35ms first-step=0.63ms later-step=0.47ms
+        put back to the first guess at the end: exact
+    FAIL  odd turncoat: without: the program is not the same each time: it fails where it made guess
+    search: nodes=44 time=0.11s nodes/s=416.0 rewinds=1 exact=1/1 replayed=18 way=43 mean: pages=65 rewind=76.35ms first-step=0.63ms later-step=0.47ms
+    put back to the first guess at the end: exact
+    1 failed
+    search: nodes=44 time=0.11s nodes/s=416.0 rewinds=1 exact=1/1 replayed=18 way=43 mean: pages=65 rewind=76.35ms first-step=0.63ms later-step=0.47ms
+    the program printed 1 lines
+      odd: over
+    put back to the first guess at the end: exact
+FAIL  odd turncoat: without: the program is not the same each time: it fails where it made guess
+[2m2026-12-29T16:04:11.205352Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp1XyLKp/vmm.sock
+[2m2026-12-29T16:04:11.245744Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m242
+[2m2026-12-29T16:04:11.262745Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16482 [3msteps_us[0m[2m=[0m"vm=1335 memory=1759 disks=66 nets=0 devices=47 processors=520 set=12672 started=76 told=0"
+[2m2026-12-29T16:04:11.262781Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m16596 [3mpaused[0m[2m=[0mfalse
+search: nodes=44 time=0.11s nodes/s=416.0 rewinds=1 exact=1/1 replayed=18 way=43 mean: pages=65 rewind=76.35ms first-step=0.63ms later-step=0.47ms
+the program printed 1 lines
+  odd: over
+put back to the first guess at the end: exact
+[2m2026-12-29T16:04:12.868434Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+1 failed
+@ check clean=yes check=fuzz/bin/check mode=copy-back result=PASS passed=7 failed=0
+    PASS ends
+        oracle: 100/100 exact, one rewind in 1 looked at
+    PASS refused
+        oracle: 0/1 exact, one rewind in 1 looked at
+    PASS control-memory
+        oracle: 0/1 exact, one rewind in 5 looked at
+    PASS control-cpu
+        oracle: 0/1 exact, one rewind in 5 looked at
+    PASS control-tsc
+        oracle: 0/1 exact, one rewind in 5 looked at
+    PASS control-kept
+        oracle: 0/1 exact, one rewind in 20 looked at
+    PASS control-stale
+        oracle: 0/1 exact, one rewind in 20 looked at
+@ check clean=yes check=harness/amb mode=copy-back result=PASS passed=7 failed=0
+        search: nodes=171 time=11.63s nodes/s=14.7 rewinds=140 exact=140/140 replayed=605 way=6 mean: pages=507 rewind=77.13ms first-step=1.75ms later-step=0.92ms
+        put back to the first guess at the end: exact
+    PASS  queens 6
+        search: nodes=1 time=0.02s nodes/s=46.6 rewinds=0 exact=0/0 replayed=0 way=1 mean: pages=0 rewind=0.00ms first-step=21.28ms later-step=0.00ms
+        put back to the first guess at the end: exact
+    PASS  queens 6 litter
+        search: nodes=18 time=1.02s nodes/s=17.7 rewinds=12 exact=12/12 replayed=24 way=0 mean: pages=469 rewind=78.48ms first-step=3.77ms later-step=0.86ms
+        put back to the first guess at the end: exact
+    PASS  queens 3
+        search: nodes=39 time=1.99s nodes/s=19.6 rewinds=26 exact=26/26 replayed=66 way=0 mean: pages=29 rewind=75.94ms first-step=0.28ms later-step=0.11ms
+        put back to the first guess at the end: exact
+    PASS  odd hopeless
+        search: nodes=64 time=0.01s nodes/s=7969.2 rewinds=0 exact=0/0 replayed=0 way=64 mean: pages=0 rewind=0.00ms first-step=1.17ms later-step=0.10ms
+        put back to the first guess at the end: exact
+    PASS  odd deep
+        search: nodes=3 time=0.08s nodes/s=37.8 rewinds=1 exact=1/1 replayed=1 way=2 mean: pages=51 rewind=77.99ms first-step=0.64ms later-step=0.07ms
+        put back to the first guess at the end: exact
+    PASS  odd strange
+        search: nodes=17 time=0.08s nodes/s=205.4 rewinds=1 exact=1/1 replayed=15 way=16 mean: pages=80 rewind=76.83ms first-step=0.97ms later-step=0.12ms
+        put back to the first guess at the end: exact
+    PASS  odd turncoat
+    0 failed
+@ check clean=yes check=view/run mode=release result=PASS passed=1 failed=0
+    PASS

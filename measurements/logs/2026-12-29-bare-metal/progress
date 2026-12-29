@@ -1,0 +1,48 @@
+2026-12-29T13:51:48Z to do, of a limit of 155 from 13:51:48: 154 minutes with host 1, virtax 1, tools 1, modules 1, build 3, disk 1, gate 1, exact 21, fair 48, worker 20, pair 11, series 11, rewind 9, mark-steps 3, public 1, checks 4, points 3, fuzzing 12, tlb 2; no time for oracle view module blind-module feedback-valkey long-pair
+2026-12-29T13:51:48Z host: begins (host)
+2026-12-29T13:51:48Z host: done in 0 minutes
+2026-12-29T13:51:48Z virtax: begins (install)
+2026-12-29T13:53:10Z virtax: done in 1 minutes
+2026-12-29T13:53:10Z tools: begins (tools)
+2026-12-29T13:54:22Z tools: done in 1 minutes
+2026-12-29T13:54:22Z modules: begins (./setup --go-modules)
+2026-12-29T13:54:23Z modules: done in 0 minutes
+2026-12-29T13:54:23Z build: begins (ci/measure/build tools)
+2026-12-29T13:57:35Z build: done in 3 minutes
+2026-12-29T13:57:35Z disk: begins (disk)
+2026-12-29T13:57:37Z disk: done in 0 minutes
+2026-12-29T13:57:37Z gate: begins (ci/measure/gate)
+2026-12-29T13:58:20Z gate: done in 1 minutes
+2026-12-29T13:58:20Z exact: begins ({ ci/measure/build programs /home/ubuntu/last/measure-programs; ci/measure/mark-steps build; } >/home/ubuntu/last/measure-logs/programs.out 2>&1 & MACHINES=20 REWINDS=1000 ci/measure/exact release copy-back controls; code=$?; wait; PROGRAMS=/home/ubuntu/last/measure-programs ci/measure/exact storage && exit $code)
+2026-12-29T14:18:44Z exact: done in 20 minutes
+2026-12-29T14:18:44Z fair: begins (RUNS=3 MACHINES=1,4 ci/measure/fair block /home/ubuntu/last/measure-bundle/targets/valkey /home/ubuntu/last/measure-bundle/targets/valkey-stock targets/valkey/seeds /home/ubuntu/last/measure-logs/fair-runs)
+2026-12-29T15:07:23Z fair: done in 49 minutes
+2026-12-29T15:07:23Z worker: begins (RUNS=3 MACHINES=1,4 ci/measure/public with /home/ubuntu/last/measure-programs ci/measure/fair worker /home/ubuntu/last/measure-bundle/targets/valkey-stock targets/valkey/seeds /home/ubuntu/last/measure-logs/worker-runs)
+2026-12-29T15:26:30Z worker: done in 19 minutes
+2026-12-29T15:26:30Z pair: begins (ci/measure/fair pair /home/ubuntu/last/measure-bundle/targets/valkey /home/ubuntu/last/measure-bundle/targets/valkey-stock targets/valkey/seeds /home/ubuntu/last/measure-logs/pair-runs /home/ubuntu/last/measure-logs/fair.log)
+2026-12-29T15:37:10Z pair: done in 11 minutes
+2026-12-29T15:37:10Z series: begins (RUNS=1 ci/measure/fair series /home/ubuntu/last/measure-bundle/targets/valkey-stock targets/valkey/seeds /home/ubuntu/last/measure-logs/series-runs)
+2026-12-29T15:47:06Z series: done in 10 minutes
+2026-12-29T15:47:06Z rewind: begins (ci/measure/rewind)
+2026-12-29T15:56:01Z rewind: done in 9 minutes
+2026-12-29T15:56:01Z mark-steps: begins (ci/measure/mark-steps run)
+2026-12-29T16:01:32Z mark-steps: done in 6 minutes
+2026-12-29T16:01:32Z public: begins (ci/measure/public /home/ubuntu/last/measure-programs)
+2026-12-29T16:02:38Z public: done in 1 minutes
+2026-12-29T16:02:38Z checks: begins (ci/measure/checks parts)
+2026-12-29T16:05:18Z checks: FAILED with 1 after 3 minutes:     PASS
+2026-12-29T16:05:18Z points: begins (SECONDS_EACH=30 ci/measure/checks points /home/ubuntu/last/measure-programs /home/ubuntu/last/measure-bundle/targets/valkey-planted)
+2026-12-29T16:07:44Z points: done in 2 minutes
+2026-12-29T16:07:44Z fuzzing: begins (fuzzing 64 600)
+2026-12-29T16:18:00Z fuzzing: done in 10 minutes
+2026-12-29T16:18:00Z oracle: begins (ci/measure/oracle)
+2026-12-29T16:21:33Z oracle: done in 4 minutes
+2026-12-29T16:21:33Z tlb: begins (ci/measure/tlb 2000)
+2026-12-29T16:23:05Z tlb: done in 2 minutes
+2026-12-29T16:23:05Z view: begins (ci/measure/view 50)
+2026-12-29T16:25:28Z view: done in 2 minutes
+2026-12-29T16:25:28Z module: left out, 153 minutes are gone
+2026-12-29T16:25:28Z blind-module: left out, 153 minutes are gone
+2026-12-29T16:25:28Z feedback-valkey: left out, 153 minutes are gone
+2026-12-29T16:25:28Z long-pair: left out, 153 minutes are gone
+2026-12-29T16:25:28Z finished after 153 minutes; not done: checks module blind-module feedback-valkey long-pair 

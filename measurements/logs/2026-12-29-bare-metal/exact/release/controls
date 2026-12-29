@@ -1,0 +1,15 @@
+without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+without cpu: 0/1 exact;MISMATCH in cpu: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;
+without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+without tlb: MISMATCH in tlb: flushed 0 times in the last 100 rewinds;
+every control was told

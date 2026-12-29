@@ -1,0 +1,129 @@
+1: total: time=30.0s execs=947 execs/s=32 corpus=10 edges=7794 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=1068 execs/s=36 corpus=10 edges=8035 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=1006 execs/s=34 corpus=10 edges=7961 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=980 execs/s=33 corpus=10 edges=8058 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+5: total: time=30.0s execs=923 execs/s=31 corpus=10 edges=7947 crashes=0 hangs=0
+5: oracle: 0/0 exact, one rewind in 1000 looked at
+6: total: time=30.0s execs=1053 execs/s=35 corpus=10 edges=8008 crashes=0 hangs=0
+6: oracle: 1/1 exact, one rewind in 1000 looked at
+7: total: time=30.0s execs=1029 execs/s=34 corpus=10 edges=7871 crashes=0 hangs=0
+7: oracle: 1/1 exact, one rewind in 1000 looked at
+8: total: time=30.4s execs=1309 execs/s=43 corpus=10 edges=8197 crashes=0 hangs=0
+8: oracle: 1/1 exact, one rewind in 1000 looked at
+9: total: time=30.0s execs=985 execs/s=33 corpus=10 edges=7973 crashes=0 hangs=0
+9: oracle: 0/0 exact, one rewind in 1000 looked at
+10: total: time=30.4s execs=1313 execs/s=43 corpus=10 edges=8218 crashes=0 hangs=0
+10: oracle: 1/1 exact, one rewind in 1000 looked at
+11: total: time=30.0s execs=997 execs/s=33 corpus=10 edges=7784 crashes=0 hangs=0
+11: oracle: 0/0 exact, one rewind in 1000 looked at
+12: total: time=30.0s execs=1014 execs/s=34 corpus=10 edges=8009 crashes=0 hangs=0
+12: oracle: 1/1 exact, one rewind in 1000 looked at
+13: total: time=30.0s execs=1063 execs/s=35 corpus=10 edges=8219 crashes=0 hangs=0
+13: oracle: 1/1 exact, one rewind in 1000 looked at
+14: total: time=30.0s execs=1006 execs/s=34 corpus=10 edges=8109 crashes=0 hangs=0
+14: oracle: 1/1 exact, one rewind in 1000 looked at
+15: total: time=30.5s execs=974 execs/s=32 corpus=10 edges=7942 crashes=0 hangs=0
+15: oracle: 0/0 exact, one rewind in 1000 looked at
+16: total: time=30.0s execs=1002 execs/s=33 corpus=10 edges=7882 crashes=0 hangs=0
+16: oracle: 1/1 exact, one rewind in 1000 looked at
+17: total: time=30.0s execs=1015 execs/s=34 corpus=10 edges=8209 crashes=0 hangs=0
+17: oracle: 1/1 exact, one rewind in 1000 looked at
+18: total: time=30.0s execs=1025 execs/s=34 corpus=10 edges=8146 crashes=0 hangs=0
+18: oracle: 1/1 exact, one rewind in 1000 looked at
+19: total: time=30.0s execs=989 execs/s=33 corpus=10 edges=7955 crashes=0 hangs=0
+19: oracle: 0/0 exact, one rewind in 1000 looked at
+20: total: time=30.0s execs=1032 execs/s=34 corpus=10 edges=8081 crashes=0 hangs=0
+20: oracle: 1/1 exact, one rewind in 1000 looked at
+21: total: time=30.0s execs=1018 execs/s=34 corpus=10 edges=7991 crashes=0 hangs=0
+21: oracle: 1/1 exact, one rewind in 1000 looked at
+22: total: time=30.0s execs=1045 execs/s=35 corpus=10 edges=8007 crashes=0 hangs=0
+22: oracle: 1/1 exact, one rewind in 1000 looked at
+23: total: time=30.1s execs=979 execs/s=33 corpus=10 edges=8144 crashes=0 hangs=0
+23: oracle: 0/0 exact, one rewind in 1000 looked at
+24: total: time=30.0s execs=1014 execs/s=34 corpus=10 edges=7893 crashes=0 hangs=0
+24: oracle: 1/1 exact, one rewind in 1000 looked at
+25: total: time=30.5s execs=1015 execs/s=33 corpus=10 edges=7982 crashes=0 hangs=0
+25: oracle: 1/1 exact, one rewind in 1000 looked at
+26: total: time=30.0s execs=981 execs/s=33 corpus=10 edges=8008 crashes=0 hangs=0
+26: oracle: 0/0 exact, one rewind in 1000 looked at
+27: total: time=30.0s execs=1007 execs/s=34 corpus=10 edges=8057 crashes=0 hangs=0
+27: oracle: 1/1 exact, one rewind in 1000 looked at
+28: total: time=30.1s execs=1132 execs/s=38 corpus=10 edges=8388 crashes=0 hangs=0
+28: oracle: 1/1 exact, one rewind in 1000 looked at
+29: total: time=30.4s execs=1171 execs/s=38 corpus=10 edges=8187 crashes=0 hangs=0
+29: oracle: 1/1 exact, one rewind in 1000 looked at
+30: total: time=30.0s execs=1012 execs/s=34 corpus=10 edges=8067 crashes=0 hangs=0
+30: oracle: 1/1 exact, one rewind in 1000 looked at
+31: total: time=30.0s execs=1012 execs/s=34 corpus=10 edges=7932 crashes=0 hangs=0
+31: oracle: 1/1 exact, one rewind in 1000 looked at
+32: total: time=30.0s execs=1083 execs/s=36 corpus=10 edges=8029 crashes=0 hangs=0
+32: oracle: 1/1 exact, one rewind in 1000 looked at
+33: total: time=30.0s execs=1055 execs/s=35 corpus=10 edges=8132 crashes=0 hangs=0
+33: oracle: 1/1 exact, one rewind in 1000 looked at
+34: total: time=30.5s execs=1017 execs/s=33 corpus=10 edges=8145 crashes=0 hangs=0
+34: oracle: 1/1 exact, one rewind in 1000 looked at
+35: total: time=30.4s execs=1081 execs/s=36 corpus=10 edges=8210 crashes=0 hangs=0
+35: oracle: 1/1 exact, one rewind in 1000 looked at
+36: total: time=30.0s execs=1117 execs/s=37 corpus=10 edges=8411 crashes=0 hangs=0
+36: oracle: 1/1 exact, one rewind in 1000 looked at
+37: total: time=30.3s execs=944 execs/s=31 corpus=10 edges=7724 crashes=0 hangs=0
+37: oracle: 0/0 exact, one rewind in 1000 looked at
+38: total: time=30.0s execs=1107 execs/s=37 corpus=10 edges=8060 crashes=0 hangs=0
+38: oracle: 1/1 exact, one rewind in 1000 looked at
+39: total: time=30.0s execs=1158 execs/s=39 corpus=10 edges=8165 crashes=0 hangs=0
+39: oracle: 1/1 exact, one rewind in 1000 looked at
+40: total: time=30.0s execs=1030 execs/s=34 corpus=10 edges=8099 crashes=0 hangs=0
+40: oracle: 1/1 exact, one rewind in 1000 looked at
+41: total: time=30.5s execs=1007 execs/s=33 corpus=10 edges=8183 crashes=0 hangs=0
+41: oracle: 1/1 exact, one rewind in 1000 looked at
+42: total: time=30.0s execs=1004 execs/s=33 corpus=10 edges=8108 crashes=0 hangs=0
+42: oracle: 1/1 exact, one rewind in 1000 looked at
+43: total: time=30.0s execs=945 execs/s=31 corpus=10 edges=8013 crashes=0 hangs=0
+43: oracle: 0/0 exact, one rewind in 1000 looked at
+44: total: time=30.0s execs=965 execs/s=32 corpus=10 edges=7885 crashes=0 hangs=0
+44: oracle: 0/0 exact, one rewind in 1000 looked at
+45: total: time=30.0s execs=1043 execs/s=35 corpus=10 edges=8343 crashes=0 hangs=0
+45: oracle: 1/1 exact, one rewind in 1000 looked at
+46: total: time=30.0s execs=975 execs/s=32 corpus=10 edges=7970 crashes=0 hangs=0
+46: oracle: 0/0 exact, one rewind in 1000 looked at
+47: total: time=30.4s execs=933 execs/s=31 corpus=10 edges=7930 crashes=0 hangs=0
+47: oracle: 0/0 exact, one rewind in 1000 looked at
+48: total: time=30.0s execs=1185 execs/s=39 corpus=10 edges=8293 crashes=0 hangs=0
+48: oracle: 1/1 exact, one rewind in 1000 looked at
+49: total: time=30.0s execs=1013 execs/s=34 corpus=10 edges=8126 crashes=0 hangs=0
+49: oracle: 1/1 exact, one rewind in 1000 looked at
+50: total: time=30.5s execs=989 execs/s=32 corpus=10 edges=8090 crashes=0 hangs=0
+50: oracle: 0/0 exact, one rewind in 1000 looked at
+51: total: time=30.0s execs=1049 execs/s=35 corpus=10 edges=8025 crashes=0 hangs=0
+51: oracle: 1/1 exact, one rewind in 1000 looked at
+52: total: time=30.5s execs=1028 execs/s=34 corpus=10 edges=8380 crashes=0 hangs=0
+52: oracle: 1/1 exact, one rewind in 1000 looked at
+53: total: time=30.0s execs=1145 execs/s=38 corpus=10 edges=8387 crashes=0 hangs=0
+53: oracle: 1/1 exact, one rewind in 1000 looked at
+54: total: time=30.4s execs=1045 execs/s=34 corpus=10 edges=7937 crashes=0 hangs=0
+54: oracle: 1/1 exact, one rewind in 1000 looked at
+55: total: time=30.0s execs=1112 execs/s=37 corpus=10 edges=8424 crashes=0 hangs=0
+55: oracle: 1/1 exact, one rewind in 1000 looked at
+56: total: time=30.5s execs=1189 execs/s=39 corpus=10 edges=8317 crashes=0 hangs=0
+56: oracle: 1/1 exact, one rewind in 1000 looked at
+57: total: time=30.0s execs=1062 execs/s=35 corpus=10 edges=8206 crashes=0 hangs=0
+57: oracle: 1/1 exact, one rewind in 1000 looked at
+58: total: time=30.0s execs=1004 execs/s=33 corpus=10 edges=8150 crashes=0 hangs=0
+58: oracle: 1/1 exact, one rewind in 1000 looked at
+59: total: time=30.0s execs=1110 execs/s=37 corpus=10 edges=7870 crashes=0 hangs=0
+59: oracle: 1/1 exact, one rewind in 1000 looked at
+60: total: time=30.0s execs=1004 execs/s=33 corpus=10 edges=8073 crashes=0 hangs=0
+60: oracle: 1/1 exact, one rewind in 1000 looked at
+61: total: time=30.0s execs=992 execs/s=33 corpus=10 edges=7939 crashes=0 hangs=0
+61: oracle: 0/0 exact, one rewind in 1000 looked at
+62: total: time=30.4s execs=1002 execs/s=33 corpus=10 edges=8005 crashes=0 hangs=0
+62: oracle: 1/1 exact, one rewind in 1000 looked at
+63: total: time=30.1s execs=1044 execs/s=35 corpus=10 edges=8112 crashes=0 hangs=0
+63: oracle: 1/1 exact, one rewind in 1000 looked at
+64: total: time=30.0s execs=1037 execs/s=35 corpus=10 edges=8193 crashes=0 hangs=0
+64: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=64 execs=66590 execs/s=2211.6 crashes=0 hangs=0 exact=48/48

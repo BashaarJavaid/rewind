@@ -1,0 +1,120 @@
+command: RUNS=5 SECONDS_EACH=30 ci/measure/public with /home/ubuntu/last/measure-programs fuzz/points/scenario /home/ubuntu/last/measure-bundle/targets/valkey-planted crash fan
+date: 2026-12-29T16:05:18Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+a5811514d106b4ff94bf27db32140b7b6c4d5b7b00065f462cf50d4acc2f6bac  /home/ubuntu/last/measure-programs/virtax-control
+2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9  /home/ubuntu/last/measure-programs/virtax-vmm
+d3ba77e939e1c59af442f84fbef08d6496ce4db73f0649987dc7952bcd87516a  /home/ubuntu/last/measure-programs/virtax-worker
+66d0d5cba201ab62e2ef7102ee51cb7cecf8591276afbab5a539f673ac1459bf  /home/ubuntu/last/measure-programs/vx
+b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32  /usr/local/lib/virtax-stock/virtax-control
+c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27  /usr/local/lib/virtax-stock/virtax-vmm
+009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff  /usr/local/lib/virtax-stock/virtax-worker
+setup-host: /usr/local/bin/virtax-vmm is now 2d2694a6f26436afb0339e1dc7fd6ec906aa120a59c842d671e8b8885363d4e9 from /home/ubuntu/last/measure-programs/virtax-vmm
+setup-host: done
+== the base point
+machine mch_8b1c25dfb7022b7e78d1 "fuzz: source": 0 nets, egress none
+READY; the harness's block is at guest-physical 0x3800000
+base point: pnt_ab4dd7ee35baa923aebc
+== a campaign with the planted input among its seeds
+machine mch_0c253c859ce39d3deea2 "fuzz: rewinds": 0 nets, egress none
+machine mch_be723bf8d0f73fcc2ced "fuzz: saves a crash": 0 nets, egress none
+crash saved: /tmp/tmp.gCLFJXmhUc/crash/crash-1 is point pnt_7483299d8d2d28aec75e, found at 0.1 s, saved in 0.3 s: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+sum: time=20.0s machines=1 execs=900 execs/s=45.0 shared=348 edges=7714 crashes=1 hangs=0 exact=90/90
+== opened, the first time
+│ Waiting for the disk dsk_486ed8d5244e5d2b7bf8…
+│ Creating machine mch_660af8e24231cc952e8a
+machine mch_660af8e24231cc952e8a from pnt_7483299d8d2d28aec75e: 0 nets, egress none
+attached to process 8, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x16
+the input, 75 bytes: \xfcIXGROUP DELCONSUMER stream group consumer0\r\n
+  XPENDING stream group - + 10\r\n
+  
+
+stopped at the crash: SIGABRT
+ERROR: AddressSanitizer: heap-use-after-free on address 0x7c0693947040 at pc 0x56501dcc7431 bp 0x7fff5921c370 sp 0x7fff5921c368
+READ of size 8 at 0x7c0693947040 thread T0
+  #0 xpendingCommand+0x1720
+  #1 call+0x4fb
+  #2 processCommand+0x2345
+  #3 processCommandAndResetClient+0xa5
+  #4 processInputBuffer+0x9a4
+  #5 readQueryFromClient+0x268
+  #6 connSocketEventHandler+0x434
+  #7 aeProcessEvents+0x4ca
+  #8 aeMain+0x4c
+  #9 valkey_main+0x1817
+  #10 _RNvCs9SuQlu8mt3e_6valkey4main+0xc4
+saved as: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the target is held here: bt, regs, x ADDRESS [BYTES], c to let it end, q
+> the harness says: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the same crash
+│ Stopping machine mch_660af8e24231cc952e8a
+== opened, the second time
+│ Waiting for the disk dsk_c9fe2dff2a721b073f7e…
+│ Creating machine mch_46fcb4d26e3b0db5b2a3
+machine mch_46fcb4d26e3b0db5b2a3 from pnt_7483299d8d2d28aec75e: 0 nets, egress none
+attached to process 8, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x16
+the input, 75 bytes: \xfcIXGROUP DELCONSUMER stream group consumer0\r\n
+  XPENDING stream group - + 10\r\n
+  
+
+stopped at the crash: SIGABRT
+ERROR: AddressSanitizer: heap-use-after-free on address 0x7c0693947040 at pc 0x56501dcc7431 bp 0x7fff5921c370 sp 0x7fff5921c368
+READ of size 8 at 0x7c0693947040 thread T0
+  #0 xpendingCommand+0x1720
+  #1 call+0x4fb
+  #2 processCommand+0x2345
+  #3 processCommandAndResetClient+0xa5
+  #4 processInputBuffer+0x9a4
+  #5 readQueryFromClient+0x268
+  #6 connSocketEventHandler+0x434
+  #7 aeProcessEvents+0x4ca
+  #8 aeMain+0x4c
+  #9 valkey_main+0x1817
+  #10 _RNvCs9SuQlu8mt3e_6valkey4main+0xc4
+saved as: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the target is held here: bt, regs, x ADDRESS [BYTES], c to let it end, q
+> the harness says: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the same crash
+│ Stopping machine mch_46fcb4d26e3b0db5b2a3
+== the control: the same point with another input, which is to end well
+│ Waiting for the disk dsk_6b01c77a3dc7389b4d14…
+│ Creating machine mch_f932ed20da34a8362722
+attached to process 8, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x16
+the input, 258 bytes: \xfcdXAUTOCLAIM stream group consumer2 0 0 COUNT 5\r\n
+  XPENDING stream group - + 10\r\n
+  XTRIM stream MAXLEN 3\r\n
+  \xfc\x9aXREADGROUP GROUP group consumer1 STREAMS stream 0\r\n
+  XACK stream group 5-1\r\n
+  XCLAIM stream-long group consumer1 0 9-1 JUSTID\r\n
+  XINFO STREAM stream-long FULL\r\n
+  
+no crash in 30s
+│ Stopping machine mch_f932ed20da34a8362722
+PASS: no crash without the crash's input
+== four machines from one point
+load: 2.54 3.12 5.54; stolen ticks so far: 0
+one machine, to compare:
+machine mch_1c58fe61a1a220c4f8b7 "fuzz: rewinds": 0 nets, egress none
+sum: time=30.0s machines=1 execs=1650 execs/s=55.0 shared=480 edges=8456 crashes=0 hangs=0 exact=16/16
+load: 2.03 2.93 5.39; stolen ticks so far: 0
+what the cluster says of each, meanwhile:
+mch_d1a588e4bc1870f0b2da running, devices: block boot
+mch_627b8f07ff83510a7ac1 running, devices: block boot
+mch_b4f686b02eeff330fc4c running, devices: block boot
+mch_d6ba9e5e18e6ab63cd1f running, devices: block boot
+time=15.0s machines=4 execs=4075 execs/s=364.8 shared=730 edges=9365 crashes=0 hangs=0
+time=30.0s machines=4 execs=7043 execs/s=116.9 shared=875 edges=9816 crashes=0 hangs=0
+machine mch_d1a588e4bc1870f0b2da "fuzz: rewinds": 0 nets, egress none
+machine mch_d6ba9e5e18e6ab63cd1f "fuzz: rewinds": 0 nets, egress none
+machine mch_627b8f07ff83510a7ac1 "fuzz: rewinds": 0 nets, egress none
+machine mch_b4f686b02eeff330fc4c "fuzz: rewinds": 0 nets, egress none
+sum: time=30.0s machines=4 execs=7046 execs/s=234.9 shared=875 edges=9816 crashes=0 hangs=0 exact=68/68
+load: 3.43 3.20 5.40; stolen ticks so far: 0
+== left: 0 machines, 0 points of this run;  170G free
+setup-host: /usr/local/bin/virtax-vmm is now c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27 from /usr/local/lib/virtax-stock/virtax-vmm
+setup-host: done
+worker, VMM and control node: v0.1.21's own, by their sha256
+No machines.

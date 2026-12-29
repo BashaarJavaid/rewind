@@ -13,6 +13,8 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 
 To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all NAME BUNDLE LOGS`, with a patched checkout in `work/NAME`; one table: the command under it, in the checkout, under `ci/on-host.sh --exclusive`. Then `ci/measure/report MEASUREMENTS.md metal=LOGS`.
 
+The logs of the second session on bare metal are in [`measurements/logs/2026-12-29-bare-metal`](measurements/logs/2026-12-29-bare-metal/): with that folder for LOGS, the same command gives its tables again. The logs of the other hosts and of the first session are not published.
+
 ## 1. Is a rewind exact?
 
 "Exact" means that five SHA-256s (memory, processor, TSC, interrupt chips and clock, devices) are the same after the rewind as at the mark. The suites `refusals`, `torn` and `after copy-back` pass or fail as a whole; `controls` passes when each of its 14 broken rewinds is told: 13 by the oracle, in the class of state that was left out, and `tlb` by the flush counter that KVM keeps, as no hash sees a TLB. In the second session on bare metal `refusals` had 25 refusals, in all other AMD tables 22. New there are `flush` (with copy-back and the machine on one processor of the host, KVM has to count a flush for each rewind) and `a disk of the storage server`: through `vx machine rewind`, a rewind went ahead after no request to the disk and was refused after 1, 65,535, 65,536, 65,537 and 131,072. Earlier on that day the same suites passed in two shorter rehearsals on a nested AMD host with 8 processors, with loops of 100 rewinds, at commit bdcdcb9; they are in no table.

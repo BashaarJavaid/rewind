@@ -1,0 +1,9 @@
+1: total: time=30.0s execs=4705 execs/s=157 corpus=10 edges=9417 crashes=0 hangs=0
+1: oracle: 4/4 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=4201 execs/s=140 corpus=10 edges=9225 crashes=0 hangs=0
+2: oracle: 4/4 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=5462 execs/s=182 corpus=10 edges=9555 crashes=0 hangs=0
+3: oracle: 5/5 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=5312 execs/s=177 corpus=10 edges=9426 crashes=0 hangs=0
+4: oracle: 5/5 exact, one rewind in 1000 looked at
+sum: machines=4 execs=19680 execs/s=656.0 crashes=0 hangs=0 exact=18/18

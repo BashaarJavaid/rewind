@@ -101,6 +101,7 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-29 (UTC), with p
 - **The ratio grows with the length of a run,** as stock slows down within one: through the worker, one machine has 1.9 times over 30 s, 2.6 over 120 s (three runs a side each) and 3.3 over 300 s (one a side, with 3 failed inputs in stock's). At 120 and 300 s no other setting of stock was tried. <!-- number: MEASUREMENTS.md §3 metal fair, through the worker, 1 -->
 - **With coverage steering, copy-back gains less:** 68.9 inputs a second on one Valkey machine against 52.0 with release, 1.3 times as many (bare metal, 2026-12-28). <!-- number: MEASUREMENTS.md §3 bare feedback, valkey, 1 machine -->
 - **A real target takes longer.** On Valkey the steps of a rewind add up to 1,370 us with copy-back and 2,462 us with release (bare metal, 2026-12-28). <!-- number: MEASUREMENTS.md §3 bare phases, valkey, the rewind, sum of the medians --> [More](docs/DETAILS.md#reading-the-numbers).
+- **The logs behind this table** are in [`measurements/logs/2026-12-29-bare-metal`](measurements/logs/2026-12-29-bare-metal/), with the command that makes the tables from them.
 
 ## What it unlocks
 

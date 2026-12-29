@@ -1,0 +1,862 @@
+command: RUNS=5 ci/measure/rewind
+date: 2026-12-29T15:47:06Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+== round 1: release, 100 pages, 2000 rewinds
+ 15:47:09 up  1:57,  1 user,  load average: 26.86, 20.67, 14.27
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:47:10.381978Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpbHwFQv/vmm.sock
+[2m2026-12-29T15:47:10.422095Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m276
+[2m2026-12-29T15:47:10.525583Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:47:10.544608Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15192 [3msteps_us[0m[2m=[0m"vm=2104 memory=1841 disks=98 nets=0 devices=62 processors=186 set=10797 started=95 told=0"
+[2m2026-12-29T15:47:10.544660Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122196 [3mpaused[0m[2m=[0mfalse
+marked in 15.188579ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 7.143154761s
+       us   median      p99      max
+    pause       19       25      753
+  release      495      608      717
+  devices      272      697     1062
+      cpu       22       32       51
+   resume      138      173      525
+    total      958     1416     1768
+     call     1080     1556     1927
+      run     2462     2571     3016
+  (pages)      166      166      168
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:47:24.099412Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:47:24 up  1:58,  1 user,  load average: 21.07, 19.69, 14.05
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=100 rewinds=2000 pause=19 pause_p99=25 release=495 release_p99=608 devices=272 devices_p99=697 cpu=22 cpu_p99=32 resume=138 resume_p99=173 total=958 total_p99=1416 call=1080 call_p99=1556 run=2462 run_p99=2571 pages=166 pages_p99=166 
+== round 1: copy-back, 100 pages, 2000 rewinds
+ 15:47:27 up  1:58,  1 user,  load average: 21.07, 19.69, 14.05
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:47:28.711189Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpbUt1dc/vmm.sock
+[2m2026-12-29T15:47:28.751358Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m189
+[2m2026-12-29T15:47:28.853532Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:47:28.877172Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18063 [3msteps_us[0m[2m=[0m"vm=1735 memory=1540 disks=131 nets=0 devices=96 processors=952 set=13459 started=140 told=0"
+[2m2026-12-29T15:47:28.877233Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m125441 [3mpaused[0m[2m=[0mfalse
+marked in 13.761499ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 5.720720761s
+flushed 1002 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       18       25      438
+  release       70       94      820
+  devices      271      384      669
+      cpu       26       36       50
+   resume      139      169      176
+    total      536      656     1341
+     call      655      785     1664
+      run     2197     2235     3276
+  (pages)      130      130      169
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:47:41.010574Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:47:41 up  1:58,  1 user,  load average: 16.84, 18.82, 13.85
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=100 rewinds=2000 pause=18 pause_p99=25 release=70 release_p99=94 devices=271 devices_p99=384 cpu=26 cpu_p99=36 resume=139 resume_p99=169 total=536 total_p99=656 call=655 call_p99=785 run=2197 run_p99=2235 pages=130 pages_p99=130 
+== round 1: release, 1000 pages, 1000 rewinds
+ 15:47:44 up  1:58,  1 user,  load average: 15.49, 18.51, 13.78
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:47:45.622740Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpDR4A3B/vmm.sock
+[2m2026-12-29T15:47:45.663388Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m192
+[2m2026-12-29T15:47:45.765406Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:47:45.783869Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14477 [3msteps_us[0m[2m=[0m"vm=1708 memory=1260 disks=79 nets=0 devices=82 processors=706 set=10523 started=108 told=0"
+[2m2026-12-29T15:47:45.783928Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m120112 [3mpaused[0m[2m=[0mfalse
+marked in 18.457328ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 10.361394835s
+       us   median      p99      max
+    pause       19       27       36
+  release     2743     2970     3615
+  devices      291      581     1058
+      cpu       23       34       56
+   resume      156      186      225
+    total     3246     3613     4954
+     call     3404     3992     5244
+      run     6911     7411     9915
+  (pages)     1067     1067     1068
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:48:02.577506Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:48:02 up  1:58,  1 user,  load average: 12.21, 17.64, 13.57
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=1000 rewinds=1000 pause=19 pause_p99=27 release=2743 release_p99=2970 devices=291 devices_p99=581 cpu=23 cpu_p99=34 resume=156 resume_p99=186 total=3246 total_p99=3613 call=3404 call_p99=3992 run=6911 run_p99=7411 pages=1067 pages_p99=1067 
+== round 1: copy-back, 1000 pages, 1000 rewinds
+ 15:48:05 up  1:58,  1 user,  load average: 11.24, 17.34, 13.50
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:48:07.182440Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpDepgyZ/vmm.sock
+[2m2026-12-29T15:48:07.222698Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m188
+[2m2026-12-29T15:48:07.325815Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:48:07.343659Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14021 [3msteps_us[0m[2m=[0m"vm=1680 memory=1044 disks=95 nets=0 devices=64 processors=516 set=10519 started=93 told=0"
+[2m2026-12-29T15:48:07.343702Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m120537 [3mpaused[0m[2m=[0mfalse
+marked in 17.389859ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 3.004120424s
+flushed 500 times in the last 500 rewinds
+       us   median      p99      max
+    pause       18       26       28
+  release      324      405     8280
+  devices      268      361      829
+      cpu       25       35       41
+   resume      139      175      186
+    total      783      965     8845
+     call      899     1083     9297
+      run     2040     2090    10443
+  (pages)     1031     1031     1072
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:48:16.772894Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:48:16 up  1:59,  1 user,  load average: 9.66, 16.80, 13.36
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=1000 rewinds=1000 pause=18 pause_p99=26 release=324 release_p99=405 devices=268 devices_p99=361 cpu=25 cpu_p99=35 resume=139 resume_p99=175 total=783 total_p99=965 call=899 call_p99=1083 run=2040 run_p99=2090 pages=1031 pages_p99=1031 
+== round 1: release, 10000 pages, 100 rewinds
+ 15:48:20 up  1:59,  1 user,  load average: 8.89, 16.53, 13.29
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:48:21.370009Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmplbJvRP/vmm.sock
+[2m2026-12-29T15:48:21.410842Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m277
+[2m2026-12-29T15:48:21.515596Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:48:21.535912Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16029 [3msteps_us[0m[2m=[0m"vm=1759 memory=1716 disks=79 nets=0 devices=86 processors=685 set=11588 started=108 told=0"
+[2m2026-12-29T15:48:21.535961Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m124727 [3mpaused[0m[2m=[0mfalse
+marked in 24.948603ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 7.376441327s
+       us   median      p99      max
+    pause       32       92       92
+  release    23643    24677    24677
+  devices      503      907      907
+      cpu       29       52       52
+   resume      165      194      194
+    total    24382    25428    25428
+     call    24667    25700    25700
+      run    48224    83488    83488
+  (pages)    10088    10095    10095
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:48:35.486384Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:48:35 up  1:59,  1 user,  load average: 7.37, 15.81, 13.11
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=10000 rewinds=100 pause=32 pause_p99=92 release=23643 release_p99=24677 devices=503 devices_p99=907 cpu=29 cpu_p99=52 resume=165 resume_p99=194 total=24382 total_p99=25428 call=24667 call_p99=25700 run=48224 run_p99=83488 pages=10088 pages_p99=10095 
+== round 1: copy-back, 10000 pages, 100 rewinds
+ 15:48:38 up  1:59,  1 user,  load average: 6.78, 15.55, 13.04
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:48:40.077274Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmps2u2pc/vmm.sock
+[2m2026-12-29T15:48:40.117508Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m223
+[2m2026-12-29T15:48:40.222342Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:48:40.241901Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15545 [3msteps_us[0m[2m=[0m"vm=1507 memory=1497 disks=103 nets=0 devices=72 processors=613 set=11627 started=118 told=0"
+[2m2026-12-29T15:48:40.241945Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123992 [3mpaused[0m[2m=[0mfalse
+marked in 25.025366ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 6.740502687s
+flushed 800 times in the last 50 rewinds
+       us   median      p99      max
+    pause       30       46       46
+  release    24355    32383    32383
+  devices      452     1207     1207
+      cpu       34       42       42
+   resume      169      187      187
+    total    25026    33099    33099
+     call    25358    33418    33418
+      run    40543    82520    82520
+  (pages)    10042    10092    10092
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:48:53.529168Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:48:53 up  1:59,  1 user,  load average: 5.57, 14.85, 12.85
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=10000 rewinds=100 pause=30 pause_p99=46 release=24355 release_p99=32383 devices=452 devices_p99=1207 cpu=34 cpu_p99=42 resume=169 resume_p99=187 total=25026 total_p99=33099 call=25358 call_p99=33418 run=40543 run_p99=82520 pages=10042 pages_p99=10092 
+== round 2: release, 100 pages, 2000 rewinds
+ 15:48:56 up  1:59,  1 user,  load average: 5.57, 14.85, 12.85
+busy before: 4% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:48:58.109223Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpwvQ2Df/vmm.sock
+[2m2026-12-29T15:48:58.150136Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m182
+[2m2026-12-29T15:48:58.254231Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:48:58.274029Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15567 [3msteps_us[0m[2m=[0m"vm=1543 memory=1356 disks=89 nets=0 devices=72 processors=716 set=11656 started=126 told=0"
+[2m2026-12-29T15:48:58.274071Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123413 [3mpaused[0m[2m=[0mfalse
+marked in 16.27763ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 7.819425035s
+       us   median      p99      max
+    pause       19       25       35
+  release      476      611      835
+  devices      266      362      811
+      cpu       22       33       52
+   resume      139      173      208
+    total      927     1169     1521
+     call     1052     1350     1775
+      run     2840     2942     3377
+  (pages)      167      167      168
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:49:12.516294Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:49:12 up  1:59,  1 user,  load average: 4.57, 14.18, 12.66
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=100 rewinds=2000 pause=19 pause_p99=25 release=476 release_p99=611 devices=266 devices_p99=362 cpu=22 cpu_p99=33 resume=139 resume_p99=173 total=927 total_p99=1169 call=1052 call_p99=1350 run=2840 run_p99=2942 pages=167 pages_p99=167 
+== round 2: copy-back, 100 pages, 2000 rewinds
+ 15:49:15 up  2:00,  1 user,  load average: 4.20, 13.94, 12.59
+busy before: 6% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:49:17.098078Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpeHaVEL/vmm.sock
+[2m2026-12-29T15:49:17.138825Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m172
+[2m2026-12-29T15:49:17.242785Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:49:17.261624Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15250 [3msteps_us[0m[2m=[0m"vm=1544 memory=1444 disks=91 nets=0 devices=60 processors=494 set=11512 started=96 told=0"
+[2m2026-12-29T15:49:17.261671Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122548 [3mpaused[0m[2m=[0mfalse
+marked in 14.211416ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 5.876244979s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       20       27      905
+  release       68       92      982
+  devices      262      371      754
+      cpu       26       34       51
+   resume      139      172      231
+    total      526      659     1528
+     call      640      791     1710
+      run     2291     2314     3382
+  (pages)      131      132      171
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:49:29.559735Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:49:29 up  2:00,  1 user,  load average: 3.69, 13.35, 12.42
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=100 rewinds=2000 pause=20 pause_p99=27 release=68 release_p99=92 devices=262 devices_p99=371 cpu=26 cpu_p99=34 resume=139 resume_p99=172 total=526 total_p99=659 call=640 call_p99=791 run=2291 run_p99=2314 pages=131 pages_p99=132 
+== round 2: release, 1000 pages, 1000 rewinds
+ 15:49:32 up  2:00,  1 user,  load average: 3.69, 13.35, 12.42
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:49:34.144087Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpXRweTp/vmm.sock
+[2m2026-12-29T15:49:34.183343Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m263
+[2m2026-12-29T15:49:34.286981Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:49:34.307054Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16070 [3msteps_us[0m[2m=[0m"vm=1776 memory=1604 disks=86 nets=0 devices=65 processors=884 set=11548 started=99 told=0"
+[2m2026-12-29T15:49:34.307096Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123465 [3mpaused[0m[2m=[0mfalse
+marked in 16.884092ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 10.165193998s
+       us   median      p99      max
+    pause       22       36       46
+  release     2643     2941     3442
+  devices      286      535     1166
+      cpu       22       31       57
+   resume      132      169      259
+    total     3118     3540     3972
+     call     3383     4077     4418
+      run     6715     7292    10415
+  (pages)     1071     1084     1085
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:49:50.946699Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:49:51 up  2:00,  1 user,  load average: 2.86, 12.54, 12.17
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=1000 rewinds=1000 pause=22 pause_p99=36 release=2643 release_p99=2941 devices=286 devices_p99=535 cpu=22 cpu_p99=31 resume=132 resume_p99=169 total=3118 total_p99=3540 call=3383 call_p99=4077 run=6715 run_p99=7292 pages=1071 pages_p99=1084 
+== round 2: copy-back, 1000 pages, 1000 rewinds
+ 15:49:54 up  2:00,  1 user,  load average: 2.63, 12.33, 12.10
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:49:55.519638Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp038nSB/vmm.sock
+[2m2026-12-29T15:49:55.560185Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m241
+[2m2026-12-29T15:49:55.664090Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:49:55.683576Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15707 [3msteps_us[0m[2m=[0m"vm=1819 memory=1670 disks=95 nets=0 devices=63 processors=257 set=11713 started=79 told=0"
+[2m2026-12-29T15:49:55.683621Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123024 [3mpaused[0m[2m=[0mfalse
+marked in 16.16238ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 2.678570847s
+flushed 500 times in the last 500 rewinds
+       us   median      p99      max
+    pause       18       24       37
+  release      395      491     8777
+  devices      258      368     1155
+      cpu       26       34       42
+   resume      139      169      180
+    total      842     1019     9262
+     call      952     1143     9823
+      run     1658     2022    10212
+  (pages)     1030     1030     1071
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:50:04.784620Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:50:04 up  2:00,  1 user,  load average: 2.31, 11.94, 11.98
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=1000 rewinds=1000 pause=18 pause_p99=24 release=395 release_p99=491 devices=258 devices_p99=368 cpu=26 cpu_p99=34 resume=139 resume_p99=169 total=842 total_p99=1019 call=952 call_p99=1143 run=1658 run_p99=2022 pages=1030 pages_p99=1030 
+== round 2: release, 10000 pages, 100 rewinds
+ 15:50:08 up  2:00,  1 user,  load average: 2.31, 11.94, 11.98
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:50:09.360880Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmphLFJUJ/vmm.sock
+[2m2026-12-29T15:50:09.400868Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m216
+[2m2026-12-29T15:50:09.504683Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:50:09.524063Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15734 [3msteps_us[0m[2m=[0m"vm=1511 memory=1523 disks=87 nets=0 devices=64 processors=913 set=11502 started=123 told=0"
+[2m2026-12-29T15:50:09.524110Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122877 [3mpaused[0m[2m=[0mfalse
+marked in 24.511583ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 7.292174752s
+       us   median      p99      max
+    pause       35       49       49
+  release    23429    25282    25282
+  devices      502     1016     1016
+      cpu       30       41       41
+   resume      172      348      348
+    total    24204    26067    26067
+     call    24662    27120    27120
+      run    47208    82469    82469
+  (pages)    10085    10092    10092
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:50:23.390165Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:50:23 up  2:01,  1 user,  load average: 1.87, 11.21, 11.74
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=10000 rewinds=100 pause=35 pause_p99=49 release=23429 release_p99=25282 devices=502 devices_p99=1016 cpu=30 cpu_p99=41 resume=172 resume_p99=348 total=24204 total_p99=26067 call=24662 call_p99=27120 run=47208 run_p99=82469 pages=10085 pages_p99=10092 
+== round 2: copy-back, 10000 pages, 100 rewinds
+ 15:50:26 up  2:01,  1 user,  load average: 1.87, 11.21, 11.74
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:50:27.973606Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp6eKILc/vmm.sock
+[2m2026-12-29T15:50:28.013701Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m180
+[2m2026-12-29T15:50:28.117604Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:50:28.137894Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15959 [3msteps_us[0m[2m=[0m"vm=1940 memory=1485 disks=133 nets=0 devices=68 processors=708 set=11501 started=115 told=0"
+[2m2026-12-29T15:50:28.137941Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123763 [3mpaused[0m[2m=[0mfalse
+marked in 23.595389ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 6.688908267s
+flushed 800 times in the last 50 rewinds
+       us   median      p99      max
+    pause       23       37       37
+  release    24585    32733    32733
+  devices      564     1379     1379
+      cpu       33       56       56
+   resume      159      200      200
+    total    25318    33489    33489
+     call    25765    33873    33873
+      run    39887    83442    83442
+  (pages)    10042    10091    10091
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:50:41.369185Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:50:41 up  2:01,  1 user,  load average: 1.81, 10.74, 11.58
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=10000 rewinds=100 pause=23 pause_p99=37 release=24585 release_p99=32733 devices=564 devices_p99=1379 cpu=33 cpu_p99=56 resume=159 resume_p99=200 total=25318 total_p99=33489 call=25765 call_p99=33873 run=39887 run_p99=83442 pages=10042 pages_p99=10091 
+== round 3: release, 100 pages, 2000 rewinds
+ 15:50:44 up  2:01,  1 user,  load average: 1.66, 10.56, 11.51
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:50:45.967585Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpC191qW/vmm.sock
+[2m2026-12-29T15:50:46.007076Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m223
+[2m2026-12-29T15:50:46.111417Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:50:46.130774Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15589 [3msteps_us[0m[2m=[0m"vm=1618 memory=1565 disks=105 nets=0 devices=66 processors=539 set=11567 started=120 told=0"
+[2m2026-12-29T15:50:46.130819Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123280 [3mpaused[0m[2m=[0mfalse
+marked in 15.032422ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 7.753632034s
+       us   median      p99      max
+    pause       19       25       47
+  release      452      585      815
+  devices      265      382      999
+      cpu       22       33       43
+   resume      136      167      233
+    total      902     1174     1632
+     call     1022     1314     2001
+      run     2828     2928     3611
+  (pages)      164      166      181
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:51:00.330312Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:51:00 up  2:01,  1 user,  load average: 1.61, 10.11, 11.35
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=100 rewinds=2000 pause=19 pause_p99=25 release=452 release_p99=585 devices=265 devices_p99=382 cpu=22 cpu_p99=33 resume=136 resume_p99=167 total=902 total_p99=1174 call=1022 call_p99=1314 run=2828 run_p99=2928 pages=164 pages_p99=166 
+== round 3: copy-back, 100 pages, 2000 rewinds
+ 15:51:03 up  2:01,  1 user,  load average: 1.56, 9.96, 11.29
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:51:04.904271Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpuMFQt4/vmm.sock
+[2m2026-12-29T15:51:04.945158Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m181
+[2m2026-12-29T15:51:05.048056Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:51:05.067784Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15660 [3msteps_us[0m[2m=[0m"vm=1794 memory=1441 disks=90 nets=0 devices=62 processors=511 set=11639 started=114 told=0"
+[2m2026-12-29T15:51:05.067830Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122307 [3mpaused[0m[2m=[0mfalse
+marked in 16.388665ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 4.770750505s
+flushed 1001 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       18       26       28
+  release       66       82      873
+  devices      251      335      756
+      cpu       25       33       57
+   resume      134      167      196
+    total      499      607     1407
+     call      611      739     1592
+      run     1762     1787     2883
+  (pages)      130      130      164
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:51:16.238580Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:51:16 up  2:02,  1 user,  load average: 1.40, 9.65, 11.18
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=100 rewinds=2000 pause=18 pause_p99=26 release=66 release_p99=82 devices=251 devices_p99=335 cpu=25 cpu_p99=33 resume=134 resume_p99=167 total=499 total_p99=607 call=611 call_p99=739 run=1762 run_p99=1787 pages=130 pages_p99=130 
+== round 3: release, 1000 pages, 1000 rewinds
+ 15:51:19 up  2:02,  1 user,  load average: 1.29, 9.49, 11.12
+busy before: 5% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:51:20.797872Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpfIH3tK/vmm.sock
+[2m2026-12-29T15:51:20.839048Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m291
+[2m2026-12-29T15:51:20.942066Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:51:20.962229Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16135 [3msteps_us[0m[2m=[0m"vm=1618 memory=1648 disks=95 nets=0 devices=77 processors=966 set=11627 started=95 told=0"
+[2m2026-12-29T15:51:20.962276Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122748 [3mpaused[0m[2m=[0mfalse
+marked in 18.247976ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 9.716220748s
+       us   median      p99      max
+    pause       20       32       47
+  release     2538     2776     2949
+  devices      284      672      855
+      cpu       22       34       42
+   resume      139      176      939
+    total     3016     3448     3988
+     call     3212     3896     4204
+      run     6443     6981    10277
+  (pages)     1070     1072     1072
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:51:37.125377Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:51:37 up  2:02,  1 user,  load average: 1.16, 9.06, 10.95
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=1000 rewinds=1000 pause=20 pause_p99=32 release=2538 release_p99=2776 devices=284 devices_p99=672 cpu=22 cpu_p99=34 resume=139 resume_p99=176 total=3016 total_p99=3448 call=3212 call_p99=3896 run=6443 run_p99=6981 pages=1070 pages_p99=1072 
+== round 3: copy-back, 1000 pages, 1000 rewinds
+ 15:51:40 up  2:02,  1 user,  load average: 1.06, 8.91, 10.89
+busy before: 14% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:51:41.711418Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpgk4pRV/vmm.sock
+[2m2026-12-29T15:51:41.751625Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m214
+[2m2026-12-29T15:51:41.855237Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:51:41.875215Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16008 [3msteps_us[0m[2m=[0m"vm=1667 memory=1503 disks=111 nets=0 devices=92 processors=943 set=11582 started=100 told=0"
+[2m2026-12-29T15:51:41.875262Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123156 [3mpaused[0m[2m=[0mfalse
+marked in 16.5837ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 2.903972216s
+flushed 500 times in the last 500 rewinds
+       us   median      p99      max
+    pause       19       27       46
+  release      323      405     8297
+  devices      275      379      871
+      cpu       27       37       42
+   resume      143      174      195
+    total      799      969     8822
+     call      910     1083     9088
+      run     1930     1965     9959
+  (pages)     1031     1031     1069
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:51:51.211264Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:51:51 up  2:02,  1 user,  load average: 0.98, 8.63, 10.78
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=1000 rewinds=1000 pause=19 pause_p99=27 release=323 release_p99=405 devices=275 devices_p99=379 cpu=27 cpu_p99=37 resume=143 resume_p99=174 total=799 total_p99=969 call=910 call_p99=1083 run=1930 run_p99=1965 pages=1031 pages_p99=1031 
+== round 3: release, 10000 pages, 100 rewinds
+ 15:51:54 up  2:02,  1 user,  load average: 0.90, 8.48, 10.72
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:51:55.801413Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpY5lM4m/vmm.sock
+[2m2026-12-29T15:51:55.840630Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m265
+[2m2026-12-29T15:51:55.944419Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:51:55.963733Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15058 [3msteps_us[0m[2m=[0m"vm=1628 memory=1061 disks=136 nets=0 devices=64 processors=493 set=11557 started=110 told=0"
+[2m2026-12-29T15:51:55.963782Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122710 [3mpaused[0m[2m=[0mfalse
+marked in 25.385479ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 7.310871908s
+       us   median      p99      max
+    pause       31       49       49
+  release    24204    26012    26012
+  devices      524      823      823
+      cpu       28       47       47
+   resume      163      187      187
+    total    25030    26756    26756
+     call    25470    27204    27204
+      run    46746    84041    84041
+  (pages)    10085    10090    10090
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:52:09.785771Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:52:09 up  2:02,  1 user,  load average: 0.86, 8.10, 10.56
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=10000 rewinds=100 pause=31 pause_p99=49 release=24204 release_p99=26012 devices=524 devices_p99=823 cpu=28 cpu_p99=47 resume=163 resume_p99=187 total=25030 total_p99=26756 call=25470 call_p99=27204 run=46746 run_p99=84041 pages=10085 pages_p99=10090 
+== round 3: copy-back, 10000 pages, 100 rewinds
+ 15:52:13 up  2:02,  1 user,  load average: 0.86, 8.10, 10.56
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:52:14.238093Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpJDaUAX/vmm.sock
+[2m2026-12-29T15:52:14.276977Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m196
+[2m2026-12-29T15:52:14.381771Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:52:14.402005Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16137 [3msteps_us[0m[2m=[0m"vm=1919 memory=1579 disks=102 nets=0 devices=77 processors=523 set=11815 started=114 told=0"
+[2m2026-12-29T15:52:14.402051Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m124817 [3mpaused[0m[2m=[0mfalse
+marked in 22.276009ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 6.770571603s
+flushed 800 times in the last 50 rewinds
+       us   median      p99      max
+    pause       27       43       43
+  release    25906    33396    33396
+  devices      511     1249     1249
+      cpu       28       46       46
+   resume      147      198      198
+    total    26637    34225    34225
+     call    27056    34683    34683
+      run    40186    81725    81725
+  (pages)    10042    10090    10090
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:52:27.742938Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:52:27 up  2:03,  1 user,  load average: 0.81, 7.74, 10.40
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=10000 rewinds=100 pause=27 pause_p99=43 release=25906 release_p99=33396 devices=511 devices_p99=1249 cpu=28 cpu_p99=46 resume=147 resume_p99=198 total=26637 total_p99=34225 call=27056 call_p99=34683 run=40186 run_p99=81725 pages=10042 pages_p99=10090 
+== round 4: release, 100 pages, 2000 rewinds
+ 15:52:31 up  2:03,  1 user,  load average: 0.75, 7.61, 10.34
+busy before: 3% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:52:32.317995Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpiKpu3g/vmm.sock
+[2m2026-12-29T15:52:32.358494Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m324
+[2m2026-12-29T15:52:32.462082Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:52:32.482505Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16524 [3msteps_us[0m[2m=[0m"vm=1798 memory=1597 disks=124 nets=0 devices=61 processors=1154 set=11686 started=96 told=0"
+[2m2026-12-29T15:52:32.482546Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123709 [3mpaused[0m[2m=[0mfalse
+marked in 19.221884ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 6.716578546s
+       us   median      p99      max
+    pause       19       25       34
+  release      462      613      676
+  devices      259      371     1167
+      cpu       23       34       47
+   resume      141      179      194
+    total      915     1130     1838
+     call     1034     1268     2031
+      run     2298     2389     2542
+  (pages)      167      167      184
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:52:45.636421Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:52:45 up  2:03,  1 user,  load average: 0.80, 7.28, 10.19
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=100 rewinds=2000 pause=19 pause_p99=25 release=462 release_p99=613 devices=259 devices_p99=371 cpu=23 cpu_p99=34 resume=141 resume_p99=179 total=915 total_p99=1130 call=1034 call_p99=1268 run=2298 run_p99=2389 pages=167 pages_p99=167 
+== round 4: copy-back, 100 pages, 2000 rewinds
+ 15:52:48 up  2:03,  1 user,  load average: 0.74, 7.16, 10.14
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:52:50.089530Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp7Qo9ns/vmm.sock
+[2m2026-12-29T15:52:50.129953Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m205
+[2m2026-12-29T15:52:50.233376Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:52:50.252927Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15892 [3msteps_us[0m[2m=[0m"vm=1709 memory=1616 disks=84 nets=0 devices=90 processors=745 set=11532 started=106 told=0"
+[2m2026-12-29T15:52:50.252976Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122691 [3mpaused[0m[2m=[0mfalse
+marked in 17.495747ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 5.268470166s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       18       25       30
+  release       68       92      822
+  devices      268      374      665
+      cpu       26       37       76
+   resume      138      170      254
+    total      529      667     1447
+     call      638      785     1649
+      run     1988     2014     3055
+  (pages)      130      130      165
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:53:01.948523Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:53:02 up  2:03,  1 user,  load average: 0.79, 6.96, 10.04
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=100 rewinds=2000 pause=18 pause_p99=25 release=68 release_p99=92 devices=268 devices_p99=374 cpu=26 cpu_p99=37 resume=138 resume_p99=170 total=529 total_p99=667 call=638 call_p99=785 run=1988 run_p99=2014 pages=130 pages_p99=130 
+== round 4: release, 1000 pages, 1000 rewinds
+ 15:53:05 up  2:03,  1 user,  load average: 0.72, 6.84, 9.99
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:53:06.530650Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp1vFhA9/vmm.sock
+[2m2026-12-29T15:53:06.571199Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m262
+[2m2026-12-29T15:53:06.674707Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:53:06.695247Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16479 [3msteps_us[0m[2m=[0m"vm=1744 memory=1849 disks=91 nets=0 devices=70 processors=870 set=11743 started=103 told=0"
+[2m2026-12-29T15:53:06.695297Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123682 [3mpaused[0m[2m=[0mfalse
+marked in 18.313504ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 10.067003402s
+       us   median      p99      max
+    pause       20       26       33
+  release     2633     2877     3432
+  devices      287      598     1069
+      cpu       23       34       42
+   resume      142      177      196
+    total     3117     3464     4137
+     call     3271     3722     4302
+      run     6759     7185    10431
+  (pages)     1085     1085     1085
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:53:23.213361Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:53:23 up  2:04,  1 user,  load average: 0.74, 6.45, 9.79
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=1000 rewinds=1000 pause=20 pause_p99=26 release=2633 release_p99=2877 devices=287 devices_p99=598 cpu=23 cpu_p99=34 resume=142 resume_p99=177 total=3117 total_p99=3464 call=3271 call_p99=3722 run=6759 run_p99=7185 pages=1085 pages_p99=1085 
+== round 4: copy-back, 1000 pages, 1000 rewinds
+ 15:53:26 up  2:04,  1 user,  load average: 0.74, 6.45, 9.79
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:53:27.775351Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmplvNsMz/vmm.sock
+[2m2026-12-29T15:53:27.816231Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m223
+[2m2026-12-29T15:53:27.918217Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:53:27.941961Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15378 [3msteps_us[0m[2m=[0m"vm=2000 memory=1778 disks=95 nets=0 devices=69 processors=850 set=10466 started=109 told=0"
+[2m2026-12-29T15:53:27.942023Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m125460 [3mpaused[0m[2m=[0mfalse
+marked in 15.809985ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 2.484543445s
+flushed 500 times in the last 500 rewinds
+       us   median      p99      max
+    pause       19       27       37
+  release      398      493     8172
+  devices      258      392      783
+      cpu       26       35       40
+   resume      141      161      177
+    total      847     1242     8674
+     call      963     1378     9015
+      run     1457     1489     9924
+  (pages)     1032     1032     1070
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:53:36.843247Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:53:36 up  2:04,  1 user,  load average: 0.94, 6.30, 9.70
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=1000 rewinds=1000 pause=19 pause_p99=27 release=398 release_p99=493 devices=258 devices_p99=392 cpu=26 cpu_p99=35 resume=141 resume_p99=161 total=847 total_p99=1242 call=963 call_p99=1378 run=1457 run_p99=1489 pages=1032 pages_p99=1032 
+== round 4: release, 10000 pages, 100 rewinds
+ 15:53:40 up  2:04,  1 user,  load average: 0.86, 6.20, 9.65
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:53:41.416006Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpxqwqYs/vmm.sock
+[2m2026-12-29T15:53:41.456724Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m198
+[2m2026-12-29T15:53:41.560473Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:53:41.579661Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15436 [3msteps_us[0m[2m=[0m"vm=1938 memory=1197 disks=135 nets=0 devices=70 processors=513 set=11474 started=99 told=0"
+[2m2026-12-29T15:53:41.579708Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122418 [3mpaused[0m[2m=[0mfalse
+marked in 21.970601ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 7.28189704s
+       us   median      p99      max
+    pause       30       45       45
+  release    23607    24825    24825
+  devices      504     1045     1045
+      cpu       27       43       43
+   resume      155      190      190
+    total    24320    25636    25636
+     call    24815    26211    26211
+      run    47168    81395    81395
+  (pages)    10086    10093    10093
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:53:55.415386Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:53:55 up  2:04,  1 user,  load average: 0.90, 5.94, 9.51
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=10000 rewinds=100 pause=30 pause_p99=45 release=23607 release_p99=24825 devices=504 devices_p99=1045 cpu=27 cpu_p99=43 resume=155 resume_p99=190 total=24320 total_p99=25636 call=24815 call_p99=26211 run=47168 run_p99=81395 pages=10086 pages_p99=10093 
+== round 4: copy-back, 10000 pages, 100 rewinds
+ 15:53:58 up  2:04,  1 user,  load average: 0.82, 5.84, 9.46
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:53:59.990987Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpohHOd4/vmm.sock
+[2m2026-12-29T15:54:00.030609Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m217
+[2m2026-12-29T15:54:00.133495Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:54:00.153453Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16230 [3msteps_us[0m[2m=[0m"vm=1718 memory=1431 disks=113 nets=0 devices=86 processors=1135 set=11654 started=83 told=0"
+[2m2026-12-29T15:54:00.153509Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122646 [3mpaused[0m[2m=[0mfalse
+marked in 22.252745ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 6.603876783s
+flushed 800 times in the last 50 rewinds
+       us   median      p99      max
+    pause       23       40       40
+  release    24911    33610    33610
+  devices      584     1090     1090
+      cpu       31       49       49
+   resume      152      206      206
+    total    25716    34442    34442
+     call    26270    34903    34903
+      run    38553    82171    82171
+  (pages)    10042    10092    10092
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:54:13.298271Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:54:13 up  2:04,  1 user,  load average: 0.87, 5.61, 9.32
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=10000 rewinds=100 pause=23 pause_p99=40 release=24911 release_p99=33610 devices=584 devices_p99=1090 cpu=31 cpu_p99=49 resume=152 resume_p99=206 total=25716 total_p99=34442 call=26270 call_p99=34903 run=38553 run_p99=82171 pages=10042 pages_p99=10092 
+== round 5: release, 100 pages, 2000 rewinds
+ 15:54:16 up  2:05,  1 user,  load average: 0.87, 5.61, 9.32
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:54:17.867910Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpcZHqJa/vmm.sock
+[2m2026-12-29T15:54:17.908206Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m237
+[2m2026-12-29T15:54:18.011451Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:54:18.032114Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16240 [3msteps_us[0m[2m=[0m"vm=1944 memory=1602 disks=118 nets=0 devices=74 processors=770 set=11626 started=96 told=0"
+[2m2026-12-29T15:54:18.032155Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123371 [3mpaused[0m[2m=[0mfalse
+marked in 17.215521ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 7.616188917s
+       us   median      p99      max
+    pause       19       25       49
+  release      461      599      648
+  devices      271      383     1022
+      cpu       22       33       39
+   resume      139      172      302
+    total      920     1149     1681
+     call     1038     1266     1783
+      run     2743     2818     3429
+  (pages)      166      166      182
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:54:32.111545Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:54:32 up  2:05,  1 user,  load average: 0.90, 5.38, 9.19
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=100 rewinds=2000 pause=19 pause_p99=25 release=461 release_p99=599 devices=271 devices_p99=383 cpu=22 cpu_p99=33 resume=139 resume_p99=172 total=920 total_p99=1149 call=1038 call_p99=1266 run=2743 run_p99=2818 pages=166 pages_p99=166 
+== round 5: copy-back, 100 pages, 2000 rewinds
+ 15:54:35 up  2:05,  1 user,  load average: 0.83, 5.29, 9.14
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:54:36.648442Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp40O9RK/vmm.sock
+[2m2026-12-29T15:54:36.688399Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m273
+[2m2026-12-29T15:54:36.792272Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:54:36.812229Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16181 [3msteps_us[0m[2m=[0m"vm=1659 memory=1658 disks=89 nets=0 devices=62 processors=901 set=11696 started=106 told=0"
+[2m2026-12-29T15:54:36.812274Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123539 [3mpaused[0m[2m=[0mfalse
+marked in 16.106071ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 5.482366015s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       18       25       34
+  release       96      126      822
+  devices      266      369      739
+      cpu       25       35       55
+   resume      137      170      231
+    total      552      681     1463
+     call      663      798     1638
+      run     2069     2101     3138
+  (pages)      130      130      167
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:54:48.681531Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:54:48 up  2:05,  1 user,  load average: 0.80, 5.06, 9.00
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=100 rewinds=2000 pause=18 pause_p99=25 release=96 release_p99=126 devices=266 devices_p99=369 cpu=25 cpu_p99=35 resume=137 resume_p99=170 total=552 total_p99=681 call=663 call_p99=798 run=2069 run_p99=2101 pages=130 pages_p99=130 
+== round 5: release, 1000 pages, 1000 rewinds
+ 15:54:51 up  2:05,  1 user,  load average: 0.80, 5.06, 9.00
+busy before: 1% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:54:53.243180Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp2gdUJZ/vmm.sock
+[2m2026-12-29T15:54:53.283113Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m161
+[2m2026-12-29T15:54:53.386389Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:54:53.406178Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15977 [3msteps_us[0m[2m=[0m"vm=2044 memory=1115 disks=91 nets=0 devices=64 processors=963 set=11577 started=113 told=0"
+[2m2026-12-29T15:54:53.406229Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122842 [3mpaused[0m[2m=[0mfalse
+marked in 17.567964ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 9.92848097s
+       us   median      p99      max
+    pause       20       30       33
+  release     2567     2825     3435
+  devices      289      578      934
+      cpu       23       34       61
+   resume      140      178      209
+    total     3048     3437     3937
+     call     3220     3924     4339
+      run     6636     7108    10240
+  (pages)     1067     1069     1084
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:55:09.806452Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:55:09 up  2:05,  1 user,  load average: 0.86, 4.80, 8.83
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=1000 rewinds=1000 pause=20 pause_p99=30 release=2567 release_p99=2825 devices=289 devices_p99=578 cpu=23 cpu_p99=34 resume=140 resume_p99=178 total=3048 total_p99=3437 call=3220 call_p99=3924 run=6636 run_p99=7108 pages=1067 pages_p99=1069 
+== round 5: copy-back, 1000 pages, 1000 rewinds
+ 15:55:13 up  2:05,  1 user,  load average: 0.86, 4.80, 8.83
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:55:14.370916Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmplUY3H0/vmm.sock
+[2m2026-12-29T15:55:14.410693Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m272
+[2m2026-12-29T15:55:14.513890Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:55:14.533970Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16418 [3msteps_us[0m[2m=[0m"vm=1960 memory=1849 disks=170 nets=0 devices=73 processors=766 set=11491 started=100 told=0"
+[2m2026-12-29T15:55:14.534020Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122853 [3mpaused[0m[2m=[0mfalse
+marked in 16.588806ms: 262144 pages, 1000 dirtied a round
+1000 rewinds in 3.203845083s
+flushed 500 times in the last 500 rewinds
+       us   median      p99      max
+    pause       19       27       35
+  release      324      411     8179
+  devices      273      390      864
+      cpu       26       37       56
+   resume      138      173      181
+    total      793      979     8752
+     call      914     1155     9273
+      run     2223     2509    10241
+  (pages)     1030     1030     1084
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:55:24.217109Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:55:24 up  2:06,  1 user,  load average: 0.88, 4.61, 8.71
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=1000 rewinds=1000 pause=19 pause_p99=27 release=324 release_p99=411 devices=273 devices_p99=390 cpu=26 cpu_p99=37 resume=138 resume_p99=173 total=793 total_p99=979 call=914 call_p99=1155 run=2223 run_p99=2509 pages=1030 pages_p99=1030 
+== round 5: release, 10000 pages, 100 rewinds
+ 15:55:27 up  2:06,  1 user,  load average: 0.88, 4.61, 8.71
+busy before: 4% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:55:28.785881Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpNZf67y/vmm.sock
+[2m2026-12-29T15:55:28.826777Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m199
+[2m2026-12-29T15:55:28.929816Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:55:28.950063Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16244 [3msteps_us[0m[2m=[0m"vm=1897 memory=1649 disks=100 nets=0 devices=100 processors=758 set=11625 started=106 told=0"
+[2m2026-12-29T15:55:28.950116Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122987 [3mpaused[0m[2m=[0mfalse
+marked in 25.770255ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 7.370730385s
+       us   median      p99      max
+    pause       36       76       76
+  release    23498    24668    24668
+  devices      546      962      962
+      cpu       30       46       46
+   resume      164      183      183
+    total    24267    25484    25484
+     call    24683    25840    25840
+      run    47734    82932    82932
+  (pages)    10087    10094    10094
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:55:42.872225Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:55:42 up  2:06,  1 user,  load average: 0.84, 4.42, 8.58
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=release asked=10000 rewinds=100 pause=36 pause_p99=76 release=23498 release_p99=24668 devices=546 devices_p99=962 cpu=30 cpu_p99=46 resume=164 resume_p99=183 total=24267 total_p99=25484 call=24683 call_p99=25840 run=47734 run_p99=82932 pages=10087 pages_p99=10094 
+== round 5: copy-back, 10000 pages, 100 rewinds
+ 15:55:46 up  2:06,  1 user,  load average: 0.77, 4.34, 8.53
+busy before: 2% of one processor
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T15:55:47.440684Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmptiCrp4/vmm.sock
+[2m2026-12-29T15:55:47.481498Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m168
+[2m2026-12-29T15:55:47.583388Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T15:55:47.603993Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16341 [3msteps_us[0m[2m=[0m"vm=2074 memory=1633 disks=87 nets=0 devices=65 processors=888 set=11463 started=122 told=0"
+[2m2026-12-29T15:55:47.604037Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122210 [3mpaused[0m[2m=[0mfalse
+marked in 24.149727ms: 262144 pages, 10000 dirtied a round
+100 rewinds in 6.691628635s
+flushed 800 times in the last 50 rewinds
+       us   median      p99      max
+    pause       25       44       44
+  release    25348    32481    32481
+  devices      564     1229     1229
+      cpu       39       62       62
+   resume      181      230      230
+    total    26195    33514    33514
+     call    26466    33764    33764
+      run    39789    82156    82156
+  (pages)    10041    10088    10088
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T15:56:00.845845Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+ 15:56:00 up  2:06,  1 user,  load average: 0.96, 4.21, 8.42
+stolen: 0.0%; clean: yes
+@ rewind clean=yes mode=copy-back asked=10000 rewinds=100 pause=25 pause_p99=44 release=25348 release_p99=32481 devices=564 devices_p99=1229 cpu=39 cpu_p99=62 resume=181 resume_p99=230 total=26195 total_p99=33514 call=26466 call_p99=33764 run=39789 run_p99=82156 pages=10041 pages_p99=10088 

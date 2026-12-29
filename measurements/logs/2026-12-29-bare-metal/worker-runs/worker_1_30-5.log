@@ -1,0 +1,3 @@
+1: total: time=30.0s execs=1556 execs/s=52 corpus=10 edges=8403 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1556 execs/s=51.9 crashes=0 hangs=0 exact=1/1

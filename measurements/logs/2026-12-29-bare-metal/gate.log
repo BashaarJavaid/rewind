@@ -1,0 +1,17 @@
+command: RUNS=5 ci/measure/gate
+date: 2026-12-29T13:57:37Z
+@ host kind=bare cpus=192 memory=376GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu AMD EPYC 7R13 48-Core Processor
+@ board Amazon EC2 c6a.metal 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: 553cb69507d60d9a1f0393f9c13bea77929fb2e0f9665bf8567a64f830cc8591  /home/ubuntu/work/T-91/target/release/virtax-vmm
+GATE release: 100/100 exact
+GATE copy-back: 100/100 exact
+GATE stock: worker, VMM and control node: v0.1.21's own, by their sha256
+@ fact name=load value=6.46 5.84 2.55 1/3373 47520
+@ fact name=volume value=gp3,16000-IOPS,1000-MiB/s; nvme0n1 200G Amazon Elastic Block Store 
+@ fact name=avic value=N
+@ fact name=npt value=Y
+@ fact name=vls value=1
+@ fact name=delivered value=0 interrupts by AVIC or APICv in 100 rewinds
+      1 kvm_apicv_inhibit_changed: set reason=0, inhibits=0x1 DISABLED

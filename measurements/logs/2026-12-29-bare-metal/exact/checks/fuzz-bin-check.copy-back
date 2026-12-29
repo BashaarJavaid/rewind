@@ -1,0 +1,28 @@
+PASS ends
+    total: time=17.8s execs=100 execs/s=6 corpus=2 edges=9 crashes=1 hangs=2
+    crash, first at execution 1: SIGABRT in LLVMFuzzerTestOneInput
+    oracle: 100/100 exact, one rewind in 1 looked at
+PASS refused
+    total: time=0.0s execs=1 execs/s=339 corpus=0 edges=0 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 1 looked at
+    STOPPED at input 1: the rewind was refused: the machine used its disk root since the mark, and what is on a disk is not put back; 1 inputs in /tmp/fuzz-check.LZwmCK/refused-campaign/crashes
+PASS control-memory
+    total: time=0.2s execs=5 execs/s=32 corpus=4 edges=5 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 5 looked at
+    STOPPED at input 5: the oracle: not back at the mark, in: memory; 5 inputs in /tmp/fuzz-check.LZwmCK/control-memory-campaign/crashes
+PASS control-cpu
+    total: time=0.2s execs=5 execs/s=31 corpus=1 edges=5 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 5 looked at
+    STOPPED at input 5: the oracle: not back at the mark, in: cpu; 5 inputs in /tmp/fuzz-check.LZwmCK/control-cpu-campaign/crashes
+PASS control-tsc
+    total: time=0.2s execs=5 execs/s=32 corpus=1 edges=5 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 5 looked at
+    STOPPED at input 5: the oracle: not back at the mark, in: tsc; 5 inputs in /tmp/fuzz-check.LZwmCK/control-tsc-campaign/crashes
+PASS control-kept
+    total: time=0.2s execs=20 execs/s=118 corpus=2 edges=9 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 20 looked at
+    STOPPED at input 20: the oracle: not back at the mark, in: memory; 20 inputs in /tmp/fuzz-check.LZwmCK/control-kept-campaign/crashes
+PASS control-stale
+    total: time=0.2s execs=20 execs/s=117 corpus=3 edges=9 crashes=0 hangs=0
+    oracle: 0/1 exact, one rewind in 20 looked at
+    STOPPED at input 20: the oracle: not back at the mark, in: memory; 20 inputs in /tmp/fuzz-check.LZwmCK/control-stale-campaign/crashes

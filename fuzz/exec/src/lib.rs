@@ -1,5 +1,6 @@
 //! What runs the fuzzer's inputs on machines: [`Rewinder`], on one machine that is put back to its mark after each
 //! input, and [`Stock`], the baseline, on a new machine from a point for each input, through the public API alone.
+//! [`Worker`] is between them: one machine that is put back after each input, through the public API alone.
 
 mod guest;
 mod phases;
@@ -9,11 +10,13 @@ mod rewinder;
 #[path = "../../../rewind/src/standalone.rs"]
 mod standalone;
 mod stock;
+mod worker;
 
 pub use phases::Phases;
 pub use rewinder::Rewinder;
 pub use standalone::Files;
 pub use stock::Stock;
+pub use worker::Worker;
 
 /// The longest input. The seeds have up to 258 bytes; the harness takes 64 KiB, which would only make inputs slow.
 pub const LONGEST: usize = 512;

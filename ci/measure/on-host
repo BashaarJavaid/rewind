@@ -7,14 +7,15 @@
 #   OWN_HOST=yes  nobody else uses this host: what a step that ran out of time left on it is removed, machines and points too
 #   LIMIT=150     minutes from the first step on; a step whose usual time does not fit any more is left out, and said
 #   ONLY="..."    these steps alone
+#   SET="A=1 B=2" settings for the steps, as RUNS=1 (see steps, and each script); no value may have a space in it
 set -uo pipefail
 bundle=$(realpath "${1:?usage: ci/measure/on-host BUNDLE LOGS}")
 mkdir -p "${2:?usage: ci/measure/on-host BUNDLE LOGS}"
 logs=$(realpath "$2")
 cd "$(dirname "$0")/../.."
 rm -f "$logs/finished"
-export PATH=$HOME/.local/bin:$HOME/.cargo/bin:/usr/local/bin:$PATH FILES=$bundle/virtax-try
-programs=$HOME/measure-programs
+export PATH=$HOME/.local/bin:$HOME/.cargo/bin:/usr/local/bin:$PATH FILES=$bundle/virtax-try ${SET:-RUNS=5}
+programs=${logs%/*}/measure-programs
 T=$bundle/targets
 seeds=targets/valkey/seeds
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$logs/progress"; }
@@ -25,31 +26,40 @@ exec 9<>"$lock"
 flock -w 3600 9 || { say "the host is held by $(cat "$lock")"; touch "$logs/finished"; exit 75; }
 echo "measure since $(date -u +%FT%TZ)" >"$lock"
 
-# The patched worker and control node, which `public` needs, are built beside `exact`, which measures no time.
-# NAME, usual minutes, most minutes, command. The first six make the host ready, and nothing goes on without them.
-# The module target's harness is built here, from the source beside this, outside of the checkout, or cargo refuses.
+# NAME, usual minutes, most minutes, command. The first seven make the host ready and look whether rewinds are exact on it, and
+# nothing goes on without them. The patched worker and control node, which `worker`, `public` and `points` need, and the VMM of
+# `mark-steps` are built beside `exact`, which measures no time but wants to be the only one with machines: it looks at KVM's own count of flushes. The numbers with a name can be set, in SET, for a short run of all of it.
 steps() { cat <<STEPS
 host 1 2 host
-virtax 6 15 install
-tools 4 20 tools
+virtax 1 15 install
+tools 1 20 tools
 modules 1 10 ./setup --go-modules
-build 5 30 ci/measure/build tools
+build 3 40 ci/measure/build tools
 disk 1 5 disk
-exact 25 45 ci/measure/build programs $programs >$logs/programs.out 2>&1 & ci/measure/exact release copy-back controls; code=\$?; wait; exit \$code
-rewind 15 40 ci/measure/rewind
-baseline 25 60 SECONDS_EACH=30 ci/measure/loop baseline $T/valkey $T/valkey-stock $seeds
+gate 1 5 ci/measure/gate
+exact 21 45 { ci/measure/build programs $programs; ci/measure/mark-steps build; } >$logs/programs.out 2>&1 & MACHINES=${MARKS:-20} REWINDS=${REWINDS:-1000} ci/measure/exact release copy-back controls; code=\$?; wait; PROGRAMS=$programs ci/measure/exact storage && exit \$code
+fair 48 75 RUNS=${FAIR_RUNS:-3} MACHINES=${COUNTS:-1,4} ci/measure/fair block $T/valkey $T/valkey-stock $seeds $logs/fair-runs
+worker 20 30 RUNS=${FAIR_RUNS:-3} MACHINES=${COUNTS:-1,4} ci/measure/public with $programs ci/measure/fair worker $T/valkey-stock $seeds $logs/worker-runs
+pair 11 18 ci/measure/fair pair $T/valkey $T/valkey-stock $seeds $logs/pair-runs $logs/fair.log
+series 11 25 RUNS=1 ci/measure/fair series $T/valkey-stock $seeds $logs/series-runs
+rewind 9 20 ci/measure/rewind
+mark-steps 3 6 ci/measure/mark-steps run
+public 1 6 ci/measure/public $programs
+checks 4 12 ci/measure/checks parts
+points 3 10 SECONDS_EACH=${POINTS_SECONDS:-30} ci/measure/checks points $programs $T/valkey-planted
+fuzzing 12 18 fuzzing ${FUZZING:-64} ${FUZZING_SECONDS:-600}
+oracle 4 12 ci/measure/oracle
+tlb 2 10 ci/measure/tlb ${FLUSHES:-2000}
+view 2 20 ci/measure/view 50
+module 9 40 ci/measure/module \$(ls target/release/build/virtax-host-module/*/out/module/virtax_host.ko)
+blind-module 19 30 sha256sum $T/module/harness && SECONDS_EACH=${SECONDS_EACH:-30} KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds
 feedback-valkey 30 45 ci/measure/loop feedback valkey $T/valkey $seeds
-public 4 12 ci/measure/public $programs
-oracle 5 12 ci/measure/oracle
-view 9 20 ci/measure/view 50
-tlb 2 10 ci/measure/tlb
-module 18 40 ci/measure/module \$(ls target/release/build/virtax-host-module/*/out/module/virtax_host.ko)
-blind-module 17 30 rm -rf ~/module-harness && cp -r harness ~/module-harness && ~/module-harness/build $T/module/harness module && sha256sum $T/module/harness && SECONDS_EACH=30 KERNEL=$T/bzImage-module ci/measure/loop blind module $T/module targets/module/seeds
+long-pair 32 45 LONGEST=${LONG_PAIR:-900} ci/measure/fair pair $T/valkey $T/valkey-stock $seeds $logs/long-pair-runs $logs/fair.log
 STEPS
 }
 
 host() {
-    uname -a
+    uname -srvm
     cat /etc/os-release | head -3
     lscpu | grep -E 'Model name|Socket|NUMA node\(s\)|^CPU\(s\)|MHz|Hypervisor'
     cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
@@ -68,6 +78,30 @@ disk() {
     [ -f ~/boot.disk ] && vx disk get "$(cat ~/boot.disk)" >/dev/null 2>&1 && return
     vx disk from-image docker.io/library/alpine:3.22 --name boot --json | jq -r .id >~/boot.disk
     vx disk wait "$(cat ~/boot.disk)"
+}
+
+# Campaigns with coverage steering, MACHINES of each target side by side, a leg of SECONDS each.
+fuzzing() {
+    # Not in $logs: the files of a leg are root's, and what is there is copied away meanwhile.
+    local out=${logs%/*}/measure-campaign machines=$1
+    sudo rm -rf "$out" "$logs/campaign"
+    export LEG=$2 TMPDIR=/dev/shm/measure-fuzzing
+    mkdir -p "$TMPDIR"
+    ci/measure/campaign start "$out" valkey "$machines" "$T/valkey" /usr/share/virtax/guest/bzImage "$seeds" --copy-back --check 1000 --budget-ms 1500
+    ci/measure/campaign start "$out" module "$machines" "$T/module" "$T/bzImage-module" targets/module/seeds --copy-back --check 1000
+    # Told to stop while the first legs run: no other begins.
+    sleep $((LEG / 2))
+    uptime
+    ci/measure/campaign stop "$out"
+    ci/measure/campaign status "$out"
+    sudo rm -rf "$TMPDIR"
+    mkdir -p "$logs/campaign"
+    cp -r "$out"/{crashes,hangs} "$logs/campaign/"
+    cat "$out"/{found,ended,STOPPED} >"$logs/campaign/said" 2>/dev/null
+    cp "$out/campaign.log" "$logs/campaign.log"
+    cp "$out/legs.tsv" "$logs/campaign.tsv"
+    # Each machine had its leg, and none was ended by the oracle.
+    [ ! -e "$out/STOPPED" ] && [ "$(wc -l <"$out/legs.tsv")" -ge $((2 * machines)) ]
 }
 
 # The machines and points on the cluster.
@@ -91,9 +125,36 @@ tidy() {
     say "the host module is loaded again: $(ls -d /sys/module/virtax_host)"
 }
 
+# The logs are to be published: nothing in them says where this host is, how it is called, or its cluster's key.
+# Not in $logs/campaign, which has inputs.
+scrub() {
+    local file
+    # What runs has its output there open.
+    find "$logs" -path "$logs/campaign" -prune -o -name on-host.out -o -type f -newer "$logs/held" -print | while read -r file; do
+        case $file in
+        *.gz) zcat "$file" | private | gzip >"$file.new" ;;
+        *) private <"$file" >"$file.new" ;;
+        esac
+        mv "$file.new" "$file"
+    done
+}
+private() {
+    KEY=$(. ~/cluster/env 2>/dev/null && echo "${VIRTAX_API_KEY:-}") NAME=$(hostname) perl -pe '
+        s/\Q$ENV{KEY}\E/[key]/g if $ENV{KEY};
+        s/\b(?:\Q$ENV{NAME}\E|ip(?:-\d+){4})\b/[host]/g;
+        s/\b(?!127\.|0\.)\d{1,3}(?:\.\d{1,3}){3}\b/[address]/g'
+}
+
 [ -f "$logs/began" ] || date +%s >"$logs/began"
-usual=$(steps | while read -r name minutes _; do [ -z "$name" ] || [ -f "$logs/$name.done" ] || echo "$minutes"; done | awk '{ all += $1 } END { print all + 0 }')
-say "to do: about $usual minutes, of a limit of ${LIMIT:-150} from $(date -u -d "@$(cat "$logs/began")" +%T)"
+# What is to be done, with the usual minutes, and what would begin too late for the limit if each took that long.
+gone=$((($(date +%s) - $(cat "$logs/began")) / 60))
+plan=$(steps | while read -r name minutes _; do
+    [ -n "$name" ] && [ ! -f "$logs/$name.done" ] || continue
+    [ -z "${ONLY:-}" ] || [[ " $ONLY " = *" $name "* ]] || continue
+    echo "$name $minutes"
+done | awk -v at="$gone" -v limit="${LIMIT:-150}" '{ if (at + $2 > limit) late = late " " $1; else { at += $2; plan = plan " " $1 " " $2 "," } }
+    END { sub(/,$/, "", plan); print at " minutes with" plan (late ? "; no time for" late : "") }')
+say "to do, of a limit of ${LIMIT:-150} from $(date -u -d "@$(cat "$logs/began")" +%T): $plan"
 while read -r name minutes most command <&3; do
     [ -n "$name" ] || continue
     [ ! -f "$logs/$name.done" ] || continue
@@ -107,17 +168,19 @@ while read -r name minutes most command <&3; do
     # A scope: all that the step starts ends with it, what runs as root too.
     sudo systemd-run --quiet --scope --collect --unit="measure-$name-$$" -p RuntimeMaxSec=$((most * 60)) \
         --uid="$(id -u)" --gid="$(id -g)" env HOME="$HOME" USER="$USER" PATH="$PATH" FILES="$FILES" programs="$programs" \
-        EACH="$logs/exact" \
-        bash -c "$(declare -f host installed install tools disk); $command" >"$logs/$name.log" 2>&1 9>&-
+        EACH="$logs/exact" logs="$logs" T="$T" seeds="$seeds" ${SET:-RUNS=5} \
+        bash -c "$(declare -f host installed install tools disk fuzzing); $command" >"$logs/$name.log" 2>&1 9>&-
     code=$?
+    scrub
     took=$(((SECONDS - began + 30) / 60))
     if [ $code = 0 ]; then
         touch "$logs/$name.done"
         say "$name: done in $took minutes"
     else
         say "$name: FAILED with $code after $took minutes: $(tail -1 "$logs/$name.log" | cut -c1-200)"
-        [ $((SECONDS - began)) -lt $((most * 60)) ] || tidy
-        [[ " host virtax tools modules build disk " != *" $name "* ]] || { say "nothing more without it"; break; }
+        # One that failed may have left a machine too, and then the release's programs are not back.
+        [ $((SECONDS - began)) -lt $((most * 60)) ] && [ -z "$(held | comm -13 "$logs/held" -)" ] || tidy
+        [[ " host virtax tools modules build disk gate " != *" $name "* ]] || { say "nothing more without it"; break; }
     fi
 done 3< <(steps)
 say "finished after $((($(date +%s) - $(cat "$logs/began")) / 60)) minutes; not done: $(steps | while read -r name _; do [ -z "$name" ] || [ -f "$logs/$name.done" ] || printf '%s ' "$name"; done)"

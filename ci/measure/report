@@ -24,7 +24,10 @@ class Log:
     def __init__(self, path, text=None):
         self.rows, self.left_out, self.host, self.cpu, self.board = [], 0, {}, "?", ""
         self.command = self.date = self.last = "?"
+        self.facts = []
+        self.commit = ""
         self.marks = []  # ms
+        seconds = []  # what a run said each second: when, and how many inputs were done
         self.path = path
         for line in (text or path.read_text(errors="replace")).splitlines():
             if line.startswith("command: ") and self.command == "?":
@@ -34,6 +37,10 @@ class Log:
                 self.date = self.last if self.date == "?" else self.date
             elif marked := re.match(r"marked in ([\d.]+)(ms|µs): ", line):
                 self.marks.append(float(marked[1]) / (1 if marked[2] == "ms" else 1000))
+            elif line.startswith("== run "):
+                seconds = []
+            elif said := re.match(r"time=([\d.]+)s execs=(\d+) ", line):
+                seconds.append((float(said[1]), int(said[2])))
             elif line.startswith("@ cpu "):
                 self.cpu = line[6:].strip()
             elif line.startswith("@ board"):
@@ -43,9 +50,12 @@ class Log:
                 # A value may have spaces in it.
                 row = dict(re.findall(r"(\w+)=(.*?)(?=\s+\w+=|$)", line[2:]))
                 row["table"] = words[0]
+                row["said"] = seconds
                 if words[0] == "host":
                     self.host = row
-                elif row.get("clean") == "yes":
+                elif words[0] == "fact":
+                    self.facts.append({"name": words[1].split("=")[1], "value": line.split(" value=", 1)[1]})
+                elif words[0] in ("series", "mark") or row.get("clean") == "yes":
                     self.rows.append(row)
                 elif "clean" in row:
                     self.left_out += 1
@@ -84,8 +94,9 @@ def source(log):
     board = f", {log.board}" if log.board else ""
     # A log of several starts has the date of each.
     date = log.date if log.last == log.date else f"starts from {log.date} to {log.last}"
+    commit = f"; measured at commit {log.commit}" if log.commit else ""
     return (f"*{host.get('kind', '?')}{board}; {log.cpu}, {host.get('cpus')} processors, {host.get('memory')}, "
-            f"kernel {host.get('kernel')}; {date}; `{command}`{left}*")
+            f"kernel {host.get('kernel')}; {date}; `{command}`{commit}{left}*")
 
 
 STEPS = ["pause", "release", "devices", "cpu", "resume"]
@@ -305,6 +316,137 @@ def campaigns(logs):
             + "\n\n".join({log.command.split(" start ")[1].split()[1]: source(log) for log in starts}.values()))
 
 
+def until(row, count):
+    """When a run had done its first `count` inputs: between the two lines around that, or None if it never had."""
+    before = (0.0, 0)
+    for at in row["said"]:
+        if at[1] >= count:
+            return before[0] + (at[0] - before[0]) * (count - before[1]) / (at[1] - before[1])
+        before = at
+    return None
+
+
+def fair(logs):
+    log = logs["fair"]
+    # The other lengths, and the loop through the worker, are steps of their own in the same session.
+    some = [log, *(logs[name] for name in ("worker", "pair", "long-pair") if name in logs)]
+    runs = [run for one in some for run in one.where(table="fair")]
+    lengths = sorted({int(run["seconds"]) for run in runs})
+    stock = {seconds: defaultdict(list) for seconds in lengths}
+    for run in runs:
+        if run["side"] == "stock":
+            stock[int(run["seconds"])][run["way"]].append(run)
+    rows = []
+    for seconds in lengths:
+        for way, of in stock[seconds].items():
+            writes = [float(run["writes"]) / float(run["lasted"]) for run in of]
+            rows.append([way, f"{len(of)} x {seconds} s", spread(column(of, "rate"), 1), *(spread([v / 1000 for v in column(of, name)]) for name in ("start", "run", "stop")),
+                         int(sum(column(of, "failures"))), spread(writes), spread(column(of, "load"), 1)])
+    said = "**Stock Virtax, at each setting**\n\n" + table(
+        ["At a time / machines", "Runs", "Inputs a second", "Start, ms", "Input, ms", "Stop, ms", "Failures",
+         "Writes to the disk a second, all of the run", "Load before"], rows)
+    # Its best setting at each length, by the median.
+    best = {seconds: max(of.items(), key=lambda one: median(column(one[1], "rate"))) for seconds, of in stock.items() if of}
+    first = int(runs[0]["first"])
+    names = {("rewind", "release"): "rewind, release", ("rewind", "copy-back"): "rewind, copy-back",
+             ("worker", "release"): "rewind through the worker, release"}
+
+    def firsts(of):
+        return [at for at in (until(run, first) for run in of) if at is not None]
+
+    rows, base = [], {}
+    for seconds in lengths:
+        if seconds not in best:
+            continue
+        way, of = best[seconds]
+        rate, base[seconds] = column(of, "rate"), firsts(of)
+        took = spread(base[seconds], 1) if len(base[seconds]) == len(of) else f"reached in {len(base[seconds])} of {len(of)}"
+        rows.append([f"{seconds} s", f"stock Virtax, {way}", "", len(of), spread(rate, 1), "1", took, "1" if len(base[seconds]) == len(of) else ""])
+        kinds = dict.fromkeys((run["machines"], run["side"], run["mode"]) for run in runs if run["side"] != "stock" and int(run["seconds"]) == seconds)
+        for kind in sorted(kinds, key=lambda kind: (int(kind[0]), kind[1] == "rewind", kind[2] != "release")):
+            machines = kind[0]
+            of_kind = [run for run in runs if (run.get("machines"), run["side"], run.get("mode")) == kind and int(run["seconds"]) == seconds]
+            ours = column(of_kind, "rate")
+            ratio = f"{median(ours) / median(rate):.1f} ({min(ours) / max(rate):.1f} to {max(ours) / min(rate):.1f})"
+            took = firsts(of_kind) if machines == "1" else []
+            all_did = took and len(took) == len(of_kind)
+            faster = f"{median(base[seconds]) / median(took):.1f}" if all_did and len(base[seconds]) == len(of) else ""
+            rows.append([f"{seconds} s", names[kind[1:]], machines, len(of_kind), spread(ours, 1), ratio, "" if machines != "1" else spread(took, 1) if all_did else f"reached in {len(took)} of {len(of_kind)}", faster])
+    said += "\n\n**The same list of inputs, stock at its best setting**\n\n" + table(
+        ["Length", "", "Machines", "Runs", "Inputs a second", "Times stock", f"The first {first} inputs, s", "Times stock"], rows)
+    said += ("\n\nTimes stock: the ratio of the medians, and behind it the lowest run of ours to the highest of stock, and the other way round. "
+             f"The first {first} inputs are the same ones on both sides, counted when all of them are done, between the two lines, "
+             "about a second apart, that a run prints around that; only for one rewound machine, as others have other inputs.")
+    alone = [run for run in runs if run["side"] == "worker" and run["machines"] == "1"]
+    if alone:
+        said += ("\n\n**Through the worker** is the like-for-like row: stock and it both go through the public SDK, the control node and "
+                 "the worker, with the same harness and the same way of an input into the machine and back; stock starts a machine from a point "
+                 "for each input, it rewinds one. The worker's rewinds are in release mode, its only one, so there is no copy-back row. "
+                 "The other rewound loops drive a VMM of their own, with no worker, and give the input through shared memory. "
+                 f"Its medians with one machine: input and answer {spread([v / 1000 for v in column(alone, 'run')], 1)} ms, the rewind as its caller sees it "
+                 f"{spread([v / 1000 for v in column(alone, 'rewind')], 1)} ms, the machine held still {spread([v / 1000 for v in column(alone, 'held')], 1)} ms of that.")
+    return said + "\n\n" + "\n\n".join(source(one) for one in some)
+
+
+def series(logs):
+    log = logs["series"]
+    # Every run is told: one that was not clean cannot be made again on a worker of the same age.
+    rows, doubt = [], 0
+    runs = log.where(table="series")
+    last = max(int(run["nth"]) for run in runs)
+    for way in dict.fromkeys(run["way"] for run in runs):
+        of = {int(run["nth"]): run for run in runs if run["way"] == way}
+        for what, name, scale, digits in (("inputs a second", "rate", 1, 1), ("start, ms", "start", 1000, 0), ("stop, ms", "stop", 1000, 0)):
+            cells = []
+            for run in range(1, last + 1):
+                if run not in of or name not in of[run]:
+                    cells.append("")
+                    continue
+                star = "" if of[run]["quiet"] == "yes" else "*"
+                doubt += bool(star) and name == "rate"
+                cells.append(number(float(of[run][name]) / scale, digits) + star)
+            rows.append([way, what, *cells])
+    note = f"\n\n{runs[0]['seconds']} s for each run. " + (f"\\* {doubt} runs were not clean." if doubt else "All were clean.")
+    return (table(["At a time / machines", "", *(f"Run {n}" for n in range(1, last)), "After a new start"], rows)
+            + note + "\n\n" + source(log))
+
+
+def marksteps(logs):
+    log = logs["mark-steps"]
+    names = {"look": "a first look, with the machine stopped", "stream": "the init's stream ends", "pause": "pause", "settle": "settle",
+             "save": "save the state", "standing": "what a rewind compares with", "freeze": "**freeze the memory**",
+             "held": "from the pause on, all of it", "call": "**the call, as its caller sees it**"}
+    runs = log.where(table="mark")
+    columns = [(pages, pinned) for pinned in ("no", "yes") for pages in dict.fromkeys(run["pages"] for run in runs)]
+    of = {one: [run for run in runs if (run["pages"], run["pinned"]) == one] for one in columns}
+    rows = [[what, *(spread(column(of[one], name)) for one in columns)] for name, what in names.items()]
+    head = [f"{number(float(pages))} pages{', one processor of the host' if pinned == 'yes' else ''} ({len(of[pages, pinned])} marks)" for pages, pinned in columns]
+    doubt = sum(run["quiet"] != "yes" for run in runs)
+    return (table(["us", *head], rows) + f"\n\nLinux {runs[0]['kernel']}. A VMM with timers in it, which nothing else here was measured with. "
+            + (f"{doubt} of the {len(runs)} marks were in a series that was not clean." if doubt else "All marks were in clean series.")
+            + "\n\n" + source(log))
+
+
+def checks(logs):
+    some = [logs[name] for name in ("checks", "points") if name in logs]
+    if not some:
+        raise KeyError("checks or points")
+    runs = [run for log in some for run in log.where(table="check")]
+    rows = []
+    for name in dict.fromkeys(run["check"] for run in runs):
+        row = [f"`{name}`"]
+        for mode in ("release", "copy-back"):
+            row.append(", ".join(f"{run['result']}, {run['passed']} of {int(run['passed']) + int(run['failed'])}"
+                                 for run in runs if run["check"] == name and run["mode"] == mode))
+        rows.append(row)
+    return table(["Check", "Release", "Copy-back"], rows) + "\n\n" + "\n\n".join(source(log) for log in some)
+
+
+def host(logs):
+    log = logs["gate"]
+    return table(["What", ""], [[row["name"], row["value"]] for row in log.facts]) + "\n\n" + source(log)
+
+
 def exact(logs):
     # exact.log, and exact-*.log if some suites were run on their own.
     some = [logs["exact"], *(log for name, log in logs.items() if name.startswith("exact-"))]
@@ -387,7 +529,7 @@ def states(logs):
             + f"\n\nThe state led to more new edges than chance did in **{more} of {len(rows)}** rounds.\n\n*nested; {days}*")
 
 
-TABLES = {f.__name__: f for f in (exact, rewind, tlb, module, oracle, view, public, loop, phases, feedback, campaigns, planted, states)}
+TABLES = {f.__name__: f for f in (host, exact, fair, series, checks, marksteps, rewind, tlb, module, oracle, view, public, loop, phases, feedback, campaigns, planted, states)}
 
 
 def main():
@@ -402,6 +544,13 @@ def main():
             for name, command in re.findall(r"^\S+ (\S+): begins \(((?:\w+=\S+ )+ci/.*)\)$", (where / "progress").read_text(), re.M):
                 if name in hosts[host] and "=" not in hosts[host][name].command.split("ci/")[0]:
                     hosts[host][name].command = command + " (RUNS=5)"
+        # Written by ci/measure/all as it began: the commit, and what was not in it.
+        if (where / "commit").exists():
+            lines = (where / "commit").read_text().splitlines()
+            commits = list(dict.fromkeys(line[:12] for line in lines if re.fullmatch(r"[0-9a-f]{40}", line)))
+            beside = any(not re.fullmatch(r"[0-9a-f]{40}", line) for line in lines)
+            for log in hosts[host].values():
+                log.commit = " and ".join(commits) + (" with changes that were not in it" if beside else "")
         if (where / "campaign.tsv").exists():
             hosts[host]["legs"] = (where / "campaign.tsv").read_text().splitlines()
         for name in ("crashes", "edges"):

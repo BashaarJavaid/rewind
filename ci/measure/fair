@@ -1,0 +1,198 @@
+#!/bin/bash
+# Stock Virtax and the rewound loop beside each other on one host: the same inputs in the same order, the same lengths of
+# run, and the same look at the host before and after each.
+#   ci/measure/fair block DIRECTORY STOCK-DIRECTORY SEEDS KEPT    RUNS clean runs of each
+#   ci/measure/fair worker STOCK-DIRECTORY SEEDS KEPT             the same loop through the worker, by the public API alone: one
+#                                                                 machine, rewound after each input. Needs the programs of
+#                                                                 patches/ in place: ci/measure/public with PROGRAMS ...
+#   ci/measure/fair pair DIRECTORY STOCK-DIRECTORY SEEDS KEPT LOG    one longer run, LONGEST, of stock at the best setting that
+#                                                                 LOG, a `block`'s, has, and of one machine with copy-back
+#   ci/measure/fair series STOCK-DIRECTORY SEEDS KEPT             does stock get slower from run to run on one worker?
+# The control node and the worker are started anew before each run of stock in `block`. In `series` they are not: SERIES (6)
+# runs of a setting one after another, then a new start and one more. KEPT gets, for each run, what it said each second,
+# /proc/diskstats before and after it, and what the worker's journal has of it.
+#   SECONDS_EACH=30 LONG=120              the lengths of the runs; the long ones are at stock's best setting of the short ones
+#   LONGEST=300                           the length of `pair`, and of one run of `worker`
+#   WAYS=4/16,8/28,16/40,32/112           stock: machines started, and inputs run, at a time / machines at most
+#   MACHINES=1,4 WHOLE=64                 rewound machines side by side; WHOLE once, for 30 s, and several for LONG once
+#   FIRST=600                             the time to so many first inputs is worked out by ci/measure/report
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+how=$1
+shift
+seconds=${SECONDS_EACH:-30} long=${LONG:-120} longest=${LONGEST:-300} first=${FIRST:-600}
+mkdir -p "/dev/shm/measure-$$"
+export TMPDIR=/dev/shm/measure-$$ VMM=$vmm BUILT=1 LEAD=${LEAD:-25}
+trap 'rm -f "$said"; sudo rm -rf "$TMPDIR"' EXIT
+. ~/cluster/env
+
+anew() {
+    sudo systemctl restart virtax-control
+    timeout 60 sh -c 'until vx machine list >/dev/null 2>&1; do sleep 1; done'
+    sudo systemctl restart virtax-worker
+    # It has the socket for names when it is through with its start.
+    timeout 60 sh -c 'until sudo ss -ltnpH "sport = :53" | grep -q "pid=$(systemctl show -p MainPID --value virtax-worker),"; do sleep 1; done'
+    sleep 5
+}
+
+device=$(lsblk -rno PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null | head -1)
+[ -n "$device" ] || device=$(lsblk -dno NAME,TYPE | awk '$2 == "disk" { print $1; exit }')
+# The disk's own counters. A volume of EBS also counts for how long it was held back by its limits, in log page 0xD0.
+disk() {
+    cat /proc/diskstats
+    [[ $device != nvme* ]] || sudo nvme get-log "/dev/$device" --log-id=0xD0 --log-len=4096 --raw-binary 2>/dev/null | base64 -w0 | sed 's/^/ebs: /' || true
+}
+
+# one KEY WORDS-OF-THE-RESULT... -- COMMAND...: a run, looked at before and after.
+one() {
+    local key=$1 words=() began worker lines doubtful
+    shift
+    while [ "$1" != -- ]; do words+=("$1"); shift; done
+    shift
+    name=$(echo "$key-$(($(ls "$kept" | grep -c '\.log$') + 1))" | tr '/ ' '-_')
+    echo "== run $name"
+    begin
+    disk >"$kept/$name.disk-before"
+    began=$(date +%s)
+    worker=$(systemctl show -p MainPID --value virtax-worker)
+    "$@" 2>&1 | tee "$said" || { echo "the run failed"; broke=yes; }
+    disk >"$kept/$name.disk-after"
+    finish
+    [ -z "${broke:-}" ] || { clean=no broke=; }
+    cp "$said" "$kept/$name.log"
+    # Lines that might hold a secret are not kept. None had one of these words so far.
+    doubtful='api.?key|secret|password|passwd|bearer|private.?key|authorization|token|credential'
+    sudo journalctl -u virtax-worker "_PID=$worker" --since "@$began" --until "@$(($(date +%s) + 1))" --no-pager --no-hostname -o short-iso-precise >"$TMPDIR/journal"
+    lines=$(wc -l <"$TMPDIR/journal")
+    grep -viE "$doubtful" "$TMPDIR/journal" | gzip >"$kept/$name.journal.gz" || true
+    echo "journal: $lines lines, $(grep -ciE "$doubtful" "$TMPDIR/journal" || true) of them not kept"
+    rm -f "$TMPDIR/journal"
+    result="${words[*]} load=$(cut -d' ' -f1 <<<"$load") busy=$busy writes=$(cat "$kept/$name.disk-after" "$kept/$name.disk-before" |
+        awk -v d="$device" '$3 == d { n[++i] = $8 } END { print n[1] - n[2] }') lasted=$(($(date +%s) - began))"
+}
+
+stock() { # KEY WAY SECONDS WORDS...
+    local key=$1 way=$2 for=$3
+    shift 3
+    load=$(cat /proc/loadavg)
+    one "$key" "$@" -- env ROUNDS=1 SECONDS_EACH="$for" STOCK="$way" MACHINES= fuzz/bin/bench - "$target" "$kernel" "$seeds"
+    result+=$(awk '
+        /^baseline: .* too: / { sub(/.* too: /, ""); printf " rate=%s failures=%s", $1, $(NF - 1) }
+        / median +p99/ { on = 1; next }
+        on && NF == 5 { printf " %s=%s %s_p99=%s", $1, $3, $1, $4; if ($1 == "remove") on = 0 }' "$said")
+    [[ $result = *rate=* ]] || clean=no
+}
+
+rewound() { # KEY MODE MACHINES SECONDS WORDS...
+    local key=$1 mode=$2 machines=$3 for=$4 out=$TMPDIR/rewound where=("$directory" "$kernel")
+    shift 4
+    [ "${HOW:-}" != worker ] || where=("$target")
+    load=$(cat /proc/loadavg)
+    one "$key" "$@" -- fuzz/bin/many "$machines" "$out" "${where[@]}" --seeds "$seeds" --blind \
+        $([ "$mode" = release ] || echo "--$mode") --seconds "$for" --budget-ms 20000
+    # What each machine said each second. The first one runs the same list of inputs as stock does.
+    for log in "$out"/*.log; do [ ! -f "$log" ] || sed "s/^/$(basename "$log" .log): /" "$log"; done >"$kept/$name.each"
+    [ "$machines" != 1 ] || { grep '^time=' "$out/1.log" || true; sed -n '/ median  *p99/,$p' "$out/1.log" >"$kept/$name.phases"; }
+    sudo rm -rf "$out"
+    result+=" rate=$(sed -n 's/^sum: .* execs\/s=\([0-9.]*\) .*/\1/p' "$said") exact=$(sed -n 's/^sum: .* exact=\([0-9/]*\).*/\1/p' "$said")"
+    # The medians of the one machine's phases: through the worker, the input's way there and back and the call.
+    [ "$machines" != 1 ] || result+=$(awk '/ median +p99/ { on = 1; next } on && NF == 5 { printf " %s=%s %s_p99=%s", $1, $3, $1, $4 }' "$kept/$name.phases")
+}
+
+declare -A rates
+# The setting of stock with the highest median of its clean short runs.
+best() {
+    for way in $ways; do
+        echo "$(tr ' ' '\n' <<<"${rates[$way]:-}" | grep . | sort -g | awk '{ v[NR] = $1 } END { print NR ? v[int((NR + 1) / 2)] : 0 }') $way"
+    done | sort -g | tail -1 | cut -d' ' -f2
+}
+
+row() { # KEY SECONDS stock WAY | rewind MODE MACHINES | worker MODE MACHINES
+    local key=$1 for=$2 side=$3
+    wanted "$key" || return 0
+    if [ "$side" = stock ]; then
+        anew
+        stock "$key" "$4" "$for" side=stock way="$4" seconds="$for" first="$first"
+        [ "$clean" = no ] || [ "$for" != "$seconds" ] || rates[$4]+=" $(sed 's/.* rate=\([0-9.]*\).*/\1/' <<<"$result")"
+    else
+        rewound "$key" "$4" "$5" "$for" side="$side" mode="$4" machines="$5" seconds="$for" first="$first"
+    fi
+    count "$key"
+    echo "@ fair clean=$clean $result"
+}
+
+case $how in
+block)
+    directory=$1 target=$2 seeds=$3
+    mkdir -p "$4"
+    kept=$(realpath "$4") ways=${WAYS:-4/16,8/28,16/40,32/112} counts=${MACHINES:-1,4} whole=${WHOLE:-64}
+    ways=${ways//,/ } counts=${counts//,/ }
+    keys=()
+    for round in $(rounds); do
+        for way in $ways; do row "stock $way $seconds" "$seconds" stock "$way"; done
+        for machines in $counts; do for mode in release copy-back; do
+            row "rewind $mode $machines $seconds" "$seconds" rewind "$mode" "$machines"
+        done; done
+    done
+    top=$(best)
+    echo "== stock's best setting in the runs of $seconds s: $top"
+    # Those of one machine first, then the whole host once, then the others: what a cut-off would lose is wanted least.
+    for round in $(rounds); do
+        row "stock $top $long" "$long" stock "$top"
+        for mode in release copy-back; do row "rewind $mode 1 $long" "$long" rewind "$mode" 1; done
+    done
+    for mode in release copy-back; do RUNS=1 row "rewind $mode $whole $seconds" "$seconds" rewind "$mode" "$whole"; done
+    for machines in $counts; do for mode in release copy-back; do
+        RUNS=1 row "rewind $mode $machines $long" "$long" rewind "$mode" "$machines"
+    done; done
+    for way in $ways; do keys+=("stock $way $seconds"); done
+    keys+=("stock $top $long" "rewind release 1 $long" "rewind copy-back 1 $long")
+    for machines in $counts; do for mode in release copy-back; do keys+=("rewind $mode $machines $seconds"); done; done
+    enough "${keys[@]}"
+    ;;
+worker)
+    # The worker's rewinds are those that release pages: it has no other.
+    export HOW=worker
+    target=$1 seeds=$2 directory=
+    mkdir -p "$3"
+    kept=$(realpath "$3") counts=${MACHINES:-1,4} keys=()
+    counts=${counts//,/ }
+    for round in $(rounds); do for machines in $counts; do
+        row "worker $machines $seconds" "$seconds" worker release "$machines"
+    done; done
+    for round in $(rounds); do row "worker 1 $long" "$long" worker release 1; done
+    RUNS=1 row "worker 1 $longest" "$longest" worker release 1
+    for machines in $counts; do
+        [ "$machines" = 1 ] || RUNS=1 row "worker $machines $long" "$long" worker release "$machines"
+        keys+=("worker $machines $seconds")
+    done
+    enough "${keys[@]}" "worker 1 $long"
+    ;;
+pair)
+    directory=$1 target=$2 seeds=$3
+    mkdir -p "$4"
+    kept=$(realpath "$4") top=$(sed -n "s/^== stock's best setting .*: //p" "$5" | tail -1)
+    [ -n "$top" ] || { echo "$5 does not say which setting of stock is best"; exit 1; }
+    RUNS=1
+    for round in $(rounds); do
+        row "stock $top $longest" "$longest" stock "$top"
+        row "rewind copy-back 1 $longest" "$longest" rewind copy-back 1
+    done
+    enough "stock $top $longest" "rewind copy-back 1 $longest"
+    ;;
+series)
+    target=$1 seeds=$2
+    mkdir -p "$3"
+    kept=$(realpath "$3") ways=${WAYS:-2/8,8/28} number=${SERIES:-6}
+    # A run that was not clean is not made again, as the worker would be older then: it is kept, and told.
+    for way in ${ways//,/ }; do
+        anew
+        for run in $(seq $((number + 1))); do
+            [ "$run" -le "$number" ] || anew
+            stock "series $way $run" "$way" "$seconds" way="$way" nth="$run" seconds="$seconds" after=$([ "$run" -le "$number" ] && [ "$run" != 1 ] && echo run || echo start)
+            echo "@ series quiet=$clean $result"
+        done
+    done
+    ;;
+*) echo "usage: ci/measure/fair block|worker|pair|series ..." >&2; exit 2 ;;
+esac

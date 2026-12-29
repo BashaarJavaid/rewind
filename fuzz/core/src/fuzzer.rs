@@ -210,6 +210,7 @@ impl Fuzzer {
             }
             Verdict::Crash { key } => self.crashes.record(key, &self.input, self.executions)?,
             Verdict::Hang => self.hangs += 1,
+            Verdict::Failed => {}
         }
         Ok(())
     }

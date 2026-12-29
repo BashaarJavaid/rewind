@@ -1,0 +1,38 @@
+#!/bin/bash
+# Where the time of a mark goes: a VMM with timers in it, from a checkout of its own beside this one, so that nothing that
+# is measured elsewhere has them.
+#   ci/measure/mark-steps build     makes and builds that checkout, with mark/steps.patch
+#   ci/measure/mark-steps run       mark/steps.sh there, unpinned and then on one processor, and once freeze-trace.sh
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+from=$PWD/ci/measure/mark
+export TMPDIR=${TMPDIR:-/tmp}
+tree=$PWD-mark-steps
+case $1 in
+build)
+    rsync -a --delete --exclude /target --exclude /bundle --exclude '/logs-*' ./ "$tree/"
+    cd "$tree"
+    patch -p1 --quiet <"$from/steps.patch"
+    cargo build --quiet --release --package virtax-vmm
+    # With what rewind/run would build, or the first mark waits for it.
+    cargo build --quiet --release --manifest-path rewind/Cargo.toml --target-dir target/rewind
+    ;;
+run)
+    cd "$tree"
+    echo "the VMM with timers: $(sha256sum target/release/virtax-vmm)"
+    for pinned in no yes; do
+        # As in lib.sh: what else runs is looked at before and after, and a series that was not clean is told.
+        begin
+        PIN=$([ $pinned = no ] || echo 1) "$from/steps.sh" $([ $pinned = no ] && echo "${MARK_ROUNDS:-10}" || echo "${MARK_PINNED:-3}") | tee "$said"
+        finish
+        sed -nE 's/^(pages=.*[a-z]=[0-9]+) marked in ([0-9.]+)(ms|µs).*/\1 \2 \3/p' "$said" |
+            awk -v c="$clean" -v p="$pinned" -v k="$(uname -r)" '{ ms = $NF == "ms" ? $(NF - 1) : $(NF - 1) / 1000; NF -= 2; print "@ mark quiet=" c, "pinned=" p, "kernel=" k, $0, "call=" int(ms * 1000) }'
+    done
+    # The best that can be had: not every kernel can trace, and nothing hangs on it.
+    timeout 120 "$from/freeze-trace.sh" >"$TMPDIR/freeze.trace" 2>"$said" && gzip -c "$TMPDIR/freeze.trace" >"${EACH:-target/exact}/freeze.trace.gz" &&
+        echo "freeze traced: $(wc -l <"$TMPDIR/freeze.trace") lines" || { echo "the freeze was not traced:"; tail -3 "$said"; }
+    rm -f "$TMPDIR/freeze.trace"
+    # Whatever became of it, nothing is traced from here on.
+    ! sudo test -d /sys/kernel/tracing/events || echo nop | sudo tee /sys/kernel/tracing/current_tracer >/dev/null
+    ;;
+esac

@@ -1,0 +1,36 @@
+#!/bin/bash
+# The checks that each part of this repository has of its own, and points as corpus: do they pass on this host?
+#   ci/measure/checks parts                       fuzz/bin/check and harness/amb/run check both ways to rewind, view/run check
+#   ci/measure/checks points PROGRAMS TARGET      fuzz/points/scenario with the patched programs in place of the release's,
+#                                                 which are put back; SECONDS_EACH is for its campaigns
+# What each said goes to EACH (target/exact) too.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+each=${EACH:-$PWD/target/exact}/checks
+mkdir -p "$each"
+wrong=0
+check() { # NAME MODE COMMAND...
+    local name=$1 mode=$2 result=PASS file
+    shift 2
+    file="$each/${name//\//-}.$mode"
+    "$@" >"$file" 2>&1 || { result=FAIL wrong=1; }
+    ! grep -aq '^FAIL' "$file" || { result=FAIL wrong=1; }
+    echo "@ check clean=yes check=$name mode=$mode result=$result passed=$(grep -ac '^PASS' "$file" || true) failed=$(grep -ac '^FAIL' "$file" || true)"
+    grep -aE '^(PASS|FAIL|ok|WRONG|== |sum:|crash saved|.*exact|[0-9]+ failed)' "$file" | grep -av '^time=' | cut -c1-220 | sed 's/^/    /' || true
+    [ $result = PASS ] || tail -15 "$file"
+}
+case $1 in
+parts)
+    for mode in release copy-back; do
+        export COPY_BACK=
+        [ $mode = release ] || COPY_BACK=1
+        check fuzz/bin/check $mode env BUILT=1 fuzz/bin/check
+        check harness/amb $mode harness/amb/run check
+    done
+    unset COPY_BACK
+    check view/run release view/run check
+    ;;
+points) check fuzz/points release ci/measure/public with "$2" fuzz/points/scenario "$3" crash fan ;;
+*) echo "usage: ci/measure/checks parts|points ..." >&2; exit 2 ;;
+esac
+exit $wrong

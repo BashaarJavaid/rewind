@@ -1,0 +1,47 @@
+#!/bin/bash
+# Is it worth to go on with this host? 100 rewinds each way, every one hashed. Then what else a reader of the numbers would
+# ask of the host: its volume, its load, and whether KVM delivers a guest's interrupts by AVIC (AMD) or APICv (Intel).
+#   ci/measure/gate          VOLUME=gp3,16000-IOPS is what the one who rented the host knows of its disk
+# Fails if a rewind was not exact, and at nothing else.
+. "$(dirname "$0")/lib.sh"
+facts "$@"
+export VMM=$vmm
+wrong=0
+for mode in release copy-back; do
+    COPY_BACK=$([ $mode = release ] || echo 1) rewind/run cycle --pages 100 --rewinds 100 --hash >"$said" 2>&1 || wrong=1
+    exact=$(grep -E '^[0-9]+/[0-9]+ exact$' "$said" || true)
+    [ "$exact" = "100/100 exact" ] || { wrong=1; tail -20 "$said"; }
+    echo "GATE $mode: ${exact:-no rewind was looked at}"
+done
+[ $wrong = 0 ] || exit 1
+
+fact() { echo "@ fact name=$1 value=${*:2}"; }
+# For what a volume of EBS says of itself, which ci/measure/fair keeps beside each run.
+[ ! -e /dev/nvme0 ] || command -v nvme >/dev/null || sudo apt-get install -y -qq nvme-cli >/dev/null 2>&1 || true
+fact load "$(cat /proc/loadavg)"
+fact volume "${VOLUME:-not said}; $(lsblk -dno NAME,SIZE,MODEL | grep -v '^loop' | tr -s ' \n' ' ')"
+# Nothing from here on may end this.
+set +e
+settings="kvm_amd avic npt vls"
+! grep -qw GenuineIntel /proc/cpuinfo || settings="kvm_intel enable_apicv ept vpid"
+for name in ${settings#* }; do
+    file=/sys/module/${settings%% *}/parameters/$name
+    [ ! -r "$file" ] || fact "$name" "$(cat "$file")"
+done
+trace=/sys/kernel/tracing
+if sudo test -d $trace/events/kvm/kvm_apicv_accept_irq; then
+    events="kvm_apicv_accept_irq kvm_apicv_inhibit_changed"
+    turn() { for event in $events; do echo "$1" | sudo tee $trace/events/kvm/$event/enable >/dev/null; done; }
+    sudo sh -c "echo >$trace/trace"
+    turn 1
+    rewind/run cycle --pages 100 --rewinds 100 >/dev/null 2>&1
+    turn 0
+    sudo cat $trace/trace >"$said"
+    sudo sh -c "echo >$trace/trace"
+    # KVM says so at this tracepoint for each interrupt that goes in that way.
+    fact delivered "$(grep -c kvm_apicv_accept_irq: "$said") interrupts by AVIC or APICv in 100 rewinds"
+    grep kvm_apicv_inhibit_changed: "$said" | sed 's/.*: kvm/kvm/' | sort | uniq -c | head -8
+else
+    fact delivered "not known: this kernel has no such tracepoint"
+fi
+exit 0

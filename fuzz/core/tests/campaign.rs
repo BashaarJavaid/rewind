@@ -168,6 +168,17 @@ fn a_campaign_goes_on_after_hangs_and_does_not_keep_them() {
 }
 
 #[test]
+fn a_failure_of_the_executor_is_neither_a_hang_nor_kept() {
+    let dir = directory("failed");
+    let mut executor = Scripted(|_: &[u8]| Verdict::Failed);
+    let mut fuzzer = Fuzzer::new(config(0, true), &dir).unwrap();
+    fuzzer.add_seed(&mut executor, b"seed").unwrap();
+    let stats = fuzzer.stats();
+    assert_eq!((stats.executions, stats.hangs), (1, 0), "{stats}");
+    assert_eq!((stats.corpus, stats.crashes), (0, 0), "{stats}");
+}
+
+#[test]
 fn bad_starts_are_refused() {
     let dir = directory("refused");
     let mut fuzzer = Fuzzer::new(config(0, true), &dir).unwrap();

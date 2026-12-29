@@ -20,7 +20,7 @@ module() {
 
 facts() {
     local set= name
-    for name in SECONDS_EACH WHOLE_HOST MACHINES KERNEL COPY_BACK LEG; do [ -z "${!name:-}" ] || set+="$name=${!name} "; done
+    for name in SECONDS_EACH LONG LONGEST WAYS WHOLE FIRST SERIES WHOLE_HOST MACHINES REWINDS KERNEL COPY_BACK LEG; do [ -z "${!name:-}" ] || set+="$name=${!name} "; done
     echo "command: RUNS=$RUNS ${set}ci/measure/${0##*/}$([ $# = 0 ] || printf ' %q' "$@")"
     echo "date: $(date -u +%FT%TZ)"
     # A processor that is itself in a machine says so.
@@ -39,7 +39,7 @@ builds() { pgrep -ax 'cargo|rustc|cc1|clang.*|zig|ld|make' || true; }
 
 # The host is quiet before a run: over 3 s, all else on it takes less than half of one processor.
 begin() {
-    local try a i s a2 i2 s2 busy
+    local try a i s a2 i2 s2
     for try in $(seq 40); do
         read -r a i s < <(ticks); sleep 3; read -r a2 i2 s2 < <(ticks)
         busy=$(awk -v a=$((a2 - a)) -v i=$((i2 - i)) -v n="$(nproc)" 'BEGIN { printf "%.0f", 100 * n * (a - i) / a }')

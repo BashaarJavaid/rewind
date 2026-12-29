@@ -75,12 +75,16 @@ pub struct Stock {
     coverage: Vec<u8>,
 }
 
-fn micros(since: Instant) -> u64 {
+pub(crate) fn micros(since: Instant) -> u64 {
     since.elapsed().as_micros() as u64
 }
 
 /// Runs `command` in the machine's shell and says how it ended, and what it wrote.
-async fn shell(client: &Client, machine: &MachineId, command: &str) -> Result<String, Error> {
+pub(crate) async fn shell(
+    client: &Client,
+    machine: &MachineId,
+    command: &str,
+) -> Result<String, Error> {
     let typed = tokio_stream::once(Typed::End);
     let exec = Exec::new(["sh", "-c", command]);
     let mut written = client.machine(machine).exec(exec, typed).await?;
@@ -97,6 +101,85 @@ async fn shell(client: &Client, machine: &MachineId, command: &str) -> Result<St
     Ok(said)
 }
 
+/// A machine whose harness said READY, on a disk copied from `image`. With `label`, it has that one, set to `true`.
+pub(crate) async fn boot(
+    client: &Client,
+    image: &str,
+    target: &Path,
+    label: Option<&str>,
+) -> Result<MachineId, String> {
+    let told = |error: Error| error.to_string();
+    let disk = client.disk(image.to_owned()).copy().wait().await;
+    let disk = disk.map_err(told)?;
+    let command = "until [ -e /tmp/go ]; do sleep 0.1; done; exec /tmp/target/start";
+    let mut source = client
+        .machines()
+        .create_oci(&disk.id, Size::default())
+        .command(["sh", "-c", command])
+        .name("fuzz baseline, source");
+    if let Some(label) = label {
+        source = source.label(label, "true");
+    }
+    let source = source.wait().await.map_err(told)?;
+    let Arrival::Arrived(source) = source else {
+        return Err(format!("the first machine did not start: {source:?}"));
+    };
+    let files = std::fs::read_dir(target).map_err(|error| error.to_string())?;
+    for file in files.map(|file| file.expect("an entry").path()) {
+        if file.is_file() {
+            let name = file.file_name().expect("a name").to_string_lossy();
+            let bytes = std::fs::read(&file).map_err(|error| error.to_string())?;
+            let path = format!("/tmp/target/{name}").into_bytes();
+            let bytes = tokio_stream::once(bytes);
+            let fs = client.machine(&source.id).fs();
+            let written = fs.write(path, bytes, Some(0o755), None).await;
+            written.map_err(told)?;
+        }
+    }
+    // The disk is written out before the point is taken, as for the rewind.
+    let wait = format!("touch /tmp/go; sync; until [ -S {SOCKET} ]; do sleep 0.1; done");
+    let ready = shell(client, &source.id, &wait);
+    if tokio::time::timeout(BOOTING, ready).await.is_err() {
+        return Err("the harness did not say READY".into());
+    }
+    Ok(source.id)
+}
+
+/// Sends the input through a tunnel and reads what came of it: the harness's byte, the map and the report.
+pub(crate) async fn answer(
+    client: &Client,
+    machine: &MachineId,
+    input: &[u8],
+    budget: Duration,
+) -> Result<(Verdict, Vec<u8>), String> {
+    let sent = [&(input.len() as u32).to_le_bytes()[..], input].concat();
+    let to = TunnelTo::Socket(SOCKET.to_owned());
+    let answer = async {
+        let machine = client.machine(machine);
+        let mut back = machine
+            .tunnel(to, tokio_stream::once(sent))
+            .await
+            .map_err(|error| error.to_string())?;
+        let mut answer = Vec::new();
+        while answer.len() < 1 + MAP + REPORT {
+            let bytes = back.next().await.ok_or("the tunnel ended")?;
+            answer.extend(bytes.map_err(|error| error.to_string())?);
+        }
+        Ok::<_, String>(answer)
+    };
+    let Ok(answer) = tokio::time::timeout(budget, answer).await else {
+        eprintln!("baseline: no answer to an input in {budget:?}");
+        return Ok((Verdict::Hang, vec![0; MAP]));
+    };
+    let answer = answer?;
+    let (map, report) = answer[1..].split_at(MAP);
+    match answer[0] {
+        DONE => Ok((Verdict::Ok, map.to_vec())),
+        CRASH => Ok((crash(report), map.to_vec())),
+        byte => Err(format!("the harness said {byte:#x}")),
+    }
+}
+
 impl Shared {
     /// A machine whose harness said READY, on a disk copied from `image`, and a point of it.
     async fn new(
@@ -107,46 +190,15 @@ impl Shared {
     ) -> Result<Self, String> {
         let told = |error: Error| error.to_string();
         let client = Client::from_env().await.map_err(told)?;
-        let disk = client.disk(image.to_owned()).copy().wait().await;
-        let disk = disk.map_err(told)?;
-        let command = "until [ -e /tmp/go ]; do sleep 0.1; done; exec /tmp/target/start";
-        let source = client
-            .machines()
-            .create_oci(&disk.id, Size::default())
-            .command(["sh", "-c", command])
-            .name("fuzz baseline, source")
-            .wait()
-            .await
-            .map_err(told)?;
-        let Arrival::Arrived(source) = source else {
-            return Err(format!("the first machine did not start: {source:?}"));
-        };
-        let files = std::fs::read_dir(target).map_err(|error| error.to_string())?;
-        for file in files.map(|file| file.expect("an entry").path()) {
-            if file.is_file() {
-                let name = file.file_name().expect("a name").to_string_lossy();
-                let bytes = std::fs::read(&file).map_err(|error| error.to_string())?;
-                let path = format!("/tmp/target/{name}").into_bytes();
-                let bytes = tokio_stream::once(bytes);
-                let fs = client.machine(&source.id).fs();
-                let written = fs.write(path, bytes, Some(0o755), None).await;
-                written.map_err(told)?;
-            }
-        }
-        // The disk is written out before the point is taken, as for the rewind.
-        let wait = format!("touch /tmp/go; sync; until [ -S {SOCKET} ]; do sleep 0.1; done");
-        let ready = shell(&client, &source.id, &wait);
-        if tokio::time::timeout(BOOTING, ready).await.is_err() {
-            return Err("the harness did not say READY".into());
-        }
-        let point = client.machine(&source.id).capture().wait().await;
+        let source = boot(&client, image, target, None).await?;
+        let point = client.machine(&source).capture().wait().await;
         let point = point.map_err(told)?;
         client.point(&point.id).pin().await.map_err(told)?;
         let boot = point.disk("boot").ok_or("the point has no boot disk")?;
         Ok(Self {
             boot: boot.to_owned().into(),
             point: point.id.clone(),
-            source: source.id,
+            source,
             client,
             inputs,
             next: AtomicUsize::new(0),
@@ -184,36 +236,6 @@ impl Shared {
                 tokio::time::sleep(Duration::from_millis(100)).await;
                 Err(why.to_string())
             }
-        }
-    }
-
-    /// Sends the input through a tunnel and reads what came of it: the harness's byte, the map and the report.
-    async fn input(&self, machine: &MachineId, input: &[u8]) -> Result<(Verdict, Vec<u8>), String> {
-        let sent = [&(input.len() as u32).to_le_bytes()[..], input].concat();
-        let to = TunnelTo::Socket(SOCKET.to_owned());
-        let answer = async {
-            let machine = self.client.machine(machine);
-            let mut back = machine
-                .tunnel(to, tokio_stream::once(sent))
-                .await
-                .map_err(|error| error.to_string())?;
-            let mut answer = Vec::new();
-            while answer.len() < 1 + MAP + REPORT {
-                let bytes = back.next().await.ok_or("the tunnel ended")?;
-                answer.extend(bytes.map_err(|error| error.to_string())?);
-            }
-            Ok::<_, String>(answer)
-        };
-        let Ok(answer) = tokio::time::timeout(self.budget, answer).await else {
-            eprintln!("baseline: no answer to an input in {:?}", self.budget);
-            return Ok((Verdict::Hang, vec![0; MAP]));
-        };
-        let answer = answer?;
-        let (map, report) = answer[1..].split_at(MAP);
-        match answer[0] {
-            DONE => Ok((Verdict::Ok, map.to_vec())),
-            CRASH => Ok((crash(report), map.to_vec())),
-            byte => Err(format!("the harness said {byte:#x}")),
         }
     }
 
@@ -281,7 +303,7 @@ async fn runs(
         };
         let began = Instant::now();
         // An input is tried on one machine alone; the next in line would wait for one that is lost.
-        let ran = shared.input(&machine.id, input).await;
+        let ran = answer(&shared.client, &machine.id, input, shared.budget).await;
         let ran_for = micros(began);
         let (verdict, coverage) = ran.unwrap_or_else(|why| {
             shared.failed(&format!("input {number}: {why}"));

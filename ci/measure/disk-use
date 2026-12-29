@@ -1,0 +1,38 @@
+#!/bin/bash
+# Is a rewind refused when the machine used a disk of the storage server since its mark, however often? The rewinds are asked
+# for by the public command, so the programs of patches/ have to be in place: ci/measure/public with PROGRAMS this PROGRAMS.
+#   ci/measure/disk-use PROGRAMS
+# The disk's queue says where it stands in 16 bits: after 65,536 requests, and after 131,072, it says what it said at the mark.
+# The guest's kernel counts the requests, so that each number here is the exact one. rewind/run refusals has the same for a
+# disk that the VMM serves from a file by itself.
+. "$(dirname "$0")/lib.sh"
+. ~/cluster/env
+ours=$1/vx wrong=0
+disk=$(vx disk copy "$(cat ~/boot.disk)" --json | jq -r .id)
+vx disk wait "$disk" >/dev/null 2>&1
+machine=$(vx machine create "$disk" --label rewind=true --wait --json -- sleep infinity | jq -r .id)
+trap 'rm -f "$said"; { vx machine stop "$machine" --force --wait; vx machine remove "$machine" --disks all; } >/dev/null 2>&1' EXIT
+inside() { timeout 600 vx machine exec "$machine" -- sh -c "$1"; }
+# Reads and writes that ended (docs.kernel.org/block/stat.html): what runs for this is in memory since before the mark.
+asked() { inside 'read -r reads _ _ _ writes _ </sys/block/vda/stat; echo $((reads + writes))' | tr -dc 0-9; }
+try() { # NAME WANTED: a rewind, and whether it said that
+    if "$ours" machine rewind "$machine" >"$said" 2>&1; then got=rewound; else got=refused; grep -q 'the machine used its disk' "$said" || got="refused for another reason"; fi
+    if [ "$got" = "$2" ]; then echo "ok $1: $got"; else echo "WRONG $1: $got, not $2"; wrong=1; fi
+    sed 's/^/    /' "$said"
+}
+inside 'sync; mount -o remount,ro /; cat /bin/busybox /lib/* >/dev/null 2>&1; find /bin /sbin /usr/bin /usr/sbin /etc >/dev/null; cat /etc/* >/dev/null 2>&1; dd if=/dev/vda of=/dev/null bs=512 count=1 iflag=direct 2>/dev/null'
+asked >/dev/null
+sleep 2
+marked=$(asked)
+sleep 1
+"$ours" machine mark "$machine"
+now=$(asked)
+try "a disk with $((now - marked)) requests since the mark" rewound
+for wanted in 1 65535 65536 65537 131072; do
+    now=$(asked)
+    inside "dd if=/dev/vda of=/dev/null bs=512 count=$((wanted - now + marked)) iflag=direct 2>/dev/null"
+    now=$(asked)
+    [ $((now - marked)) = "$wanted" ] || { echo "WRONG count: $((now - marked)) requests, not $wanted"; wrong=1; }
+    try "a disk with $((now - marked)) requests since the mark" refused
+done
+exit $wrong

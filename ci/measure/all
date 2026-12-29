@@ -6,7 +6,8 @@
 # ci/on-host.sh. BUNDLE is a directory here that
 # ci/measure/bundle made. LOGS, here, gets every log every 20 seconds, so the host may go away at any time after.
 # The work goes on there if this script or the line is cut off. Run it again: it looks on, or goes on where that stopped, without
-# doing a finished table again. LIMIT, ONLY and OWN_HOST are those of ci/measure/on-host.
+# doing a finished table again. LIMIT, ONLY, SET and OWN_HOST are those of ci/measure/on-host.
+# UNDER=NAME keeps what goes there and comes back in ~/NAME on the host, beside what an earlier one left.
 # REWIND_SSH="ssh -i FILE" is how to reach the host, for rsync too.
 set -euo pipefail
 usage="usage: REWIND_HOST=HOST|local ci/measure/all T-XX BUNDLE LOGS"
@@ -16,6 +17,7 @@ mkdir -p "${3:?$usage}"
 logs=$(cd "$3" && pwd)
 host=${REWIND_HOST:-rewind-dev.boxd}
 export RSYNC_RSH=${REWIND_SSH:-ssh}
+under=${UNDER:+$UNDER/}
 cd "$(dirname "$0")/../.."
 [ -d "work/$tree" ] || { echo "all: no work/$tree" >&2; exit 1; }
 there() { if [ "$host" = local ]; then bash -c "$1"; else $RSYNC_RSH -o ServerAliveInterval=15 "$host" "$1"; fi; }
@@ -24,18 +26,24 @@ at() { if [ "$host" = local ]; then echo "$HOME/$1"; else echo "$host:$1"; fi; }
 for folder in rewind fuzz harness targets view; do rsync -a --delete --exclude target "$folder/" "work/$tree/$folder/"; done
 mkdir -p "work/$tree/ci"
 rsync -a --delete ci/measure/ "work/$tree/ci/measure/"
-there "command -v rsync >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq rsync; }; mkdir -p work/$tree measure-bundle measure-logs"
+there "command -v rsync >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq rsync; }; mkdir -p work/$tree ${under}measure-bundle ${under}measure-logs"
 if ! there 'pgrep -f "[c]i/measure/on-host /" >/dev/null'; then
+    # What is measured: the last commit, and what is here beside it, which on a rented host is to be nothing. The scripts of the video are no part of it.
+    # A later start at another commit is added to that.
+    now=$(git rev-parse HEAD; git status --short -- . ":!video")
+    echo "$now"
+    [ "${OWN_HOST:-}" != yes ] || [ "$(wc -l <<<"$now")" = 1 ] || { echo "all: commit first" >&2; exit 1; }
+    [ "$(tail -n "$(wc -l <<<"$now")" "$logs/commit" 2>/dev/null)" = "$now" ] || echo "$now" >>"$logs/commit"
     rsync -az --delete --exclude /target --exclude /.git --exclude /bundle --exclude '/logs-*' "work/$tree/" "$(at "work/$tree/")"
-    rsync -az --delete "$bundle/" "$(at measure-bundle/)"
+    rsync -az --delete "$bundle/" "$(at ${under}measure-bundle/)"
     rsync -a ci/setup-host.sh "$(at setup-host.sh)"
-    there "cd measure-bundle && sha256sum --check --quiet SHA256SUMS"
-    there "rm -f measure-logs/finished; LIMIT='${LIMIT:-150}' ONLY='${ONLY:-}' OWN_HOST='${OWN_HOST:-}' nohup setsid ~/work/$tree/ci/measure/on-host ~/measure-bundle ~/measure-logs >~/measure-logs/on-host.out 2>&1 </dev/null & sleep 1"
+    there "cd ${under}measure-bundle && sha256sum --check --quiet SHA256SUMS"
+    there "rm -f ${under}measure-logs/finished; LIMIT='${LIMIT:-150}' ONLY='${ONLY:-}' SET='${SET:-}' OWN_HOST='${OWN_HOST:-}' nohup setsid ~/work/$tree/ci/measure/on-host ~/${under}measure-bundle ~/${under}measure-logs >~/${under}measure-logs/on-host.out 2>&1 </dev/null & sleep 1"
 fi
 rm -f "$logs/finished"
 seen=0
 while sleep 20; do
-    rsync -az --exclude '*.done' "$(at measure-logs/)" "$logs/" || { echo "all: the host does not answer; trying again"; continue; }
+    rsync -az --exclude '*.done' "$(at ${under}measure-logs/)" "$logs/" || { echo "all: the host does not answer; trying again"; continue; }
     [ ! -f "$logs/progress" ] || { tail -n "+$((seen + 1))" "$logs/progress"; seen=$(wc -l <"$logs/progress"); }
     [ ! -f "$logs/finished" ] || break
 done

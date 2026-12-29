@@ -19,6 +19,8 @@ const READY: u32 = 0x01;
 const DONE: u32 = 0x02;
 const CRASH: u32 = 0x03;
 const BOOTING: Duration = Duration::from_secs(60);
+/// How long a rewind may take, and the machine's end: far longer than any that was measured.
+const LIMIT: Duration = Duration::from_secs(30);
 
 /// All from memory, and nothing left to write: a rewind is refused once the machine used its disk.
 const LOAD: &str = "mount -t tmpfs tmpfs /tmp && cp -r /target /tmp && sync && mount -o remount,ro / && echo $(ls -d /sys/class/net/*/device 2>/dev/null | wc -l) network devices";
@@ -168,7 +170,8 @@ impl Rewinder {
         let began = Instant::now();
         let reply = self
             .runtime
-            .block_on(self.vmm.rewind(request))
+            .block_on(async { tokio::time::timeout(LIMIT, self.vmm.rewind(request)).await })
+            .map_err(|_| format!("the rewind failed: no answer in {LIMIT:?}"))?
             .map_err(|status| format!("the rewind failed: {}", status.message()))?
             .into_inner();
         let order = micros(began);
@@ -230,10 +233,15 @@ impl Rewinder {
         )
     }
 
-    /// Ends the machine and gives its memory up, which nothing may have mapped then.
+    /// Ends the machine and gives its memory up, which nothing may have mapped then. One that does not end is killed.
     pub fn end(self) {
         drop(self.block);
-        self.runtime.block_on(self.machine.end());
+        let end = async { tokio::time::timeout(LIMIT, self.machine.end()).await };
+        if self.runtime.block_on(end).is_err() {
+            println!(
+                "no end in {LIMIT:?}: the machine is killed, the host module keeps its memory"
+            );
+        }
     }
 }
 
@@ -249,8 +257,8 @@ impl Executor for Rewinder {
                 Err(error) => format!("the inputs are not kept: {error}"),
             };
             self.stopped = Some(format!("input {}: {why}; {kept}", self.ran));
-            // The trait has no word for it: whoever runs the campaign looks at `stopped` before the next input.
-            Verdict::Hang
+            // Whoever runs the campaign looks at `stopped` before the next input.
+            Verdict::Failed
         });
         if verdict == Verdict::Hang {
             // The core counts a hang and keeps no input of it.

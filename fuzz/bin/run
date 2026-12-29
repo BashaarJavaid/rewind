@@ -3,13 +3,15 @@
 # repository's `fuzz/` and `rewind/` in it.
 #   fuzz/bin/run rewind DIRECTORY KERNEL WORDS...    the rewind loop, in a machine of our own VMM (VMM=FILE)
 #   fuzz/bin/run stock DIRECTORY WORDS...            the baseline, on the installed Virtax (~/cluster/env)
+#   fuzz/bin/run worker DIRECTORY WORDS...           rewinds through the installed Virtax, with the programs of patches/ in
+#                                                    place (ci/measure/public with); DIRECTORY is the baseline's
 # DIRECTORY is what the target's build left; its files go into the guest, into a tmpfs, where `start` is run. KERNEL is a
 # bzImage. WORDS are the tool's: --dir NEW --seeds DIRECTORY, and --help tells the others. --copy-back has the rewinds copy
 # the pages written again and again back in place.
 # FILES has root.ext4, made by worker/vmm/try/guest (~/virtax-try). `rewind` needs the host module loaded, and sudo.
 set -euo pipefail
 
-usage="usage: fuzz/bin/run rewind DIRECTORY KERNEL WORDS... | stock DIRECTORY WORDS..."
+usage="usage: fuzz/bin/run rewind DIRECTORY KERNEL WORDS... | stock DIRECTORY WORDS... | worker DIRECTORY WORDS..."
 how=${1:?$usage}
 directory=${2:?$usage}
 shift 2
@@ -18,11 +20,11 @@ export TMPDIR=${TMPDIR:-/tmp}
 tool=target/fuzz/release/fuzz
 
 case $how in
-stock)
+stock | worker)
     . ~/cluster/env
     # A disk of the image the worker has; the first machine gets a copy.
     image=$(vx disk list --json | jq -r '[.disks[] | select(.name == "boot" and .ready) | .id][0]')
-    exec "$tool" stock --target "$directory" --image "$image" "$@"
+    exec "$tool" "$how" --target "$directory" --image "$image" "$@"
     ;;
 rewind) ;;
 *) echo "$usage" >&2; exit 2 ;;

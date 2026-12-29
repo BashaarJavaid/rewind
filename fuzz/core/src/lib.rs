@@ -23,6 +23,8 @@ pub enum Verdict {
         key: String,
     },
     Hang,
+    /// The executor failed, which says nothing about the input. It is not counted as a hang.
+    Failed,
 }
 
 /// What one input did. `coverage` holds one hit counter per edge.

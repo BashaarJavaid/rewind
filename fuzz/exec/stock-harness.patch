@@ -8,7 +8,7 @@
  mod stack;
  
  use std::fs::File;
-@@ -109,6 +110,9 @@
+@@ -109,20 +110,14 @@
  }
  
  fn say(byte: u8) {
@@ -18,7 +18,21 @@
      // SAFETY: `run` got the port from ioperm before anything speaks. The host reads and writes the shared page while
      // this instruction runs, so the compiler is not told that it leaves memory alone.
      unsafe {
-@@ -178,7 +182,8 @@
+         std::arch::asm!("out dx, al", in("dx") PORT, in("al") byte, options(nostack, preserves_flags))
+-    };
+-}
+-
+-fn answered() -> bool {
+-    let answer: u8;
+-    // SAFETY: as in `say`.
+-    unsafe {
+-        std::arch::asm!("in al, dx", in("dx") PORT, out("al") answer, options(nomem, nostack, preserves_flags))
+     };
+-    answer != 0xff
+ }
+ 
+ /// Counts one more pass over an edge of the target. Does nothing before `run`.
+@@ -178,7 +173,8 @@
  }
  
  /// Waits for the end of the target's process and says why it ended.
@@ -28,16 +42,19 @@
      // A task that hangs in the kernel after a report never ends: then the report is told from here. One that goes on
      // tells it by itself, long before this.
      if let (true, Ok(mut waits), Ok(mut log)) = (
-@@ -251,7 +256,7 @@
+@@ -250,9 +246,8 @@
+     if unsafe { c::ioperm(PORT.into(), 1, 1) } != 0 {
          return Err(Error::last_os_error());
      }
-     if !answered() {
+-    if !answered() {
 -        return Err(Error::other("this machine's VMM has no harness port"));
-+        relay::open()?;
-     }
+-    }
++    // A VMM that has the port, as the patched worker's, is not asked for it.
++    relay::open()?;
      let shared = huge_page()?;
      let base = physical(shared.addr())?;
-@@ -327,6 +332,7 @@
+     let range = |offset: usize, size: usize| Range {
+@@ -327,6 +322,7 @@
      pub fn input(&mut self) -> &[u8] {
          // SAFETY: as in `ready`: these are atomics.
          let (length, turn) = unsafe { (&(*self.shared).block.length, &(*self.shared).block.turn) };
@@ -48,7 +65,7 @@
 --- /dev/null
 +++ b/harness/src/relay.rs
 @@ -0,0 +1,72 @@
-+//! On a VMM without the harness port, the installed one: the harness's parent passes the one input that comes over a
++//! Without the harness port, which the installed VMM does not have: the harness's parent passes the one input that comes over a
 +//! unix socket on to the block, and what was said and the map back. Until then every process here sleeps.
 +
 +use std::io::{self, PipeReader, PipeWriter, Read, Write};

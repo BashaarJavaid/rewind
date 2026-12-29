@@ -221,6 +221,7 @@ impl One<'_> {
                 shared.hangs.fetch_add(1, Ordering::Relaxed);
                 last.machine.keep(&self.words.dir, "hang", &last.input);
             }
+            Verdict::Failed => {}
         }
         Ok(())
     }

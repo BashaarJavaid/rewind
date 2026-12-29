@@ -1,5 +1,6 @@
 //! Fuzzes a target on a Virtax machine, and says how fast: with `rewind`, on one machine that is put back after each
-//! input; with `stock`, the baseline, on a new machine from a point for each, by the installed Virtax's API.
+//! input; with `stock`, the baseline, on a new machine from a point for each, by the installed Virtax's API; with
+//! `worker`, on one machine that is put back after each input, by that API too.
 
 use std::cell::RefCell;
 use std::io::{self, Write};
@@ -9,7 +10,7 @@ use std::time::{Duration, SystemTime};
 
 use clap::{Args, Parser};
 use fuzz_core::{Config, Executor, Fuzzer, Outcome, Stats, Verdict};
-use fuzz_exec::{Files, LONGEST, Rewinder, Stock};
+use fuzz_exec::{Files, LONGEST, Rewinder, Stock, Worker};
 
 #[derive(Parser)]
 enum Flags {
@@ -40,6 +41,19 @@ enum Flags {
         /// starts.
         #[arg(long, default_value_t = 32)]
         machines: usize,
+    },
+    /// One machine of the installed Virtax, the patched one, rewound after each input through its public API.
+    Worker {
+        #[command(flatten)]
+        campaign: Campaign,
+        /// As for `stock`.
+        #[arg(long)]
+        target: PathBuf,
+        #[arg(long)]
+        image: String,
+        /// As for `rewind`.
+        #[arg(long, default_value_t = 1000)]
+        check: u64,
     },
 }
 
@@ -101,6 +115,16 @@ trait Told: Executor {
 }
 
 impl Told for Rewinder {
+    fn recent(&mut self) -> String {
+        self.phases.recent()
+    }
+
+    fn stopped(&self) -> Option<&str> {
+        self.stopped.as_deref()
+    }
+}
+
+impl Told for Worker {
     fn recent(&mut self) -> String {
         self.phases.recent()
     }
@@ -177,7 +201,7 @@ fn fuzz<E: Told>(
     let mut fuzzer = Fuzzer::new(config, &campaign.dir)?;
     let mut inputs = Shared(executor, Vec::new());
     for seed in &seeds {
-        if !stopped() {
+        if !stopped() && fuzzer.stats().elapsed.as_secs() < campaign.seconds {
             fuzzer.add_seed(&mut inputs, seed)?;
         }
     }
@@ -258,10 +282,13 @@ fn main() -> Result<ExitCode, Failure> {
             if check != 0 {
                 println!("{}", executor.oracle());
             }
+            // Said first: the end of a machine that stands still takes a while.
             let stopped = executor.stopped.clone();
-            executor.end();
-            if let Some(why) = stopped {
+            if let Some(why) = &stopped {
                 println!("STOPPED at {why}");
+            }
+            executor.end();
+            if stopped.is_some() {
                 return Ok(ExitCode::FAILURE);
             }
         }
@@ -291,6 +318,30 @@ fn main() -> Result<ExitCode, Failure> {
                 executor.failures()
             );
             executor.end()?;
+        }
+        Flags::Worker {
+            campaign,
+            target,
+            image,
+            check,
+        } => {
+            let budget = Duration::from_millis(campaign.budget_ms);
+            let executor = RefCell::new(Worker::new(&image, &target, budget, check)?);
+            fuzz(&campaign, campaign.blind, &executor)?;
+            let executor = executor.into_inner();
+            println!("{}", executor.phases);
+            if check != 0 {
+                println!("{}", executor.oracle());
+            }
+            // As above.
+            let stopped = executor.stopped.clone();
+            if let Some(why) = &stopped {
+                println!("STOPPED at {why}");
+            }
+            executor.end()?;
+            if stopped.is_some() {
+                return Ok(ExitCode::FAILURE);
+            }
         }
     }
     Ok(ExitCode::SUCCESS)

@@ -1,6 +1,8 @@
 #!/bin/bash
 # The proof on this host: the engine's suites with the oracle, in both ways to rewind, and the controls that must fail.
-#   ci/measure/exact release|copy-back|controls...     MACHINES=20 is how many are marked at a random moment
+#   ci/measure/exact release|copy-back|controls|storage...
+# MACHINES=20 is how many are marked at a random moment, REWINDS=1000 how often the two long suites rewind.
+# `storage` needs PROGRAMS, the directory that ci/measure/build programs made: it puts them in place, and the release's back.
 # What each suite said goes to EACH (target/exact).
 . "$(dirname "$0")/lib.sh"
 facts "$@"
@@ -31,14 +33,20 @@ for part in "$@"; do
         COPY_BACK=1 suite controls rewind/controls
         continue
         ;;
+    storage)
+        mode=release
+        suite "a disk of the storage server" ci/measure/public with "$PROGRAMS" ci/measure/disk-use "$PROGRAMS"
+        continue
+        ;;
     copy-back) export COPY_BACK=1 ;;
     esac
-    suite loop rewind/run cycle --pages 1000 --rewinds 1000 --hash
-    suite working rewind/run working --rewinds 1000
+    suite loop rewind/run cycle --pages 1000 --rewinds "${REWINDS:-1000}" --hash
+    suite working rewind/run working --rewinds "${REWINDS:-1000}"
     suite "marks at a random moment" rewind/run working --machines "${MACHINES:-20}" --rewinds ${COPY_BACK:+1}2 --seed 100
     suite devices rewind/run devices
     suite refusals rewind/run refusals
     suite torn rewind/run torn
     [ "$part" = release ] || suite "after copy-back" rewind/run kept
+    [ "$part" = release ] || PIN=1 suite flush rewind/run cycle --pages 100 --rewinds 200
 done
 exit $wrong

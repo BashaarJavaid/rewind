@@ -34,5 +34,7 @@ programs)
     mkdir -p "$2"
     cp target/programs/release/{virtax-worker,virtax-control,virtax-vmm,vx} "$2/"
     sha256sum "$2"/*
+    # What ci/measure/checks runs, so that it builds nothing then.
+    fuzz/points/fuzz build && echo "built points"
     ;;
 esac

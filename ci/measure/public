@@ -3,6 +3,7 @@
 # programs of DIRECTORY (virtax-control, virtax-worker, virtax-vmm, vx) in place of the installed release's, and those
 # back at the end, whatever happens.
 #   ci/measure/public DIRECTORY [REWINDS]
+#   ci/measure/public with DIRECTORY COMMAND...    runs that with them in place, and measures nothing
 #   ci/measure/public restore            the release's programs back alone, should a run have been killed
 # Needs ~/setup-host.sh (ci/setup-host.sh), ~/cluster/env, and ~/boot.disk, which names a disk that starts a shell.
 . "$(dirname "$0")/lib.sh"
@@ -36,6 +37,8 @@ restore() {
     [ -z "$wrong" ] || exit 1
 }
 if [ "$1" = restore ]; then restore; exit; fi
+with=
+[ "$1" != with ] || { with=yes; shift; }
 from=$(realpath "$1") rewinds=${2:-100}
 [ -z "$(vx machine list --json | jq -r '.machines[].id')" ] || { echo "there are machines on this cluster"; exit 1; }
 [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge 24 ] || { echo "less than 24 GiB free"; exit 1; }
@@ -45,6 +48,7 @@ done
 sha256sum "$from"/virtax-* "$from/vx" $stock/virtax-*
 trap restore EXIT
 swap "$from" "$from/virtax-vmm"
+if [ -n "$with" ]; then shift; "$@"; exit; fi
 ours=$from/vx
 disk=$(vx disk copy "$(cat ~/boot.disk)" --json | jq -r .id)
 vx disk wait "$disk" >/dev/null 2>&1

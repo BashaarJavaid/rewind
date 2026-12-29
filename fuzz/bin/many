@@ -3,7 +3,8 @@
 #   fuzz/bin/many MACHINES OUT DIRECTORY KERNEL WORDS...
 # DIRECTORY, KERNEL and WORDS are those of `run rewind`, without --dir, --seed and --at. Campaign N has the seed
 # FIRST + N - 1 (FIRST=1), its files in OUT/N and what it said in OUT/N.log. Fails if one stopped before its end.
-# LEAD=SECONDS is how long they have to boot before all begin (20 and 3 for each machine).
+# HOW=worker runs `run worker` in place of `run rewind`: there is no KERNEL then.
+# LEAD=SECONDS is how long they have to boot before all begin (20 and 3 for each machine); one alone begins when it is ready.
 set -euo pipefail
 
 usage="usage: fuzz/bin/many MACHINES OUT DIRECTORY KERNEL WORDS..."
@@ -15,7 +16,7 @@ export BUILT=1
 mkdir -p "$out"
 at=$(($(date +%s) + ${LEAD:-$((20 + 3 * machines))}))
 for number in $(seq "$machines"); do
-    fuzz/bin/run rewind "$@" --dir "$out/$number" --seed "$((${FIRST:-1} + number - 1))" --at "$at" >"$out/$number.log" 2>&1 &
+    fuzz/bin/run "${HOW:-rewind}" "$@" --dir "$out/$number" --seed "$((${FIRST:-1} + number - 1))" $([ "$machines" = 1 ] || echo "--at $at") >"$out/$number.log" 2>&1 &
 done
 wait
 failed=0

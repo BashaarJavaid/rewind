@@ -4,7 +4,7 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 
 **Read this first**
 
-- **Two hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote.
+- **Two hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote: an Amazon EC2 c6a.metal, rented for these runs from 2026-12-28 to 2026-12-29 UTC.
 - **A run** is one start of the tool. "Median (lowest to highest)" is over at least five runs, and a run's own number is the median of all rewinds in it, unless the table says otherwise.
 - **A clean run:** the host took less than half a processor for anything else before it, nothing was built beside it, and the host of the host kept no more than 2% of the processors' time. Runs that were not clean are counted and left out.
 - **The machine** is always one processor and 1 GiB, with no network device. "Ours" is Virtax v0.1.21 with `patches/`; "stock" is the release as installed, compared by sha256 before each run.
@@ -30,7 +30,7 @@ To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all T-XX
 | after copy-back |  | PASS |
 | controls | PASS, each told | PASS, each told |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:17:10Z; `RUNS=5 ci/measure/exact release copy-back controls`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:17:10Z; `RUNS=5 ci/measure/exact release copy-back controls`*
 <!-- end -->
 
 **Nested**
@@ -73,7 +73,7 @@ A program in the guest writes so many pages that follow each other, says so at t
 
 **A mark**, with no hash and nothing marked before, took 17.5 (12.4 to 25.0) ms: 30 machines, one mark each, as its caller sees it.
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:36:08Z; `RUNS=5 ci/measure/rewind`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:36:08Z; `RUNS=5 ci/measure/rewind`*
 <!-- end -->
 
 **Nested**
@@ -114,7 +114,7 @@ The same target, seeds and mutations in the same order, with coverage not steeri
 | rewind, release | 4 | 331.3 (330.4 to 339.4) | 23.4 (14.3 to 26.9) |
 | rewind, copy-back | 4 | 642.7 (634.7 to 657.4) | 43.8 (27.8 to 51.7) |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
 
 **module**, no feedback: 5 rounds, 30 s for each run
 
@@ -125,12 +125,18 @@ The same target, seeds and mutations in the same order, with coverage not steeri
 | rewind, release | 4 | 481.7 (477.2 to 488.5) | 1.0 (1.0 to 1.0) |
 | rewind, copy-back | 4 | 1,003.3 (883.6 to 1,037.0) | 2.1 (1.9 to 2.1) |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
 <!-- end -->
 
-**The ratios above are too kind to us.** Stock Virtax gets slower from run to run on this host. Started anew (the control node and the worker) before every single run, it did 22.0 (21.5 to 23.2) inputs a second with 8 machines at a time and 21.3 (20.9 to 22.2) with 32 at a time: five runs of each, 30 s, 2026-12-28, 23:24 to 23:34 UTC, `STOCK=8/28` and `STOCK=32/112` with `fuzz/bin/bench`. We did not find out why it slows down. **The ratio to quote is to those 22.0:** 4.0 times for one rewound machine with release and 7.8 with copy-back, 15 and 30 times for four. They are the medians of the table below over 22.0, not measured round by round.
+**The ratios above are too kind to us.** Stock Virtax gets slower from run to run on this host. So we also ran it with the control node and the worker started anew before every single run: `ROUNDS=1 SECONDS_EACH=30 STOCK=8/28 MACHINES= fuzz/bin/bench`, five runs, and five with `STOCK=32/112`, on 2026-12-28 from 23:23 to 23:34 UTC. It did 22.0 (21.5 to 23.2) inputs a second with 8 machines at a time and 21.3 (20.9 to 22.2) with 32 at a time. **The ratio to quote is to those 22.0, over runs of 30 s:** 4.0 times for one rewound machine with release and 7.8 with copy-back, 15 and 30 times for four. They are the medians of the next table over 22.0, not measured round by round.
 
-**Up to 64 rewound machines on the same host**, with the control node and the worker started anew before each round, and stock also tried with 32 at a time:
+What is weak about the 22.0:
+
+- **These runs were not checked clean.** They did not go through `ci/measure`, so nothing looked at what else the host was doing. The load average just before the runs with 8 at a time was 8 to 15. A busy host would make stock slower, and so favour us.
+- **Stock slows down inside each run too.** With 8 at a time, all five runs began at 41 to 47 inputs a second and ended at 13 to 17. To stop a machine took 3.9 to 4.4 s (the medians of the five runs), with a 99th percentile of 21.6 to 22.8 s. So the 22.0 is a mean over 30 s, and the ratio depends on the length of the run. No other length was measured.
+- **Why it slows down, we did not find out.** That a new start brings it back is from a separate check, in no table here, with one try of each. Just before the runs above, on the host as all of `ci/measure` had left it, stock did 16.3, 5.5 and 16.0 inputs a second in three runs. With the worker alone started anew it did 22.3, and 12.7 in the next run; with the control node and the worker, 22.5, and then 13.8. In three of these seven runs one input failed.
+
+**Up to 64 rewound machines on the same host**, with the control node and the worker started anew before each round, and stock also tried with 32 at a time. Five rounds, from 2026-12-28 23:34 to 2026-12-29 00:17 UTC; the last two were on 2026-12-29:
 
 <!-- whole loop -->
 **valkey**, no feedback: 5 rounds, 30 s for each run
@@ -145,10 +151,10 @@ The same target, seeds and mutations in the same order, with coverage not steeri
 | rewind, release | 64 | 2,222.6 (2,186.8 to 2,242.6) | 124.6 (117.9 to 127.9) |
 | rewind, copy-back | 64 | 6,646.9 (6,586.8 to 6,723.2) | 373.5 (348.6 to 385.2) |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T23:34:18Z; `RUNS=1 SECONDS_EACH=30 WHOLE_HOST=yes ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; starts from 2026-12-28T23:34:18Z to 2026-12-29T00:09:03Z; `RUNS=1 SECONDS_EACH=30 WHOLE_HOST=yes ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
 <!-- end -->
 
-The ratios for 64 machines compare many rewound machines with the fastest that stock got at any setting we tried, which was no faster with 32 at a time than with 8. To the 22.0 above they are 101 (release) and 302 (copy-back). They say how far each goes on this host, not how much faster one rewind is.
+The ratios for 64 machines compare many rewound machines with the best that stock did at any setting we tried: 2, 8 and 32 at a time, and 32 was no faster than 8. To the 22.0 above, with all that is weak about it, they are 101 (release) and 302 (copy-back). They say how far each side got on this host at any setting we tried, not how much faster one rewind is.
 
 **Nested**
 
@@ -201,9 +207,9 @@ One machine, microseconds: the median of a run's inputs, as median (lowest to hi
 | **the rewind, sum of a run's medians** | 2,462 (2,301 to 2,479) | 1,370 (1,346 to 1,382) | 1,580 (1,560 to 1,584) | 1,207 (1,187 to 1,234) |
 | **the machine's own run, of the mean input** | 72% | 63% | 73% | 61% |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
 <!-- end -->
 
 **Nested**
@@ -241,7 +247,7 @@ A real campaign keeps what opens new edges. No two runs then have the same input
 | valkey | 1 | 5 x 60 s | 52.0 (51.4 to 66.5) | 68.9 (58.0 to 82.0) | 1.3 |
 | valkey | 4 | 5 x 60 s | 213.5 (195.3 to 232.2) | 270.2 (252.6 to 286.1) | 1.3 |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:10:39Z; `RUNS=5 ci/measure/loop feedback valkey ~/measure-bundle/targets/valkey targets/valkey/seeds`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:10:39Z; `RUNS=5 ci/measure/loop feedback valkey ~/measure-bundle/targets/valkey targets/valkey/seeds`*
 <!-- end -->
 
 **Nested**
@@ -270,7 +276,7 @@ The public command, through the control API, the worker and the VMM, with some 2
 
 5 runs of 100 rewinds, 1,156 pages back each time (median).
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:40:49Z; `RUNS=5 ci/measure/public ~/measure-programs`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:40:49Z; `RUNS=5 ci/measure/public ~/measure-programs`*
 <!-- end -->
 
 **Nested**
@@ -301,7 +307,7 @@ At 1,000 pages, release. The hash is over the machine's whole 1 GiB.
 
 **A look by the oracle costs 78 ms** (the difference of the medians). At one rewind in 100 that is 782 us a rewind. At one rewind in 1,000 that is 78 us a rewind.
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:41:49Z; `RUNS=5 ci/measure/oracle`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:41:49Z; `RUNS=5 ci/measure/oracle`*
 <!-- end -->
 
 **Nested**
@@ -332,7 +338,7 @@ Being told which pages a rewind put back, against the same rewind without it, in
 | 1,000 | each alone | 1,045 | 20 x 50 | 3,536 (3,429 to 3,711) | 3,631 (3,496 to 3,858) | 103 (67 to 168) |
 | 5,000 | each alone | 5,056 | 20 x 10 | 14,462 (14,023 to 15,171) | 14,806 (14,347 to 15,394) | 360 (268 to 518) |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:45:28Z; `RUNS=5 ci/measure/view 50`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:45:28Z; `RUNS=5 ci/measure/view 50`*
 <!-- end -->
 
 **Nested**
@@ -367,7 +373,7 @@ Copy-back unmaps nothing, so nothing has the processor forget the translations i
 | yes | one processor of the host | 100 | 2000 of 2000 | 1000 | no fault |
 | no | one processor of the host | 100 | 2000 of 2000 | 0 | no fault |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:47:48Z; `RUNS=5 ci/measure/tlb`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:47:48Z; `RUNS=5 ci/measure/tlb`*
 <!-- end -->
 
 **Nested**
@@ -403,7 +409,7 @@ Copy-back unmaps nothing, so nothing has the processor forget the translations i
 | 10,000 | stock | 5 x 100 | 10,101 | 28 | 24,450 | 549 | 31 | 177 | 25,208 (23,856 to 26,257) | 25,712 (24,201 to 26,546) | 27,042 (26,017 to 27,672) | 39 |
 | 10,000 | batched | 5 x 100 | 10,101 | 25 | 6,537 | 527 | 32 | 177 | 7,302 (7,056 to 7,475) | 7,702 (7,311 to 7,829) | 8,287 (7,769 to 8,870) | 130 |
 
-*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:49:23Z; `RUNS=5 ci/measure/module target/release/build/virtax-host-module/fb0e45cd4053b44a/out/module/virtax_host.ko`*
+*bare, Amazon EC2 c6a.metal; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:49:23Z; `RUNS=5 ci/measure/module target/release/build/virtax-host-module/fb0e45cd4053b44a/out/module/virtax_host.ko`*
 <!-- end -->
 
 **Nested**
@@ -493,4 +499,5 @@ So this is no evidence that a state picked by the rule helps coverage on this ta
 - **No guest on either host ever found a stale translation** when the TLB flush was left out (section 7). That the flush is needed there is read from the source of KVM, and that it happens from KVM's own counter; the table does not show a guest that breaks.
 - **Numbers of different days differ**, by more than a tenth for the same loop on the same nested host. Compare within a table, not between them.
 - **Not run by `ci/measure`:** the suites for memory that was put away and for the patched host module; the module target's loop with coverage steering; Arm processors; guests with more than one processor. Intel was tried once, nested: the oracle found the processor not exact at its first look, so nothing from it is counted ([limits](README.md#limits)). The suite of marks at a random moment runs on 20 machines here, for the time.
-- **Runs of the fuzz loop are short**, 30 and 60 seconds, for the time as well. Section 9 has long ones.
+- **Not run on bare metal at all:** the fuzzer's own check (`fuzz/bin/check`), the backtracking calls (`harness/amb`), the check of the page view (`view/run check`; only its cost was measured, section 6), points as corpus (`fuzz/points`), the campaigns (section 9), and the planted bugs and saved states (section 10).
+- **Runs of the fuzz loop are short**, 30 and 60 seconds, for the time as well. Section 9 has long ones. On bare metal, stock Virtax with 8 machines at a time slows down within 30 s, so the ratio to it depends on that length (section 3).

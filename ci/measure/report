@@ -22,19 +22,22 @@ from statistics import median
 
 class Log:
     def __init__(self, path, text=None):
-        self.rows, self.left_out, self.host, self.cpu = [], 0, {}, "?"
-        self.command = self.date = "?"
+        self.rows, self.left_out, self.host, self.cpu, self.board = [], 0, {}, "?", ""
+        self.command = self.date = self.last = "?"
         self.marks = []  # ms
         self.path = path
         for line in (text or path.read_text(errors="replace")).splitlines():
             if line.startswith("command: ") and self.command == "?":
                 self.command = line[9:].replace(" ''", "")
-            elif line.startswith("date: ") and self.date == "?":
-                self.date = line[6:]
+            elif line.startswith("date: "):
+                self.last = line[6:]
+                self.date = self.last if self.date == "?" else self.date
             elif marked := re.match(r"marked in ([\d.]+)(ms|µs): ", line):
                 self.marks.append(float(marked[1]) / (1 if marked[2] == "ms" else 1000))
             elif line.startswith("@ cpu "):
                 self.cpu = line[6:].strip()
+            elif line.startswith("@ board"):
+                self.board = line[7:].strip()
             elif line.startswith("@ "):
                 words = line[2:].split()
                 # A value may have spaces in it.
@@ -78,8 +81,11 @@ def source(log):
     host = log.host
     command = re.sub(r"/home/\w+/(T-\d\d-)?", "~/", log.command)  # our folders' names there
     left = f"; {log.left_out} result lines of runs that were not clean left out" if log.left_out else ""
-    return (f"*{host.get('kind', '?')}; {log.cpu}, {host.get('cpus')} processors, {host.get('memory')}, "
-            f"kernel {host.get('kernel')}; {log.date}; `{command}`{left}*")
+    board = f", {log.board}" if log.board else ""
+    # A log of several starts has the date of each.
+    date = log.date if log.last == log.date else f"starts from {log.date} to {log.last}"
+    return (f"*{host.get('kind', '?')}{board}; {log.cpu}, {host.get('cpus')} processors, {host.get('memory')}, "
+            f"kernel {host.get('kernel')}; {date}; `{command}`{left}*")
 
 
 STEPS = ["pause", "release", "devices", "cpu", "resume"]

@@ -5,16 +5,16 @@ two instructions.
   writes a device to itself until the next KVM_RUN (`complete_userspace_io`,
   x86.c:11936 in Linux 6.18), and setting the registers does not take it back.
   One of more than 8 bytes, or one that repeats, leaves KVM_RUN once for each
-  part (`complete_emulated_mmio`, x86.c:11761). As the machine is held, its
-  parts are now served until KVM_RUN has none left and says EINTR
-  (x86.c:11947). Otherwise the rest of an instruction of after the mark is
-  carried out on the registers of the mark, once the machine runs on.
+  part (`complete_emulated_mmio`, x86.c:11761). A rewind serves the parts
+  until KVM_RUN has none left and says EINTR (x86.c:11947), and puts the
+  registers of the mark back after that: no part of an instruction of after the
+  mark is left to be carried out on them.
 - There. A guest can give its only processor back, by the register that unplugs
   one: nothing runs in it then, whatever is put back. A mark and a rewind of it
   are refused, and the oracle has which processors there are.
-- Running. A guest that resets itself ends the processor's thread, which then
-  parks no more. A mark or a rewind that comes then is refused, and waits for it
-  no longer.
+- Running. A guest that resets itself ends the processor's thread. A mark and a
+  rewind look at that as they hold the machine, and are refused when it has
+  ended.
 
 Licence: that of the files it changes, Virtax's core: PolyForm Noncommercial
 1.0.0 with the Virtax Small Company Exception (LICENSE, REUSE.toml).
@@ -111,8 +111,8 @@ index 6b269da..abbd2b6 100644
          }
      }
  
-+    /// As [`Processors::pause`], for a rewind or a mark: false, with nothing
-+    /// held, once a processor has ended, which parks no more.
++    /// Holds the processors for a mark or a rewind: false, with nothing held,
++    /// when one has ended.
 +    pub fn pause_running(&self) -> bool {
 +        self.gate.set(Wanted::Pause);
 +        loop {

@@ -14,6 +14,8 @@
 //!   work spoil DEVICE      starts a virtio device nobody drives on a queue outside memory
 //!   work eject             gives the machine's first processor back, as if it were unplugged
 //!   work reset DEVICE      resets a virtio device and starts it as its driver had, which does not know
+//!   work ready DEVICE      as reset, but does not start it: `work start DEVICE` does
+//!   work stop DEVICE       takes DRIVER_OK back from a device and does not reset it
 //!   work read DISK TIMES   reads the first sector of a disk, each time by a request of its own
 
 use std::arch::asm;
@@ -276,13 +278,46 @@ fn eject() {
 /// `spoil` goes by. It begins its ring at 0, so it is asked again for all that
 /// its driver had put there.
 fn reset(device: &str) {
+    ready(device);
+    start(device);
+}
+
+/// The registers of a virtio device.
+fn registers(device: &str) -> *mut c_void {
     use std::os::fd::AsRawFd;
     let mut options = std::fs::File::options();
     let bar = options.read(true).write(true);
     let bar = bar.open(format!("{device}/resource0")).expect("the BAR");
+    let at = unsafe { mmap(std::ptr::null_mut(), 0x4000, 3, 1, bar.as_raw_fd(), 0) };
+    assert_ne!(at.addr() as isize, -1, "it is mapped");
+    at
+}
+
+/// Sets DRIVER_OK, and has the device look at its queue.
+fn start(device: &str) {
+    let at = registers(device);
     unsafe {
-        let at = mmap(std::ptr::null_mut(), 0x4000, 3, 1, bar.as_raw_fd(), 0);
-        assert_ne!(at.addr() as isize, -1, "it is mapped");
+        let status = at.byte_add(20).cast::<u8>();
+        status.write_volatile(1 | 2 | 8 | 4);
+        at.byte_add(0x3000).cast::<u16>().write_volatile(0);
+        println!("status {:#x}", status.read_volatile());
+    }
+}
+
+/// Takes DRIVER_OK back, once the device had time for what it was asked.
+fn stop(device: &str) {
+    std::thread::sleep(Duration::from_millis(200));
+    let at = registers(device);
+    unsafe {
+        let status = at.byte_add(20).cast::<u8>();
+        status.write_volatile(1 | 2 | 8);
+        println!("status {:#x}", status.read_volatile());
+    }
+}
+
+fn ready(device: &str) {
+    let at = registers(device);
+    unsafe {
         let status = at.byte_add(20).cast::<u8>();
         let half = |from| at.byte_add(from).cast::<u16>();
         let word = |from| at.byte_add(from).cast::<u32>();
@@ -311,9 +346,6 @@ fn reset(device: &str) {
         selects
             .iter()
             .for_each(|(at, value)| at.write_volatile(*value));
-        status.write_volatile(1 | 2 | 8 | 4);
-        half(0x3000).write_volatile(0);
-        println!("status {:#x}", status.read_volatile());
     }
 }
 
@@ -345,7 +377,10 @@ fn main() {
         Some("spoil") => spoil(&word(2)),
         Some("eject") => eject(),
         Some("reset") => reset(&word(2)),
+        Some("ready") => ready(&word(2)),
+        Some("start") => start(&word(2)),
+        Some("stop") => stop(&word(2)),
         Some("read") => read_disk(&word(2), &word(3)),
-        _ => panic!("work timer|alloc|wide|chat|poke|listen|msr|spoil|eject|reset|read"),
+        _ => panic!("work timer|alloc|wide|chat|poke|listen|msr|spoil|eject|reset|ready|start|stop|read"),
     }
 }

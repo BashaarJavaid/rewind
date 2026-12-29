@@ -20,6 +20,10 @@ The rewind went ahead, with the memory of the mark and the disk of now.
 - For a disk the VMM serves from a file itself, its queue's thread says so.
 - A disk that was reset since the mark counts as used, and so does one whose
   storage server gave no region or did not take it up.
+- So does one that was started and whose driver took DRIVER_OK back without a
+  reset: a device that is not running, by its status, has no position to go by.
+- As a disk is joined to its storage server again, a region with no request in it
+  is let go as well: the new session shows with a new one that it takes it up.
 
 What was refused before still is, and by the same words. A mark that is refused
 changes none of this for the mark before.
@@ -174,7 +178,7 @@ index fba8ebe..c429de0 100644
                  let Some(descriptors) = ring::parts(chain, queue.size()) else {
                      ring::wrong(
 diff --git a/worker/vmm/src/vm/virtio/mod.rs b/worker/vmm/src/vm/virtio/mod.rs
-index 22d27e7..06bb4d7 100644
+index 22d27e7..7cb6ada 100644
 --- a/worker/vmm/src/vm/virtio/mod.rs
 +++ b/worker/vmm/src/vm/virtio/mod.rs
 @@ -201,6 +201,15 @@ pub trait Backend: Send {
@@ -218,22 +222,23 @@ index 22d27e7..06bb4d7 100644
          self.driver_features = 0;
          self.device_feature_select = 0;
          self.driver_feature_select = 0;
-@@ -946,6 +959,14 @@ impl Transport {
+@@ -946,6 +959,15 @@ impl Transport {
          Ok(())
      }
  
 +    /// Whether the quieted device is a disk that was used since the mark. One
 +    /// that was reset counts as used: its queues begin again at 0, and what
-+    /// it was asked before is not known.
++    /// it was asked before is not known. So does one that was started and is
++    /// not running, by its status: it has no position to go by.
 +    pub fn used(&self) -> bool {
 +        self.label.kind == saved::Kind::Block
-+            && (!self.marked || self.running() && self.backend.used())
++            && (!self.marked || self.begun && (!self.running() || self.backend.used()))
 +    }
 +
      /// What of the quieted device is not at rest: a request it did not answer
      /// yet, or something under way besides its queues.
      pub fn restless(&self) -> Option<String> {
-@@ -1224,6 +1245,15 @@ impl Function for Transport {
+@@ -1224,6 +1246,15 @@ impl Function for Transport {
          Self::rewind(self, device)
      }
  
@@ -250,7 +255,7 @@ index 22d27e7..06bb4d7 100644
          Self::restless(self)
      }
 diff --git a/worker/vmm/src/vm/virtio/vhost_user.rs b/worker/vmm/src/vm/virtio/vhost_user.rs
-index 12d6be7..0552c6f 100644
+index 12d6be7..45a2164 100644
 --- a/worker/vmm/src/vm/virtio/vhost_user.rs
 +++ b/worker/vmm/src/vm/virtio/vhost_user.rs
 @@ -1,5 +1,6 @@
@@ -306,7 +311,27 @@ index 12d6be7..0552c6f 100644
      region: Option<Region>,
      /// Set when a stop was given up on: refused again until a new session.
      in_flight: Option<InFlight>,
-@@ -888,6 +910,18 @@ impl Backend for VhostUserBlock {
+@@ -577,9 +599,19 @@ impl VhostUserBlock {
+         self.link = Some(link);
+         self.lease = Some(lease);
+         self.in_flight = None;
++        self.renew();
+         Ok(())
+     }
+ 
++    /// Lets go of a region that has no request, for a new session: one that
++    /// was taken up before does not tell whether this session takes it up. The
++    /// next start asks for a new one, which does.
++    fn renew(&mut self) {
++        if !self.used() {
++            self.region = None;
++        }
++    }
++
+     /// Starts the queues of `activation` on the block's link.
+     fn start(&mut self, activation: &Activation) -> anyhow::Result<()> {
+         self.stop()?;
+@@ -888,6 +920,18 @@ impl Backend for VhostUserBlock {
          }
      }
  
@@ -325,7 +350,7 @@ index 12d6be7..0552c6f 100644
      /// Stops the queues; the machine reset the device, so what the storage
      /// server kept in flight for it is let go: its next start asks for a
      /// new region. The storage server is asked to stop, and what it still
-@@ -1113,6 +1147,27 @@ mod tests {
+@@ -1113,6 +1157,50 @@ mod tests {
          assert_eq!(shown.capacity(), 6144);
      }
  
@@ -348,6 +373,29 @@ index 12d6be7..0552c6f 100644
 +            .write_all_at(&65536u64.to_le_bytes(), number)
 +            .unwrap();
 +        assert!(region.used().unwrap());
++    }
++
++    #[test]
++    fn a_new_session_is_given_the_region_before_only_when_that_has_a_request() {
++        let (mut block, serving) = stopping(&memory_answered(0), 0, || {});
++        let region = |counter: u64| {
++            let file = vmm_sys_util::tempfile::TempFile::new().unwrap().into_file();
++            file.set_len(4160).unwrap();
++            file.write_all_at(&[1], 8).unwrap();
++            file.write_all_at(&counter.to_le_bytes(), 24).unwrap();
++            let description = VhostUserInflight::new(4160, 0, 1, 256);
++            Some(Region { description, file })
++        };
++        block.region = region(1);
++        block.renew();
++        assert!(block.region.is_some(), "what was in flight is asked again");
++        block.region = region(0);
++        assert!(!block.used());
++        block.renew();
++        assert!(block.region.is_none());
++        assert!(block.used(), "until the new session takes one up");
++        drop(block);
++        serving.join().unwrap();
 +    }
 +
      const USED: u64 = 0x3000;

@@ -341,6 +341,7 @@ async fn queue(machine: &mut Standalone) -> Queue {
 /// begins again at 0.
 async fn came_back(told: &mut Told, files: &Files) {
     const ROUND: u32 = 1 << 16;
+    const ANEW: &str = "cd /sys/bus/virtio/drivers/virtio_blk; for d in virtio*; do echo $d > unbind; echo $d > bind; cd -P $d/..; pwd; done";
     let wanted = format!("{UNCHANGED}the machine used its disk");
     let same = |same: bool| if same { "the mark's" } else { "another" };
 
@@ -367,9 +368,7 @@ async fn came_back(told: &mut Told, files: &Files) {
     // gone with the driver's first: nothing on it can be read from then on.
     let mut machine = Standalone::boot(files).await;
     machine.ready().await;
-    let device = machine
-        .run("anew", "cd /sys/bus/virtio/drivers/virtio_blk; for d in virtio*; do echo $d > unbind; echo $d > bind; cd -P $d/..; pwd; done")
-        .await;
+    let device = machine.run("anew", ANEW).await;
     told.check("(a disk to be reset)", "marked", &mark(&mut machine).await);
     let then = queue(&mut machine).await;
     let reset = format!("/tmp/rewind-work reset {device}");
@@ -379,6 +378,44 @@ async fn came_back(told: &mut Told, files: &Files) {
     told.check("(where its queue is, reset)", "the mark's", same(back));
     let said = rewind(&mut machine, None).await;
     told.check("a disk used and reset since", &wanted, &said);
+    machine.end().await;
+
+    // A driver may not take DRIVER_OK back without a reset. The state of a disk
+    // whose driver did has no position.
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let stop = "/tmp/rewind-work stop $(cd -P /sys/block/vda/device/..; pwd)";
+    let status = machine.run("stop", stop).await;
+    let what = format!("(a disk not running, {status})");
+    told.check(&what, "marked", &mark(&mut machine).await);
+    let then = queue(&mut machine).await;
+    let read = machine.run("one", "/tmp/rewind-work read /dev/vda 1").await;
+    let back = queue(&mut machine).await == then;
+    let what = format!("(where its queue is, after {read})");
+    told.check(&what, "the mark's", same(back));
+    let said = rewind(&mut machine, None).await;
+    told.check("a disk not running, and used since", &wanted, &said);
+    machine.end().await;
+
+    // The same of one that is started only after the mark.
+    let mut machine = Standalone::boot(files).await;
+    machine.ready().await;
+    let device = machine.run("anew", ANEW).await;
+    let ready = format!("/tmp/rewind-work ready {device}; echo ready");
+    machine.run("ready", &ready).await;
+    told.check(
+        "(a disk to be started)",
+        "marked",
+        &mark(&mut machine).await,
+    );
+    let then = queue(&mut machine).await;
+    let start = format!("/tmp/rewind-work start {device}; /tmp/rewind-work stop {device}");
+    let status = machine.run("start", &start).await;
+    let back = queue(&mut machine).await == then;
+    let what = format!("(where its queue is, {status})");
+    told.check(&what, "the mark's", same(back));
+    let said = rewind(&mut machine, None).await;
+    told.check("a disk started, used and stopped since", &wanted, &said);
     machine.end().await;
 }
 

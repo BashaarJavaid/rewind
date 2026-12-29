@@ -31,7 +31,13 @@ restore() {
     [ -z "$machine" ] || { vx machine stop "$machine" --force --wait; vx machine remove "$machine" --disks all; } >/dev/null 2>&1 || true
     local wrong=
     swap $stock stock || wrong=1
-    for program in vmm worker control; do cmp /usr/local/bin/virtax-$program $stock/virtax-$program || echo "NOT STOCK: $program"; done
+    # The storage server is the worker's program as well. Nothing here starts it anew, but if something did meanwhile, it is ours.
+    if ! sudo cmp -s "/proc/$(systemctl show -p MainPID --value virtax-storage)/exe" $stock/virtax-worker; then
+        echo "the storage server is not the release's: it is started anew"
+        sudo systemctl restart virtax-storage
+    fi
+    # The files, and what runs.
+    fuzz/bin/bench unchanged || wrong=1
     vx machine list
     rm -f "$said"
     [ -z "$wrong" ] || exit 1

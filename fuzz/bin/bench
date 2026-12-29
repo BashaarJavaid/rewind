@@ -2,6 +2,7 @@
 # The rewind loop against the baseline: the same target, the same seeds and the same mutations of them in the same order,
 # on this host, one after the other, ROUNDS times. Says how many inputs a second each came to, the ratio, and the spread.
 #   fuzz/bin/bench DIRECTORY STOCK-DIRECTORY KERNEL SEEDS
+#   fuzz/bin/bench unchanged       only looks whether what runs is the release's own
 # DIRECTORY is what targets/valkey/build left and STOCK-DIRECTORY what fuzz/bin/build-stock did; KERNEL is the installed
 # Virtax's guest kernel, which the baseline's machines run too. From where run is run, with nothing else on the host.
 #   ROUNDS=3  SECONDS_EACH=60      a run of each kind in every round
@@ -13,6 +14,25 @@
 # mutations. The worker places a machine only where its memory has room, which bounds the baseline's machines. The budget
 # is long enough for a busy host's slowest input, so that no input is cut short on one side alone.
 set -euo pipefail
+
+# The baseline is the release's own worker, VMM and control node, as installed and as they run, the spare VMMs among them.
+worker=009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff
+vmm=c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27
+control=b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32
+unchanged() {
+    local name file sum
+    for name in worker vmm control; do
+        for file in "/usr/local/bin/virtax-$name" $(pgrep -x "virtax-$name" | sed 's|.*|/proc/&/exe|'); do
+            sum=$(sudo sha256sum "$file" 2>/dev/null | cut -d' ' -f1)
+            # A VMM may have ended since.
+            [ -z "$sum" ] || [ "$sum" = "${!name}" ] || { echo "bench: $file is not v0.1.21's virtax-$name" >&2; exit 1; }
+        done
+    done
+    echo "worker, VMM and control node: v0.1.21's own, by their sha256"
+    # Under 20 GiB the storage server has the disks' writes wait (worker/storage/src/vhost/room.rs).
+    [ "$(df --output=avail -BM / | tr -dc 0-9)" -gt 20992 ] || { echo "bench: under 20.5 GiB free on the worker's disk" >&2; exit 1; }
+}
+[ "${1:-}" != unchanged ] || { unchanged; exit; }
 
 target=${1:?usage: fuzz/bin/bench DIRECTORY STOCK-DIRECTORY KERNEL SEEDS}
 stock=${2:?the baseline has a target of its own}
@@ -40,24 +60,6 @@ alone() {
     uptime
     df --output=avail -BG / | tail -1 | sed 's/^/free on the host disk:/'
     if pgrep -ax 'cargo|rustc|cc1|clang.*|zig'; then echo "bench: another build runs on this host" >&2; exit 1; fi
-}
-
-# The baseline is the release's own worker, VMM and control node, as installed and as they run, the spare VMMs among them.
-worker=009c5ea5e0be5c6e47654e4806c13ffeca0d01c37358e67494b92c6a33586aff
-vmm=c27766035640dbcb0100e078a9c70c37f9d484a5b3e81fca25d5baf5525bdb27
-control=b03a3c5e2239bde4912c2718df2b73ccc508c8a891fd6ec4831bb1298cf3bd32
-unchanged() {
-    local name file sum
-    for name in worker vmm control; do
-        for file in "/usr/local/bin/virtax-$name" $(pgrep -x "virtax-$name" | sed 's|.*|/proc/&/exe|'); do
-            sum=$(sudo sha256sum "$file" 2>/dev/null | cut -d' ' -f1)
-            # A VMM may have ended since.
-            [ -z "$sum" ] || [ "$sum" = "${!name}" ] || { echo "bench: $file is not v0.1.21's virtax-$name" >&2; exit 1; }
-        done
-    done
-    echo "worker, VMM and control node: v0.1.21's own, by their sha256"
-    # Under 20 GiB the storage server has the disks' writes wait (worker/storage/src/vhost/room.rs).
-    [ "$(df --output=avail -BM / | tr -dc 0-9)" -gt 20992 ] || { echo "bench: under 20.5 GiB free on the worker's disk" >&2; exit 1; }
 }
 
 for round in $(seq "${ROUNDS:-3}"); do

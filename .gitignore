@@ -8,6 +8,7 @@ work/
 target/
 *.o
 *.ko
+__pycache__/
 
 # Environment and secrets
 .env

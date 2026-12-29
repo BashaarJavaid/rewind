@@ -2,7 +2,7 @@
 # Is it worth to go on with this host? 100 rewinds each way, every one hashed. Then what else a reader of the numbers would
 # ask of the host: its volume, its load, and whether KVM delivers a guest's interrupts by AVIC (AMD) or APICv (Intel).
 #   ci/measure/gate          VOLUME=gp3,16000-IOPS is what the one who rented the host knows of its disk
-# Fails if a rewind was not exact, and at nothing else.
+# Fails if a rewind was not exact, or if the Virtax that runs is not the release's own, with which no run of stock begins.
 . "$(dirname "$0")/lib.sh"
 facts "$@"
 export VMM=$vmm
@@ -13,6 +13,8 @@ for mode in release copy-back; do
     [ "$exact" = "100/100 exact" ] || { wrong=1; tail -20 "$said"; }
     echo "GATE $mode: ${exact:-no rewind was looked at}"
 done
+stock=$(fuzz/bin/bench unchanged 2>&1) || wrong=1
+echo "GATE stock: ${stock##*$'\n'}"
 [ $wrong = 0 ] || exit 1
 
 fact() { echo "@ fact name=$1 value=${*:2}"; }

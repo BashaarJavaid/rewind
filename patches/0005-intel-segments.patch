@@ -1,11 +1,11 @@
 The special registers are written back once before a mark reads them.
 
-On Intel, KVM sets the "accessed" bit of CS, DS, ES, FS, GS, SS and TR each
-time the special registers are set (`__vmx_set_segment`, vmx.c:3827 in Linux
-7.0). VM entry wants that bit set in every data segment that can be used, so
-there it changes nothing. In an unusable one, such as DS with a null selector in
-64-bit mode, the processor may save anything (Intel SDM vol. 3C, 30.3.2), and
-saved 0: a mark read 0, and every rewind left 1.
+On Intel, for an unrestricted guest, KVM sets the "accessed" bit of CS, DS, ES,
+FS, GS, SS and TR each time the special registers are set (`__vmx_set_segment`,
+vmx.c:3827 in Linux 7.0). VM entry wants it set in every data segment that can
+be used, so there it changes nothing. In an unusable one, such as DS with a null
+selector in 64-bit mode, the processor may save anything (Intel SDM vol. 3C,
+30.3.2), and saved 0: a mark read 0, and every rewind left 1.
 
 - A mark now has KVM set what it just read, and reads it again. What it then
   keeps and hashes is what the machine runs on with, and what each rewind sets.

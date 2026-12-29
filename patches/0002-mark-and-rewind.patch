@@ -6,15 +6,15 @@ module last. Rewind gives the pages written since back to the module (`holds`,
 then RELEASE; never `written`) and sets the rest back on the VM it is in: the
 processor, the clocks, the interrupt chips, and each device whole, with where
 its queues stood. The machine runs on without the notification a resumed one
-gets, and cannot tell.
+gets; a program that reads the CMOS clock, the host's time, can still tell.
 
-What cannot be put back refuses the rewind before anything of the machine is
-changed. A mark looks at what can refuse it first, with the machine held; it
-then ends the stream the host keeps to the machine's init between calls, waits
-up to half a second for that, and holds the machine again. A mark refused after
-that has done no more to the machine than end that stream and hold it twice: for
-another open stream, a device not at rest within 100 ms, a freeze that failed,
-or what changed since the first look. An earlier mark stays whole.
+What is seen that cannot be put back refuses the rewind before the machine is
+changed; a stream opened since is ended. A mark looks at what can refuse it
+first, with the machine held; it then ends the stream the host keeps to init
+between calls, waits up to half a second for that, and holds the machine again.
+One refused after that has only ended that stream and held the machine twice:
+for another open stream, a device not at rest within 100 ms, a freeze that
+failed, or what changed since the first look. An earlier mark stays whole.
 
 The layer a mark adds has a name of 128 random bits. The cluster knows memory
 layers by name alone and does not save one whose name the pool has: with a name

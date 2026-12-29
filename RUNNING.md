@@ -96,6 +96,7 @@ ci/measure/public restore                               # stock Virtax again, no
 **5. The rest**
 
 ```sh
+# If `odd turncoat` alone fails, run it again: its guest draws at random, and 4 of 300 runs on 2026-12-29 failed by chance, with every rewind exact.
 harness/amb/run check                                   # guess and fail, and what is refused
 view/run check                                          # the page view against a program that writes a known number of pages
 mkdir -p ~/pictures && TARGET=~/targets/valkey view/run show --request "SET greeting hello" --out ~/pictures

@@ -28,6 +28,8 @@ fn main() {
                 }
                 amb::guess(2);
             }
+            // Nothing drawn this time: fail all the same, so that the program is run again.
+            amb::fail();
         }
         Some("deep") => {
             for _ in 0..1000 {

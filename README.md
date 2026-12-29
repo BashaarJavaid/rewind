@@ -4,9 +4,9 @@
 
 It is for tests that all start from one state, for snapshot fuzzing, and for trying again from a known state.
 
-**981 us** in the median to put back 1,000 consecutive pages, the same ones written again each time (99th percentile 1,323 us): copy-back mode, our standalone VMM with no worker, AMD bare metal. <!-- number: MEASUREMENTS.md §2 bare, 1,000 pages, copy-back, The call and its p99 -->
+**914 us** in the median to put back 1,000 consecutive pages, the same ones written again each time (99th percentile 1,143 us): copy-back mode, our standalone VMM with no worker, AMD bare metal, 2026-12-29. <!-- number: MEASUREMENTS.md §2 metal, 1,000 pages, copy-back, The call and its p99 -->
 
-> **The product command is slower.** `vx machine rewind` uses release mode: with 1,156 pages to put back it holds the machine still for 4,348 us, and takes 10,068 us as a whole command. <!-- number: MEASUREMENTS.md §4 bare, pages back, held still and the whole command, medians -->
+> **The product command is slower.** `vx machine rewind` uses release mode: with 1,170 pages to put back it holds the machine still for 4,535 us, and takes 10,221 us as a whole command. <!-- number: MEASUREMENTS.md §4 metal, pages back, held still and the whole command, medians -->
 >
 > **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when the machine used a disk since the mark, a read too.
 
@@ -47,9 +47,9 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 
 **The oracle.** [`Vm::oracle`](patches/0002-mark-and-rewind.patch#L1255) takes five SHA-256 hashes: of all memory, the processor, the TSC, the interrupt chips with the KVM clock, and the devices. A rewind is exact when all five are the mark's. On bare metal and on a nested host, both AMD, in both modes:
 
-- a loop of 1,000 rewinds: **1,000 of 1,000 exact**; a guest with processes, timers and memory at work: 1,000 of 1,000 exact; <!-- number: MEASUREMENTS.md §1 bare and nested, loop and working -->
+- a loop of 1,000 rewinds: **1,000 of 1,000 exact**; a guest with processes, timers and memory at work: 1,000 of 1,000 exact; <!-- number: MEASUREMENTS.md §1 metal and nested, loop and working -->
 - machines marked at a random moment, and every device changed and put back: all exact;
-- 22 refusals, and a rewind that fails half way: passed.
+- 25 refusals on bare metal and 22 on the nested host, and a rewind that fails half way: passed. <!-- number: MEASUREMENTS.md §1, the text above the tables, metal and nested -->
 
 **What refuses.** A disk used since the mark, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
 
@@ -64,40 +64,43 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 - **The local APIC is [set twice](patches/0002-mark-and-rewind.patch#L439-L446):** KVM [works the processor priority out](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/lapic.c#L3208-L3216) from the interrupts in service that it had counted before the set, and counts the new ones after. The second set has it right.
 - **Virtax's own layers are enough:** a mark has the host module [freeze](patches/0002-mark-and-rewind.patch#L1462) the memory, and a rewind has it [release](patches/0002-mark-and-rewind.patch#L1083-L1097) the pages written since. In copy-back mode the VMM [writes the pages it keeps](patches/0004-rewind-copy-back.patch#L184-L194) back itself. The module needs no new call.
 - **On Intel a mark has to write the registers back first:** KVM there [sets the accessed bit](https://github.com/torvalds/linux/blob/v7.0/arch/x86/kvm/vmx/vmx.c#L3816-L3828) of every segment but the LDT's when it is set, and an unused one can read without it. So a mark [has KVM set what it just read](patches/0005-intel-segments.patch#L36), and reads it again. Without that no rewind on our Intel host was exact.
-- **The TLB flush is needed:** on that host, with copy-back, the machine kept on one processor and our flush left out, the guest found its memory torn in 3 of 5 runs, after 8, 272 and 1,193 rewinds. With the flush it never did, in 5 runs of 2,000. <!-- number: MEASUREMENTS.md §12, a guest that breaks --> On our AMD hosts no guest found a fault without it.
+- **The TLB flush is needed:** on that host, with copy-back, the machine kept on one processor and our flush left out, the guest found its memory torn in 3 of 5 runs, after 8, 272 and 1,193 rewinds. With the flush it never did, in 5 runs of 2,000. <!-- number: MEASUREMENTS.md §12, a guest that breaks --> On bare-metal AMD it happened in one of eight runs without the flush, after 1,582 rewinds, and in none with it. <!-- number: MEASUREMENTS.md §7 metal and bare -->
 
 ## Numbers
 
-Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026-12-29 (UTC). Medians of five runs, with the lowest and the highest; the mark is over 30 machines.
+Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-29 (UTC), with patches 0005 to 0007 in. Medians, with the lowest and the highest: of five runs, of three for the fuzz loop, and of 30 machines for the mark.
 
 | Standalone VMM: one rewind, as its caller sees it | |
 |---|---|
-| 100 pages written, copy-back | 654 us (642 to 667) <!-- number: MEASUREMENTS.md §2 bare, 100 pages, copy-back, The call --> |
-| 1,000 pages written, copy-back | 981 us (902 to 992) <!-- number: MEASUREMENTS.md §2 bare, 1,000 pages, copy-back, The call --> |
-| 1,000 pages written, release | 3,406 us (3,314 to 3,607) <!-- number: MEASUREMENTS.md §2 bare, 1,000 pages, release, The call --> |
-| 10,000 pages written, copy-back | 24,403 us (24,125 to 25,551) <!-- number: MEASUREMENTS.md §2 bare, 10,000 pages, copy-back, The call --> |
-| 10,000 pages written, release | 25,130 us (24,546 to 26,755) <!-- number: MEASUREMENTS.md §2 bare, 10,000 pages, release, The call --> |
-| A mark | 17.5 ms (12.4 to 25.0) <!-- number: MEASUREMENTS.md §2 bare, A mark --> |
-| **Our patched worker: the public command, 1,156 pages put back** | |
-| `vx machine rewind`, the whole command | 10,068 us (9,766 to 10,206) <!-- number: MEASUREMENTS.md §4 bare, the whole command --> |
-| of it, the machine held still | 4,348 us (4,055 to 4,492) <!-- number: MEASUREMENTS.md §4 bare, held still --> |
-| `vx machine get`, which does nothing to the machine | 8,319 us (8,210 to 8,364) <!-- number: MEASUREMENTS.md §4 bare, vx machine get --> |
-| **Fuzz loop on Valkey, inputs a second.** The ratios are upper bounds: our baseline had a fault (below) | |
-| Stock Virtax v0.1.21, a new machine for each input | 22.0 (21.5 to 23.2), probably too low <!-- number: MEASUREMENTS.md §3 bare, stock, 8 at a time --> |
-| Rewind, release, one machine | 89.0 (87.5 to 91.3), **4.0 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, release, 1, and the ratio to quote --> |
-| Rewind, copy-back, one machine | 171.0 (167.1 to 174.9), **7.8 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, copy-back, 1, and the ratio to quote --> |
-| Rewind, release, four machines | 331.0 (326.1 to 338.3), **15 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, release, 4, and the ratio to quote --> |
-| Rewind, copy-back, four machines | 650.2 (629.0 to 666.6), **30 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, copy-back, 4, and the ratio to quote --> |
+| 100 pages written, copy-back | 640 us (611 to 663) <!-- number: MEASUREMENTS.md §2 metal, 100 pages, copy-back, The call --> |
+| 1,000 pages written, copy-back | 914 us (899 to 963) <!-- number: MEASUREMENTS.md §2 metal, 1,000 pages, copy-back, The call --> |
+| 1,000 pages written, release | 3,271 us (3,212 to 3,404) <!-- number: MEASUREMENTS.md §2 metal, 1,000 pages, release, The call --> |
+| 10,000 pages written, copy-back | 26,270 us (25,358 to 27,056) <!-- number: MEASUREMENTS.md §2 metal, 10,000 pages, copy-back, The call --> |
+| 10,000 pages written, release | 24,683 us (24,662 to 25,470) <!-- number: MEASUREMENTS.md §2 metal, 10,000 pages, release, The call --> |
+| A mark | 17.5 ms (13.8 to 25.8) <!-- number: MEASUREMENTS.md §2 metal, A mark --> |
+| **Our patched worker: the public command, 1,170 pages put back** | |
+| `vx machine rewind`, the whole command | 10,221 us (9,949 to 10,347) <!-- number: MEASUREMENTS.md §4 metal, the whole command --> |
+| of it, the machine held still | 4,535 us (4,527 to 4,618) <!-- number: MEASUREMENTS.md §4 metal, held still --> |
+| `vx machine get`, which does nothing to the machine | 8,164 us (8,102 to 8,199) <!-- number: MEASUREMENTS.md §4 metal, vx machine get --> |
+| **Fuzz loop on Valkey, inputs a second, runs of 30 s** | |
+| Stock Virtax v0.1.21, a new machine for each input | 26.8 (26.3 to 28.5) <!-- number: MEASUREMENTS.md §3 metal fair, stock, 8/28, 30 s --> |
+| **Rewind through our patched worker, one machine: like for like** | 51.8 (51.7 to 51.9), **1.9 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, through the worker, 1 --> |
+| Rewind through our patched worker, four machines | 192.8 (188.6 to 193.5), **7.2 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, through the worker, 4 --> |
+| Standalone, release, one machine | 89.6 (87.0 to 89.8), **3.3 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, release, 1 --> |
+| Standalone, copy-back, one machine | 168.0 (164.5 to 175.2), **6.3 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, copy-back, 1 --> |
+| Standalone, release, four machines | 331.3 (317.6 to 339.2), **12.4 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, release, 4 --> |
+| Standalone, copy-back, four machines | 649.2 (642.3 to 656.0), **24.2 times** stock <!-- number: MEASUREMENTS.md §3 metal fair, 30 s, copy-back, 4 --> |
 
-- **The ratios to stock are probably too high, by a fault of ours.** Our baseline did not limit machines being stopped, so they piled up: within a run, a stop went from about 1 s to about 12 s. [The fix](fuzz/exec/src/stock.rs#L323) is in. Nested, with 16 at a time, it made stock about 27% faster: 22.7 to 25.0 inputs a second before, 29.7 to 30.9 after. <!-- number: MEASUREMENTS.md §3, the fault in the baseline --> The ratios here are from before it; a new measurement is planned.
-- **What the baseline is.** Stock Virtax starts a new machine from a point for each input, through the public Rust SDK, eight at a time, with machines started ahead. Ours is a standalone VMM without a worker, so the two sides differ in more than the rewind. Coverage steering is off. With one machine, ours takes inputs from the same list in the same order; of four, three have other mutations.
-- **The ratio depends on the length of a run, 30 s here.** Stock began each at 41 to 47 inputs a second and ended at 13 to 17. <!-- number: MEASUREMENTS.md §3 bare, what is weak about the 22.0 --> It also got slower from run to run, and a restart undid that, so it was started anew before each. The runs behind the 22.0 were not put through our check for a clean host.
-- **With coverage steering, copy-back gains less:** 68.9 inputs a second on one Valkey machine against 52.0 with release, 1.3 times as many. <!-- number: MEASUREMENTS.md §3 bare feedback, valkey, 1 machine -->
-- **A real target takes longer.** On Valkey the steps of a rewind add up to 1,370 us with copy-back and 2,462 us with release. <!-- number: MEASUREMENTS.md §3 bare phases, valkey, the rewind, sum of the medians --> [More](docs/DETAILS.md#reading-the-numbers).
+- **What the baseline is.** Stock Virtax starts a new machine from a point for each input, through the public Rust SDK, with machines started ahead, at the best of four settings: eight at a time. Coverage steering is off. With one machine, ours takes inputs from the same list in the same order; of four, three have other mutations.
+- **1.9 times is the honest figure for the product:** both sides then go through the SDK, the control node and the worker, and one rewound machine is against stock's eight at a time. The standalone loop has no worker and gives inputs through shared memory, so there the two sides differ in more than the rewind.
+- **These ratios replace higher ones.** Our first baseline let machines being stopped pile up, and we quoted 4.0 to 30 times. [The fix](fuzz/exec/src/stock.rs#L323) is in, and stock was started anew before each run. <!-- number: MEASUREMENTS.md §3, the ratios of the first session -->
+- **The ratio depends on the length of a run,** as stock slows down within one: through the worker, one machine has 1.9 times over 30 s, 2.6 over 120 s, and 3.3 over 300 s (one run each). <!-- number: MEASUREMENTS.md §3 metal fair, through the worker, 1 -->
+- **With coverage steering, copy-back gains less:** 68.9 inputs a second on one Valkey machine against 52.0 with release, 1.3 times as many (bare metal, 2026-12-28). <!-- number: MEASUREMENTS.md §3 bare feedback, valkey, 1 machine -->
+- **A real target takes longer.** On Valkey the steps of a rewind add up to 1,370 us with copy-back and 2,462 us with release (bare metal, 2026-12-28). <!-- number: MEASUREMENTS.md §3 bare phases, valkey, the rewind, sum of the medians --> [More](docs/DETAILS.md#reading-the-numbers).
 
 ## What it unlocks
 
-**A fuzz loop** ([`fuzz/`](fuzz/)). One machine is marked when its target is ready; each input runs in it and is undone by a rewind, with all it did to the target and to the guest's kernel. The targets are Valkey 9.2.2 and Virtax's own host module, loaded inside a guest. Our campaigns ran 1,159,452 executions, nested; the oracle looked at 1,111 of the rewinds, and all were exact. **The bad news:** all seven crash records were one bug, by its key, in our own harness, which could also overwrite its coverage map in the older module legs; it is fixed in [dbc7ca0](https://github.com/BashaarJavaid/rewind/commit/dbc7ca02d879699f11658748c272bd356c4eafef). 6,063 inputs ran over their time budget: all 142 of the module's were run again, and 48 are only slow and 94 stand still through our own harness, none counted as a defect of Virtax; of Valkey's 5,921, the 601 run again all end, and 5,320 were not run again. <!-- number: MEASUREMENTS.md §9 nested, all, and the text under the table --> Of two bugs we planted, it found the one in the module in 8 of 8 campaigns and the one in Valkey in 1 of 26 (nested, before the final build). <!-- number: MEASUREMENTS.md §10 earlier planted -->
+**A fuzz loop** ([`fuzz/`](fuzz/)). One machine is marked when its target is ready; each input runs in it and is undone by a rewind, with all it did to the target and to the guest's kernel. The targets are Valkey 9.2.2 and Virtax's own host module, loaded inside a guest. On bare metal, 64 machines of each target side by side ran 3,587,038 executions in ten minutes; the oracle looked at 3,523 of the rewinds, and all were exact. Nothing crashed, and the 47 inputs over their time budget were not looked at. <!-- number: MEASUREMENTS.md §9 metal, all, and the text under the table --> Earlier campaigns, nested, ran 1,159,452 executions, with 1,111 of 1,111 rewinds exact. **The bad news of those:** all seven crash records were one bug, by its key, in our own harness, which could also overwrite its coverage map in the older module legs; it is fixed in [dbc7ca0](https://github.com/BashaarJavaid/rewind/commit/dbc7ca02d879699f11658748c272bd356c4eafef). 6,063 inputs ran over their time budget: all 142 of the module's were run again, and 48 are only slow and 94 stand still through our own harness, none counted as a defect of Virtax; of Valkey's 5,921, the 601 run again all end, and 5,320 were not run again. <!-- number: MEASUREMENTS.md §9 nested, all, and the text under the table --> Of two bugs we planted, it found the one in the module in 8 of 8 campaigns and the one in Valkey in 1 of 26 (nested, before the final build). <!-- number: MEASUREMENTS.md §10 earlier planted -->
 
 - **`vx machine mark` and `vx machine rewind`** ([0040](patches/0040-worker-mark-and-rewind.patch), [0041](patches/0041-control-mark-and-rewind.patch), [0042](patches/0042-sdk-and-vx-mark-and-rewind.patch)): the same for a machine of a real worker, through the API, the Rust SDK and the CLI.
 - **[Backtracking](harness/amb/):** a guest program calls `guess(n)` and `fail()` and becomes a search. The way to the latest guess is run again, not restored.
@@ -115,7 +118,8 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 - What is under way inside KVM can go unseen, by the rewind and by the oracle. In the fuzz loop the oracle looks at one rewind in 1,000.
 - A machine has one mark, and keeps it once it was put back.
 - `vx machine rewind` needs our worker, control node, VMM and `vx`, and a machine made with the label `rewind=true`.
-- Not run on bare metal: the patches [0005](patches/0005-intel-segments.patch), [0006](patches/0006-disk-use-count.patch) and [0007](patches/0007-rewind-guards.patch), which are newer than the numbers above, the campaigns, and [more](docs/DETAILS.md#limits).
+- The patches [0006](patches/0006-disk-use-count.patch) and [0007](patches/0007-rewind-guards.patch) are measured on AMD bare metal with the rest, and were never run on Intel. [What else was not run](docs/DETAILS.md#limits).
+- **One check failed once on bare metal:** of `harness/amb`, a case whose guest fails at random and has to be caught at it. This time it drew no second failure, so there was nothing to catch. By our count that happens to about 1.4% of correct searches: we read it as [a fault of the test](MEASUREMENTS.md#13-the-second-session-on-bare-metal-the-host-and-the-checks), not of the rewind, and did not run it again. <!-- number: MEASUREMENTS.md §13, the text under the checks -->
 
 [Every limit we know of](docs/DETAILS.md#limits), and [what came out worse than hoped](MEASUREMENTS.md#11-what-is-worse-than-hoped-and-what-is-not-here).
 

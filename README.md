@@ -10,7 +10,7 @@ It is for tests that all start from one state, for snapshot fuzzing, and for try
 
 > **The product command is slower.** `vx machine rewind` uses release mode: with 1,170 pages to put back it holds the machine still for 4,535 us, and takes 10,221 us as a whole command. <!-- number: MEASUREMENTS.md §4 metal, pages back, held still and the whole command, medians -->
 >
-> **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when the machine used a disk since the mark, a read too.
+> **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host and, in the loop test alone, on a second, no network device. A rewind is refused when the machine used a disk since the mark, a read too.
 
 <!-- SLOT video: the link to the video goes here -->
 
@@ -119,7 +119,7 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-29 (UTC), with p
 ## Limits
 
 - One vCPU, x86-64, started by a kernel and not by firmware, memory in Virtax's host module, no network device, `no-kvmapf` on the kernel's command line. Virtax v0.1.21 only.
-- **Measured on AMD; on Intel, exact on one nested host.** On a Xeon 6975P-C with Linux 7.0, on 2026-12-29, the loop, a working guest, machines marked at a random moment and the devices were all exact, in both modes. There 13 of the 14 controls were told as they stood, the TLB one only with the machine kept on one processor. Three refusals could not be brought about. <!-- number: MEASUREMENTS.md §12, with it, and the text under the table --> Bare metal, `vx machine rewind` and the new form of that control were not run on Intel, and we claim no speed there ([§12](MEASUREMENTS.md#12-on-an-intel-host-nested)). Arm is not supported.
+- **Measured on AMD; on Intel, exact on one nested host and, in the loop test alone, on a second.** On a Xeon 6975P-C with Linux 7.0, on 2026-12-29, the loop, a working guest, machines marked at a random moment and the devices were all exact, in both modes. There 13 of the 14 controls were told as they stood, the TLB one only with the machine kept on one processor. Three refusals could not be brought about. On a CI runner of the same model the loop was exact in both modes and all 14 were told. <!-- number: MEASUREMENTS.md §12 --> Bare metal and `vx machine rewind` were not run on Intel, and we claim no speed there ([§12](MEASUREMENTS.md#12-on-an-intel-host-nested)). Arm is not supported.
 - **AVIC was never run.** Linux 6.18 [turns it on by default](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/svm/avic.c#L1182-L1184) on Zen 4 and later with x2AVIC.
 - **Disks do not come back.** Any request to one since the mark, a read too, refuses the rewind. Work has to be on tmpfs, and programs loaded before the mark.
 - What left the machine does not come back: packets, console output, the host's time. It is not deterministic replay.
@@ -127,7 +127,7 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-29 (UTC), with p
 - What is under way inside KVM can go unseen, by the rewind and by the oracle. In the fuzz loop the oracle looks at one rewind in 1,000.
 - A machine has one mark, and keeps it once it was put back.
 - `vx machine rewind` needs our worker, control node, VMM and `vx`, and a machine made with the label `rewind=true`.
-- The patches [0006](patches/0006-disk-use-count.patch) and [0007](patches/0007-rewind-guards.patch) were never run on Intel. [What else was not run](docs/DETAILS.md#limits), and [what the session of 2026-12-29 left out](MEASUREMENTS.md#13-the-second-session-on-bare-metal-the-host-and-the-checks).
+- The patches [0006](patches/0006-disk-use-count.patch) and [0007](patches/0007-rewind-guards.patch) ran on Intel only in that CI run, and their refusals not at all. [What else was not run](docs/DETAILS.md#limits), and [what the session of 2026-12-29 left out](MEASUREMENTS.md#13-the-second-session-on-bare-metal-the-host-and-the-checks).
 - **One check failed once on bare metal:** of `harness/amb`, a case whose guest fails at random and has to be caught at it. It drew no failure after its last rewind, so there was nothing to catch: [the test's own chance](MEASUREMENTS.md#13-the-second-session-on-bare-metal-the-host-and-the-checks), not a rewind. Run 300 times more, nested, 4 ended the same way, and every rewind in all 300 was exact. <!-- number: MEASUREMENTS.md §13, the text under the checks -->
 
 [Every limit we know of](docs/DETAILS.md#limits), and [what came out worse than hoped](MEASUREMENTS.md#11-what-is-worse-than-hoped-and-what-is-not-here).
@@ -138,7 +138,7 @@ Not built, in the order we would build it:
 
 - **Copy-back in `vx machine rewind`.** The VMM has both ways to put a page back; the worker's order leaves the choice at its default, release ([0040](patches/0040-worker-mark-and-rewind.patch#L628-L631)). Passing the choice through the worker, the control node and `vx` would bring the faster way to the product command. We left it out because it could not be measured on bare metal in the time we had.
 - **A mark for each guess.** Backtracking now runs a guess again from the first mark ([details](docs/DETAILS.md#what-it-unlocks)). The module's layers do not allow more than one mark to go back to.
-- **Times on Intel, and a host with AVIC.** Exactness was shown on one nested Intel host; no time was taken there, and AVIC was never on.
+- **Times on Intel, and a host with AVIC.** Intel was nested only, with no time taken, and AVIC was never on.
 
 ## What is new
 
@@ -146,7 +146,12 @@ Not built, in the order we would build it:
 
 **Not a new idea:** resetting a virtual machine quickly in order to fuzz it. [Nyx](https://www.usenix.org/conference/usenixsecurity21/presentation/schumilo) and [Nyx-Net](https://arxiv.org/abs/2111.03013), [Snapchange](https://github.com/awslabs/snapchange) and [syzkaller's snapshot mode](https://github.com/google/syzkaller/blob/master/executor/snapshot.h) do it. Backtracking by snapshots is from [Bugnion, Chipounov and Candea, HotOS 2013](https://www.usenix.org/conference/hotos13/session/bugnion). boxd [restores a checkpoint](https://docs.boxd.sh/how-it-works/checkpoints) of a machine in its cloud in place, with its disk, which we do not put back, as "a reboot into the captured state". What differs here is where it happens: inside the VMM of a platform that runs machines for other purposes, on the layers that its memory has already, under its own worker and API, and with its points as the corpus.
 
-One bug in Virtax was found during this work, and was reported privately to its maintainers on 2026-12-28. It is not described here until they have fixed it or agreed.
+**Four bugs in Virtax**, reported by us; the maintainers confirmed them by reading and opened the issues ([how each was seen](docs/DETAILS.md#what-was-found)):
+
+- [#3071](https://github.com/boxd-sh/virtax/issues/3071): with a limit under two pages for memory in RAM, touching a machine's memory waits for ever.
+- [#3072](https://github.com/boxd-sh/virtax/issues/3072): a worker starts and stops machines more slowly the longer it runs.
+- [#3073](https://github.com/boxd-sh/virtax/issues/3073): of two machines started at the same instant, one start can end the other's VMM.
+- [#3074](https://github.com/boxd-sh/virtax/issues/3074): a device whose driver takes DRIVER_OK back without a reset is skipped when the state is saved. Not reproduced.
 
 ## Where to look
 

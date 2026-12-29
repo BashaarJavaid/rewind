@@ -8,7 +8,7 @@ It is for tests that all start from one state, for snapshot fuzzing, and for try
 
 > **The product command is slower.** `vx machine rewind` uses release mode: with 1,156 pages to put back it holds the machine still for 4,348 us, and takes 10,068 us as a whole command. <!-- number: MEASUREMENTS.md §4 bare, pages back, held still and the whole command, medians -->
 >
-> **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when a disk's queue positions moved since the mark; that misses a disk whose positions [came back to the same value](docs/DETAILS.md#limits), after 65,536 requests.
+> **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when the machine used a disk since the mark, a read too.
 
 <!-- SLOT video: the link to the video goes here -->
 <!-- SLOT chart: the chart goes here -->
@@ -51,7 +51,7 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 - machines marked at a random moment, and every device changed and put back: all exact;
 - 22 refusals, and a rewind that fails half way: passed.
 
-**What refuses.** A disk whose queue positions moved, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
+**What refuses.** A disk used since the mark, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
 
 **The negative controls.** An oracle that always says "equal" proves nothing. So a build for tests can leave one part out of every rewind, and the check fails unless that is told, in the right class. There are 14, and each was told on both AMD hosts: <!-- number: MEASUREMENTS.md §1, controls, and the text above --> among them the TSC not set back, one written page left as it is, and a kept page copied from a later run instead of from the mark. One, a left-out TLB flush, no hash can see; KVM's own flush counter tells it.
 
@@ -89,7 +89,7 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 | Rewind, release, four machines | 331.0 (326.1 to 338.3), **15 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, release, 4, and the ratio to quote --> |
 | Rewind, copy-back, four machines | 650.2 (629.0 to 666.6), **30 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, copy-back, 4, and the ratio to quote --> |
 
-- **The ratios to stock are probably too high, by a fault of ours.** Our baseline did not limit machines being stopped, so they piled up: within a run, a stop went from about 1 s to about 12 s. [The fix](fuzz/exec/src/stock.rs#L301) is in. Nested, with 16 at a time, it made stock about 27% faster: 22.7 to 25.0 inputs a second before, 29.7 to 30.9 after. <!-- number: MEASUREMENTS.md §3, the fault in the baseline --> The ratios here are from before it; a new measurement is planned.
+- **The ratios to stock are probably too high, by a fault of ours.** Our baseline did not limit machines being stopped, so they piled up: within a run, a stop went from about 1 s to about 12 s. [The fix](fuzz/exec/src/stock.rs#L323) is in. Nested, with 16 at a time, it made stock about 27% faster: 22.7 to 25.0 inputs a second before, 29.7 to 30.9 after. <!-- number: MEASUREMENTS.md §3, the fault in the baseline --> The ratios here are from before it; a new measurement is planned.
 - **What the baseline is.** Stock Virtax starts a new machine from a point for each input, through the public Rust SDK, eight at a time, with machines started ahead. Ours is a standalone VMM without a worker, so the two sides differ in more than the rewind. Coverage steering is off. With one machine, ours takes inputs from the same list in the same order; of four, three have other mutations.
 - **The ratio depends on the length of a run, 30 s here.** Stock began each at 41 to 47 inputs a second and ended at 13 to 17. <!-- number: MEASUREMENTS.md §3 bare, what is weak about the 22.0 --> It also got slower from run to run, and a restart undid that, so it was started anew before each. The runs behind the 22.0 were not put through our check for a clean host.
 - **With coverage steering, copy-back gains less:** 68.9 inputs a second on one Valkey machine against 52.0 with release, 1.3 times as many. <!-- number: MEASUREMENTS.md §3 bare feedback, valkey, 1 machine -->
@@ -109,12 +109,13 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 - One vCPU, x86-64, started by a kernel and not by firmware, memory in Virtax's host module, no network device, `no-kvmapf` on the kernel's command line. Virtax v0.1.21 only.
 - **Measured on AMD; on Intel, exact on one nested host.** On a Xeon 6975P-C with Linux 7.0, on 2026-12-29, the loop, a working guest, machines marked at a random moment and the devices were all exact, in both modes. There 13 of the 14 controls were told as they stood, the TLB one only with the machine kept on one processor. Three refusals could not be brought about. <!-- number: MEASUREMENTS.md §12, with it, and the text under the table --> Bare metal, `vx machine rewind` and the new form of that control were not run on Intel, and we claim no speed there ([§12](MEASUREMENTS.md#12-on-an-intel-host-nested)). Arm is not supported.
 - **AVIC was never run.** Linux 6.18 [turns it on by default](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/svm/avic.c#L1182-L1184) on Zen 4 and later with x2AVIC.
-- **Disks do not come back.** Each request to one, a read too, moves its queue position, and that refuses the rewind, but for a multiple of [65,536](docs/DETAILS.md#limits). Work has to be on tmpfs, and programs loaded before the mark.
+- **Disks do not come back.** Any request to one since the mark, a read too, refuses the rewind. Work has to be on tmpfs, and programs loaded before the mark.
 - What left the machine does not come back: packets, console output, the host's time. It is not deterministic replay.
+- The guest's random generator goes back with its memory, so random numbers drawn after a rewind can repeat. Do not make keys in a machine that is rewound.
 - What is under way inside KVM can go unseen, by the rewind and by the oracle. In the fuzz loop the oracle looks at one rewind in 1,000.
 - A machine has one mark, and keeps it once it was put back.
 - `vx machine rewind` needs our worker, control node, VMM and `vx`, and a machine made with the label `rewind=true`.
-- Not run on bare metal: [the patch for Intel](patches/0005-intel-segments.patch), which is newer than the numbers above, the campaigns, and [more](docs/DETAILS.md#limits).
+- Not run on bare metal: the patches [0005](patches/0005-intel-segments.patch), [0006](patches/0006-disk-use-count.patch) and [0007](patches/0007-rewind-guards.patch), which are newer than the numbers above, the campaigns, and [more](docs/DETAILS.md#limits).
 
 [Every limit we know of](docs/DETAILS.md#limits), and [what came out worse than hoped](MEASUREMENTS.md#11-what-is-worse-than-hoped-and-what-is-not-here).
 

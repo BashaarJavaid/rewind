@@ -1,6 +1,7 @@
 What a machine has to be    one vCPU, x86-64, no network device, no-kvmapf on its kernel's command line, label rewind=true
 Measured on                 AMD, bare metal and nested. On Intel: exact on one nested host, no times. Not on Arm
 Not rewound                 disks: any request to one since the mark, a read too, refuses the rewind
+Reported to Virtax          four bugs; its maintainers confirmed them by reading the code: boxd-sh/virtax issues #3071 to #3074
 Not new                     fast snapshot resets for fuzzing: Nyx, Snapchange, syzkaller's snapshot mode
 New here                    in place, inside Virtax's own VMM, worker and API, on the memory layers it already has
 

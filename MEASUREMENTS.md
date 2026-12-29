@@ -456,6 +456,8 @@ Machines side by side on 2026-12-28 (UTC): eight, four of each target, from 00:4
 
 The totals are of all legs, those of earlier starts too, on the same host: legs of 10 and of 20 minutes, and in the first start no time budget of its own for Valkey.
 
+**Over the time budget, looked at:** all 142 inputs of the module, each run again on another nested host with its own time limit of 20 s or more, on the harness of its leg, on the fixed one, or on both. 48 end, in 6 to 9 s against the budget of 5 s. The other 94 stand still because of how our own harness uses the module (56 and 38, by two causes): with that one cause taken away, each of the 94 ends. None is counted as a defect of Virtax. Of Valkey's 5,921, the 601 that were run again, with 20 s each, all end; the other 5,320 were not run again.
+
 ## 10. Earlier runs of the fuzzer
 
 From logs of 2026-12-27, before the scripts here and before the final build: all nested, on the same host as the other nested tables, in release mode. Not run again since.

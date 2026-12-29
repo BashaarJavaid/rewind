@@ -1,5 +1,5 @@
 #!/bin/bash
-# The engine's tests, one after another, from the top of a patched Virtax checkout with this folder in it: about 40 min.
+# The engine's tests, one after another, from the top of a patched Virtax checkout with this folder in it: about 25 min.
 #   rewind/check [NAME...]     loop working marks devices refusals torn kept flush controls
 # COPY_BACK=1 rewind/check does so with rewinds that copy back in place. `kept` and `flush` do that either way.
 # Fails if any does. The output of each is in LOGS (target/check).

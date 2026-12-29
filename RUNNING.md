@@ -99,7 +99,11 @@ ci/measure/public restore                               # stock Virtax again, no
 harness/amb/run check                                   # guess and fail, and what is refused
 view/run check                                          # the page view against a program that writes a known number of pages
 mkdir -p ~/pictures && TARGET=~/targets/valkey view/run show --request "SET greeting hello" --out ~/pictures
-# Points as corpus: with step 4's patched programs in place (by hand, down to `timeout 60`). About 8 minutes.
+```
+
+Points as corpus needs the patched programs in place again: paste step 4's by-hand block down to the `timeout 60` line first. Then, about 8 minutes:
+
+```sh
 (cd ../.. && targets/valkey/build ~/targets/valkey-planted planted)
 fuzz/points/fuzz build && fuzz/points/scenario ~/targets/valkey-planted
 ci/measure/public restore

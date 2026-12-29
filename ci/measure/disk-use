@@ -12,7 +12,7 @@ disk=$(vx disk copy "$(cat ~/boot.disk)" --json | jq -r .id)
 vx disk wait "$disk" >/dev/null 2>&1
 machine=$(vx machine create "$disk" --label rewind=true --wait --json -- sleep infinity | jq -r .id)
 trap 'rm -f "$said"; { vx machine stop "$machine" --force --wait; vx machine remove "$machine" --disks all; } >/dev/null 2>&1' EXIT
-inside() { timeout 600 vx machine exec "$machine" -- sh -c "$1"; }
+inside() { timeout 600 vx machine exec "$machine" -- sh -c "$1" </dev/null; }
 # Reads and writes that ended (docs.kernel.org/block/stat.html): what runs for this is in memory since before the mark.
 asked() { inside 'read -r reads _ _ _ writes _ </sys/block/vda/stat; echo $((reads + writes))' | tr -dc 0-9; }
 try() { # NAME WANTED: a rewind, and whether it said that

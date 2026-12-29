@@ -60,7 +60,8 @@ disk=$(vx disk copy "$(cat ~/boot.disk)" --json | jq -r .id)
 vx disk wait "$disk" >/dev/null 2>&1
 machine=$(vx machine create "$disk" --label rewind=true --wait --json -- sleep infinity | jq -r .id)
 # Nothing may use the disk after the mark, so the programs that run then are read first and the root is read-only.
-inside() { timeout 60 vx machine exec "$machine" -- sh -c "$1"; }
+# No terminal for vx: under timeout it is no foreground job, and one that reads the terminal is stopped for good.
+inside() { timeout 60 vx machine exec "$machine" -- sh -c "$1" </dev/null; }
 inside 'sync; mount -o remount,ro /; cat /bin/busybox /lib/* >/dev/null 2>&1; find /bin /sbin /usr/bin /usr/sbin /etc >/dev/null; cat /etc/* >/dev/null 2>&1; sleep 1'
 sleep 1
 "$ours" machine mark "$machine" >/dev/null

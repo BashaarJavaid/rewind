@@ -6,7 +6,7 @@
 # Virtax's guest kernel, which the baseline's machines run too. From where run is run, with nothing else on the host.
 #   ROUNDS=3  SECONDS_EACH=60      a run of each kind in every round
 #   STOCK="2/8 8/28"               the baseline: machines started, and inputs run, at a time / machines
-#                                  that start, wait or run; those being removed come on top
+#                                  that start, wait, run or are being removed
 #   MODES="release"                how the rewinds put memory back: release, copy-back, or both, in turn in every round
 #   MACHINES="1 4"                 rewound machines side by side, each with its own campaign and the first with seed 1
 # The baseline's best run of a round is compared with each. In a run of several rewound machines, all but the first have other

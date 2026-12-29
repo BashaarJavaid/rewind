@@ -30,7 +30,7 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 
 ## Numbers
 
-Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026-12-29 (UTC). Medians of five runs, with the lowest and the highest; the mark is over 30 machines. Everything measured, the nested host too, is in [MEASUREMENTS.md](MEASUREMENTS.md).
+Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026-12-29 (UTC). Medians of five runs, with the lowest and the highest; the mark is over 30 machines. Everything measured, nested too, is in [MEASUREMENTS.md](MEASUREMENTS.md).
 
 | Standalone VMM: one rewind, as its caller sees it | |
 |---|---|
@@ -44,17 +44,18 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 | `vx machine rewind`, the whole command | 10,068 us (9,766 to 10,206) <!-- number: MEASUREMENTS.md §4 bare, the whole command --> |
 | of it, the machine held still | 4,348 us (4,055 to 4,492) <!-- number: MEASUREMENTS.md §4 bare, held still --> |
 | `vx machine get`, which does nothing to the machine | 8,319 us (8,210 to 8,364) <!-- number: MEASUREMENTS.md §4 bare, vx machine get --> |
-| **Fuzz loop on Valkey, inputs a second** | |
-| Stock Virtax v0.1.21, a new machine for each input | 22.0 (21.5 to 23.2) <!-- number: MEASUREMENTS.md §3 bare, stock, 8 at a time --> |
+| **Fuzz loop on Valkey, inputs a second.** The ratios are upper bounds: our baseline had a fault (below) | |
+| Stock Virtax v0.1.21, a new machine for each input | 22.0 (21.5 to 23.2), probably too low <!-- number: MEASUREMENTS.md §3 bare, stock, 8 at a time --> |
 | Rewind, release, one machine | 89.0 (87.5 to 91.3), **4.0 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, release, 1, and the ratio to quote --> |
 | Rewind, copy-back, one machine | 171.0 (167.1 to 174.9), **7.8 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, copy-back, 1, and the ratio to quote --> |
 | Rewind, release, four machines | 331.0 (326.1 to 338.3), **15 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, release, 4, and the ratio to quote --> |
 | Rewind, copy-back, four machines | 650.2 (629.0 to 666.6), **30 times** stock <!-- number: MEASUREMENTS.md §3 whole loop, copy-back, 4, and the ratio to quote --> |
 
+- **The ratios to stock are probably too high, by a fault of ours.** Our baseline did not limit machines being stopped, so they piled up: within a run, a stop went from about 1 s to about 12 s. [The fix](fuzz/exec/src/stock.rs#L301) is in. Nested, with 16 at a time, it made stock about 27% faster: 22.7 to 25.0 inputs a second before, 29.7 to 30.9 after. <!-- number: MEASUREMENTS.md §3, the fault in the baseline --> The ratios here are from before it; a new measurement is planned.
 - **What the baseline is.** Stock Virtax starts a new machine from a point for each input, through the public Rust SDK, eight at a time, with machines started ahead. Ours is a standalone VMM without a worker, so the two sides differ in more than the rewind. Coverage steering is off. With one machine, ours takes inputs from the same list in the same order, and gets further down it; of four, three have other mutations.
-- **The ratio depends on the length of a run, 30 s here.** On this host stock slows from run to run, so it was started anew before each. It slows within a run too, from 41 to 47 inputs a second at the start to 13 to 17 at the end, and we did not find the cause. <!-- number: MEASUREMENTS.md §3 bare, what is weak about the 22.0 --> The runs behind the 22.0 were not put through our check for a clean host.
+- **The ratio depends on the length of a run, 30 s here.** Stock began each at 41 to 47 inputs a second and ended at 13 to 17. <!-- number: MEASUREMENTS.md §3 bare, what is weak about the 22.0 --> It also got slower from run to run, and a restart undid that, so it was started anew before each. The runs behind the 22.0 were not put through our check for a clean host.
 - **With coverage steering, copy-back gains less:** 68.9 inputs a second on one Valkey machine against 52.0 with release, 1.3 times as many. <!-- number: MEASUREMENTS.md §3 bare feedback, valkey, 1 machine -->
-- **A real target takes longer.** On Valkey the steps of a rewind add up to 1,370 us with copy-back and 2,462 us with release. <!-- number: MEASUREMENTS.md §3 bare phases, valkey, the rewind, sum of the medians --> Copy-back keeps 1,500 pages at most and gains nothing at 10,000; between 1,000 and 10,000 it was not measured. [More on reading them](docs/DETAILS.md#reading-the-numbers).
+- **A real target takes longer.** On Valkey the steps of a rewind add up to 1,370 us with copy-back and 2,462 us with release. <!-- number: MEASUREMENTS.md §3 bare phases, valkey, the rewind, sum of the medians --> Copy-back keeps 1,500 pages at most and gains nothing at 10,000. [More](docs/DETAILS.md#reading-the-numbers).
 
 ## What it unlocks
 
@@ -83,9 +84,9 @@ Bare metal, an Amazon EC2 c6a.metal (AMD EPYC 7R13), on 2026-12-28 and into 2026
 
 ## What is new
 
-**Everything in this repository was made during the hackathon.** The first commit is of 2026-12-26, and the history shows the rest. Virtax, Valkey, Linux and the crates are [not ours](docs/DETAILS.md#what-is-ours-and-what-is-not).
+**Everything in this repository was made during the hackathon.** The first commit is of 2026-12-26. Virtax, Valkey, Linux and the crates are [not ours](docs/DETAILS.md#what-is-ours-and-what-is-not).
 
-**Not a new idea:** resetting a virtual machine quickly in order to fuzz it. [Nyx](https://www.usenix.org/conference/usenixsecurity21/presentation/schumilo) and [Nyx-Net](https://arxiv.org/abs/2111.03013), [Snapchange](https://github.com/awslabs/snapchange) and [syzkaller's snapshot mode](https://github.com/google/syzkaller/blob/master/executor/snapshot.h) do it. Backtracking by snapshots, N queens included, is from [Bugnion, Chipounov and Candea, HotOS 2013](https://www.usenix.org/conference/hotos13/session/bugnion). boxd [restores a checkpoint](https://docs.boxd.sh/how-it-works/checkpoints) of a machine in its cloud in place, with its disk, which we do not put back; its documentation calls that "a reboot into the captured state", and open connections drop. What differs here is where and how it happens: inside the VMM of a platform that runs machines for other purposes, on the layers that its memory has already, under its own worker and API, and with its points as the corpus.
+**Not a new idea:** resetting a virtual machine quickly in order to fuzz it. [Nyx](https://www.usenix.org/conference/usenixsecurity21/presentation/schumilo) and [Nyx-Net](https://arxiv.org/abs/2111.03013), [Snapchange](https://github.com/awslabs/snapchange) and [syzkaller's snapshot mode](https://github.com/google/syzkaller/blob/master/executor/snapshot.h) do it. Backtracking by snapshots, N queens included, is from [Bugnion, Chipounov and Candea, HotOS 2013](https://www.usenix.org/conference/hotos13/session/bugnion). boxd [restores a checkpoint](https://docs.boxd.sh/how-it-works/checkpoints) of a machine in its cloud in place, with its disk, which we do not put back; its documentation calls that "a reboot into the captured state", and open connections drop. What differs here is where it happens: inside the VMM of a platform that runs machines for other purposes, on the layers that its memory has already, under its own worker and API, and with its points as the corpus.
 
 One bug in Virtax was found during this work, and was reported privately to its maintainers on 2026-12-28. It is not described here until they have fixed it or agreed.
 
@@ -93,7 +94,6 @@ One bug in Virtax was found during this work, and was reported privately to its 
 
 - [`patches/`](patches/): start with [the mark, the refusals and the order of a rewind](patches/0002-mark-and-rewind.patch#L1457), then [the processor and the clocks](patches/0002-mark-and-rewind.patch#L245). [The reading path](docs/DETAILS.md#reading-path) has five places.
 - [docs/DETAILS.md](docs/DETAILS.md): the state row by row, what the oracle leaves out, every refusal, every limit.
-- [RUNNING.md](RUNNING.md) and [MEASUREMENTS.md](MEASUREMENTS.md).
 
 **Licences.** Our own code is Apache-2.0, and each patch has the licence of the files it changes; for the VMM, the worker and the control node that is PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception. [LICENSE](LICENSE) names the files, and [the table](docs/DETAILS.md#licences) and [NOTICE](NOTICE) say the rest.
 

@@ -298,7 +298,7 @@ async fn runs(
         }
         let (shared, results) = (shared.clone(), results.clone());
         tokio::spawn(async move {
-            let _until_removed = results;
+            let _until_removed = (results, machine._alive);
             let began = Instant::now();
             if let Err(why) = shared.stop(&machine.id).await {
                 shared.failed(&format!("a stop: {why}"));
@@ -317,8 +317,7 @@ async fn runs(
 impl Stock {
     /// Takes a point of a machine with `target` in it, whose boot disk is a copy of the disk `image`, and starts
     /// machines from it, `parallel` at a time, until `machines` wait. It runs `inputs` alone, in this order, up to
-    /// `parallel` at a time. At most `machines` machines start, wait or run an input; those that had theirs and are being
-    /// removed come on top.
+    /// `parallel` at a time. At most `machines` machines start, wait, run an input or are being removed.
     pub fn new(
         image: &str,
         target: &Path,

@@ -36,8 +36,8 @@ enum Flags {
         /// How many machines are started, and how many inputs run, at a time.
         #[arg(long, default_value_t = 16)]
         parallel: usize,
-        /// How many machines start, wait or run an input at most, and how many wait when the clock starts. Those that are
-        /// being removed come on top.
+        /// How many machines start, wait, run an input or are being removed at most, and how many wait when the clock
+        /// starts.
         #[arg(long, default_value_t = 32)]
         machines: usize,
     },

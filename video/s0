@@ -55,5 +55,5 @@ caption "File, process and variable are back, in the same shell. The machine's o
 types "" 1
 types 'cat /dev/shm/note; jobs; echo $word' 1
 frame
-hold 7
+hold 9
 over

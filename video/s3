@@ -33,5 +33,5 @@ clear
 caption "The planted crash was kept as a Virtax point: the instant before its input. One command opens it in a new machine"
 cmd 'fuzz/points/fuzz open --check $campaign/crash-1'
 frame
-hold 5
+hold 7
 over

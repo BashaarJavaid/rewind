@@ -1,7 +1,7 @@
 #!/bin/bash
 # Two ways to run a fuzz loop, one after another on one host, as section 3 of MEASUREMENTS.md has them: stock Virtax, with
 # a new machine for each input, and one machine that is rewound, in both modes. Wants the release's own programs in place
-# (video/prepare stock). It takes some 115 s, is one take, and is played at five times its speed, as its caption says.
+# (video/prepare stock). It takes some 130 s, is one take, and is played at five times its speed, as its caption says.
 . "$(dirname "$0")/lib.sh"
 seconds=${SECONDS_EACH:-30}
 if [ "${1:-}" = pane ]; then # HOW BEFORE DIRECTORY: one of the three, once BEFORE has ended, in a pane of its own
@@ -38,20 +38,23 @@ pane() { # HOW BEFORE TITLE
 }
 "${tmux[@]}" set -g pane-border-status top \; select-pane -t "$top" -T "the same target, seeds and mutations in the same order; coverage does not steer"
 pane stock ready "1st: stock Virtax v0.1.21: a new machine from a point for each input, 2 at a time, 8 ready"
-pane release stock "2nd: rewind: one machine, put back after each input. Mode: release"
-pane copy-back release "3rd: rewind: one machine, put back after each input. Mode: copy-back"
+pane release stock "2nd: rewind, our own VMM process and no worker: one machine, put back after each input. Mode: release"
+pane copy-back release "3rd: rewind, our own VMM process and no worker: one machine, put back after each input. Mode: copy-back"
 "${tmux[@]}" select-layout -t "$top" even-vertical >/dev/null
-"${tmux[@]}" resize-pane -t "$top" -y 4
+"${tmux[@]}" resize-pane -t "$top" -y 6
 ready
 touch "$out/ready.ended"
 caption "One fuzz loop three ways, ONE AFTER ANOTHER on one server, PLAYED 5x. execs= is the inputs done so far, execs/s= the rate"
-say "Measured like this, five times each ($(measured_on loop), MEASUREMENTS.md section 3), inputs a second:"
-say "stock $(measured loop "| stock Virtax" 3);  release $(measured loop "| rewind, release | 1 " 3);  copy-back $(measured loop "| rewind, copy-back | 1 " 3)"
-say "When coverage steers, as in a campaign, copy-back makes $(measured feedback "| valkey | 1 " 6) times as many as release."
+fair() { measured metal fair "| 30 s | $1 |" "$2"; }
+say "Measured on bare metal, NOT THIS HOST: EC2 c6a.metal, 2026-12-29, inputs a second, medians of 3 runs of 30 s (MEASUREMENTS.md section 3)"
+say "Like for like, through the worker:  stock $(fair "stock Virtax, 8/28" 5);  rewind, release $(fair "rewind through the worker, release | 1" 5): $(fair "rewind through the worker, release | 1" 6) times"
+say "No worker, as below:  release $(fair "rewind, release | 1" 5): $(fair "rewind, release | 1" 6) times;  copy-back $(fair "rewind, copy-back | 1" 5): $(fair "rewind, copy-back | 1" 6) times"
+say "One rewound machine against stock at its best setting, 8 at a time. Stock slows down within a run, so the ratio is for 30 s."
+say "When coverage steers, copy-back makes $(measured bare feedback "| valkey | 1 " 6) times as many as release (same type of host, 2026-12-28)."
 for how in stock release copy-back; do
     until [ -e "$out/$how.ended" ]; do sleep 0.5; done
     frame "the end of $how, $((SECONDS - began)) s"
 done
-# Two seconds of the film for the last line.
-hold 10
+# Five seconds of the film for the last lines.
+hold 25
 over

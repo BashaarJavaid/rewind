@@ -8,5 +8,5 @@ caption "A program that calls guess(n) and fail(): the machine goes back to the 
 cmd 'grep -nE "guess\(|fail\(" harness/amb/guest/queens.rs'
 cmd 'harness/amb/run solve "queens 6" --copy-back --check 10 2>&1 | grep -vE "INFO|inode" | sed "s/ mean:.*//"'
 frame
-hold 4
+hold 7
 over

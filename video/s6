@@ -3,14 +3,26 @@
 . "$(dirname "$0")/lib.sh"
 on_stage
 ready
-caption "Limits and numbers"
-row() { printf '  %-14s release %-26s copy-back %s\n' "$1 pages" "$(measured rewind "| $1 | release" 11)" "$(measured rewind "| $1 | copy-back" 11)"; }
-say "One rewind, as its caller sees it: us, median of 5 runs (lowest to highest); $(measured_on rewind), MEASUREMENTS.md section 2"
-row 100
-row 1,000
-row 10,000
+caption "Limits and numbers (MEASUREMENTS.md). The first times are from bare metal, NOT FROM THIS HOST: Amazon EC2 c6a.metal, 2026-12-29"
+row() { # HOST PAGES
+    local release="| $2 | release" copy_back="| $2 | copy-back"
+    printf '  %-13s release %-25s copy-back %-25s its p99 %s\n' "$2 pages" "$(measured "$1" rewind "$release" 11)" \
+        "$(measured "$1" rewind "$copy_back" 11)" "$(measured "$1" rewind "$copy_back" 12)"
+}
+steps="| **the rewind, sum of a run's medians**"
+say "One rewind, no worker, as its caller sees it, us: median of 5 runs (low, high); consecutive pages, the same each time; section 2"
+say "Bare metal, Amazon EC2 c6a.metal, 2026-12-29"
+row metal 100
+row metal 1,000
+row metal 10,000
+say "  vx machine rewind, release: the whole command $(measured metal public '| `vx machine rewind`' 2), of it held still $(measured metal public '| of it' 2); section 4"
+say "  On Valkey the steps add up to: release $(measured bare phases "$steps" 2), copy-back $(measured bare phases "$steps" 3); 2026-12-28, section 3"
+say "Nested, the host of this video, 2026-12-28"
+row nested 100
+row nested 1,000
+row nested 10,000
 say
 cat video/limits.txt
 frame
-hold 20
+hold 27
 over

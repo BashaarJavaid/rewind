@@ -81,12 +81,11 @@ in_place() { # stock | patched
 }
 needs() { in_place "$1" || { echo "$name: the $1 programs are not in place: run video/prepare $1"; sleep 5; exit 1; }; }
 
-# A number of MEASUREMENTS.md, so that what stands on the screen is what stands there: measured BLOCK ROW COLUMN, from the
-# bare-metal block if it was run. ROW is what the table's line begins with.
-measured_on() { awk -v b="<!-- bare $1 -->" '$0 == b { on = 1; next } on { exit !/Not run/ }' MEASUREMENTS.md && echo nested || echo bare; }
+# A number of MEASUREMENTS.md, so that what stands on the screen is what stands there: measured HOST BLOCK ROW COLUMN. HOST
+# is nested, bare (bare metal, 2026-12-28) or metal (bare metal, 2026-12-29), and what shows the number says which. ROW is what the table's line begins with.
 measured() {
     local value
-    value=$(awk -v b="<!-- $(measured_on "$1") $1 -->" -v row="$2" -v c="$3" -F' *[|] *' '
+    value=$(awk -v b="<!-- $1 $2 -->" -v row="$3" -v c="$4" -F' *[|] *' '
         $0 == b { on = 1; next } on && /<!-- end -->/ { exit } on && index($0, row) == 1 { print $(c + 1); exit }' MEASUREMENTS.md)
     [ -n "$value" ] || { echo "no such number: $*" >&2; exit 1; }
     printf %s "$value"

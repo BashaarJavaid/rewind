@@ -12,6 +12,8 @@ caption "mark: the memory is frozen into a layer; processor, clocks, interrupt c
 ) &
 cmd 'rewind/run cycle --pages 1000 --rewinds 20 --hash 2>&1 | grep -vE "INFO|inode"'
 wait
+nested=$(measured nested exact "| loop" 2) metal=$(measured metal exact "| loop" 2)
+caption "1,000 rewinds, measured before. Nested, 2026-12-28: ${nested#PASS, }. Bare metal, NOT THIS HOST, 2026-12-29: ${metal#PASS, }"
 frame
 hold 4
 say

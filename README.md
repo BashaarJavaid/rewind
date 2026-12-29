@@ -11,7 +11,11 @@ It is for tests that all start from one state, for snapshot fuzzing, and for try
 > **Scope today:** one virtual processor, x86-64, measured on AMD, exact on one nested Intel host, no network device. A rewind is refused when the machine used a disk since the mark, a read too.
 
 <!-- SLOT video: the link to the video goes here -->
-<!-- SLOT chart: the chart goes here -->
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chart/dark.svg">
+  <img src="docs/chart/light.svg" width="760" alt="Bar chart, inputs a second on Valkey over 30 s on bare metal, medians of three runs. Stock Virtax at its best setting, 8 at a time: 26.8. Rewind through the worker, one machine, like for like: 51.8 (1.9 times stock); four machines: 192.8 (7.2 times stock). Standalone with no worker, one machine: release 89.6 (3.3 times stock), copy-back 168.0 (6.3 times stock).">
+</picture> <!-- number: MEASUREMENTS.md §3 metal fair, 30 s; drawn from there by docs/chart/draw.py -->
 
 ```
 $ vx machine mark $M --hash

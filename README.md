@@ -1,5 +1,7 @@
 # Rewind
 
+[![CI](https://github.com/BashaarJavaid/rewind/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BashaarJavaid/rewind/actions/workflows/ci.yml)
+
 **Rewind puts a running [Virtax](https://github.com/boxd-sh/virtax) machine back to a marked instant, in place:** the same VMM process and the same KVM machine go on.
 
 It is for tests that all start from one state, for snapshot fuzzing, and for trying again from a known state.
@@ -58,6 +60,8 @@ Virtax v0.1.21 rolls back by [starting a new machine from an older point](https:
 **What refuses.** A disk used since the mark, resized memory, a plugged device and [most else that cannot be undone](docs/DETAILS.md#the-proof) refuse the rewind, with the reason, before anything is touched. Not all does: a vsock stream opened since the mark is [ended](patches/0002-mark-and-rewind.patch#L1920-L1926). A rewind can also fail once it has begun, as when KVM does [not take an MSR back](patches/0002-mark-and-rewind.patch#L313-L322); the machine can then only be stopped.
 
 **The negative controls.** An oracle that always says "equal" proves nothing. So a build for tests can leave one part out of every rewind, and the check fails unless that is told, in the right class. There are 14, and each was told on both AMD hosts: <!-- number: MEASUREMENTS.md §1, controls, and the text above --> among them the TSC not set back, one written page left as it is, and a kept page copied from a later run instead of from the mark. One, a left-out TLB flush, no hash can see; KVM's own flush counter tells it.
+
+**CI does part of this on each push to `main`.** On [a hosted runner](.github/workflows/ci.yml), with nested KVM and the release's host module, a machine on our standalone VMM is rewound 1,000 times in each mode, and all five hashes have to be the mark's each time; then each of the 14 broken rewinds has to be told. CI also shows that all patches apply to Virtax v0.1.21 and compile, that those of their tests that need no machine pass, and that every table of `MEASUREMENTS.md` and the chart follow byte for byte from the logs in this repository. It does not run the other suites, `vx machine rewind`, the fuzz loop or the batched release, and no time is measured there.
 
 **It caught a fault of ours.** On a machine marked at a random moment, one word of memory differed after each rewind. The mark had caught the balloon device half way, and the oracle's own second look at the devices let it go on. Memory is now [hashed before the devices go on](patches/0002-mark-and-rewind.patch#L1250-L1271).
 

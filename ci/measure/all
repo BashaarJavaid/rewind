@@ -32,7 +32,7 @@ if ! there 'pgrep -f "[c]i/measure/on-host /" >/dev/null'; then
     # A later start at another commit is added to that.
     now=$(git rev-parse HEAD; git status --short -- . ":!video")
     echo "$now"
-    [ "${OWN_HOST:-}" != yes ] || [ "$(wc -l <<<"$now")" = 1 ] || { echo "all: commit first" >&2; exit 1; }
+    [ "${OWN_HOST:-}" != yes ] || [ "$(wc -l <<<"$now")" -eq 1 ] || { echo "all: commit first" >&2; exit 1; }
     [ "$(tail -n "$(wc -l <<<"$now")" "$logs/commit" 2>/dev/null)" = "$now" ] || echo "$now" >>"$logs/commit"
     rsync -az --delete --exclude /target --exclude /.git --exclude /bundle --exclude '/logs-*' "work/$tree/" "$(at "work/$tree/")"
     rsync -az --delete "$bundle/" "$(at ${under}measure-bundle/)"

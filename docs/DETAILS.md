@@ -208,7 +208,6 @@ Not ours, and used as it is:
 - An interrupt message for which KVM finds no single processor at once, such as a broadcast, goes through a kernel worker and [is not waited for](https://github.com/torvalds/linux/blob/v6.18/virt/kvm/eventfd.c#L220-L224).
 - A performance-counter interrupt that KVM [has not delivered](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/x86.c#L11122) when the machine is paused is neither put back nor noticed.
 - A 32-bit guest with PAE paging that changed its page-directory pointers in memory and did not load CR3 again: a processor that keeps them, as Intel's does, still uses the old ones. A mark has KVM set the special registers it read ([0005](../patches/0005-intel-segments.patch)), and KVM then [loads the pointers from memory](https://github.com/torvalds/linux/blob/v6.18/arch/x86/kvm/x86.c#L12324-L12325), so a mark changes what such a guest runs on.
-- A device other than a disk whose driver took DRIVER_OK back without a reset is not held during a mark or a rewind, and that is not noticed.
 - Shadow paging (`ept=0`, `npt=0`) is not checked for.
 
 **Marks**

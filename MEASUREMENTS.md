@@ -4,7 +4,7 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 
 **Read this first**
 
-- **Two hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote. A table that is still empty was not run.
+- **Two hosts.** *Nested* is a cloud machine whose own processors are virtual: every exit of a guest there costs several times what it costs on real hardware. The organizers advise against benchmarks on such a host. *Bare metal* is the one to quote.
 - **A run** is one start of the tool. "Median (lowest to highest)" is over at least five runs, and a run's own number is the median of all rewinds in it, unless the table says otherwise.
 - **A clean run:** the host took less than half a processor for anything else before it, nothing was built beside it, and the host of the host kept no more than 2% of the processors' time. Runs that were not clean are counted and left out.
 - **The machine** is always one processor and 1 GiB, with no network device. "Ours" is Virtax v0.1.21 with `patches/`; "stock" is the release as installed, compared by sha256 before each run.
@@ -19,7 +19,18 @@ To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all T-XX
 **Bare metal**
 
 <!-- bare exact -->
-Not run yet.
+| Suite | Release | Copy-back |
+|---|---|---|
+| loop | PASS, 1,000 of 1,000 exact | PASS, 1,000 of 1,000 exact |
+| working | PASS, 1,000 of 1,000 exact | PASS, 1,000 of 1,000 exact |
+| marks at a random moment | PASS, 40 of 40 exact | PASS, 240 of 240 exact |
+| devices | PASS, 20 of 20 exact | PASS, 20 of 20 exact |
+| refusals | PASS | PASS |
+| torn | PASS | PASS |
+| after copy-back |  | PASS |
+| controls | PASS, each told | PASS, each told |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:17:10Z; `RUNS=5 ci/measure/exact release copy-back controls`*
 <!-- end -->
 
 **Nested**
@@ -49,7 +60,20 @@ A program in the guest writes so many pages that follow each other, says so at t
 **Bare metal**
 
 <!-- bare rewind -->
-Not run yet.
+| Pages written | Mode | Runs x rewinds | Pages put back | Pause | Release, and copy | Devices | CPU | Resume | **All five** | The call, as its caller sees it | p99 of the call | Rewinds a second, one after another |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 100 | release | 5 x 2,000 | 167 | 19 | 469 | 264 | 22 | 140 | 913 (899 to 1,012) | 1,033 (1,016 to 1,138) | 1,425 (1,213 to 1,448) | 968 |
+| 100 | copy-back | 5 x 2,000 | 130 | 18 | 70 | 273 | 26 | 139 | 543 (526 to 548) | 654 (642 to 667) | 801 (766 to 809) | 1,529 |
+| 1,000 | release | 5 x 1,000 | 1,069 | 20 | 2,712 | 284 | 22 | 139 | 3,185 (3,101 to 3,353) | 3,406 (3,314 to 3,607) | 4,002 (3,940 to 4,316) | 294 |
+| 1,000 | copy-back | 5 x 1,000 | 1,030 | 18 | 397 | 264 | 26 | 142 | 857 (789 to 868) | 981 (902 to 992) | 1,323 (1,080 to 1,403) | 1,019 |
+| 10,000 | release | 5 x 100 | 10,101 | 25 | 23,860 | 542 | 31 | 164 | 24,689 (24,135 to 26,393) | 25,130 (24,546 to 26,755) | 27,788 (26,838 to 28,391) | 40 |
+| 10,000 | copy-back | 5 x 100 | 10,053 | 24 | 23,318 | 559 | 39 | 180 | 24,087 (23,703 to 25,127) | 24,403 (24,125 to 25,551) | 34,282 (32,862 to 35,887) | 41 |
+
+**The worst tail:** a 99th percentile of 35.9 ms for the call, in a run of 10,000 pages, copy-back.
+
+**A mark**, with no hash and nothing marked before, took 17.5 (12.4 to 25.0) ms: 30 machines, one mark each, as its caller sees it.
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:36:08Z; `RUNS=5 ci/measure/rewind`*
 <!-- end -->
 
 **Nested**
@@ -80,8 +104,51 @@ The same target, seeds and mutations in the same order, with coverage not steeri
 **Bare metal**
 
 <!-- bare loop -->
-Not run yet.
+**valkey**, no feedback: 5 rounds, 30 s for each run
+
+|  | Machines | Inputs a second | To the baseline, round by round |
+|---|---|---|---|
+| stock Virtax, the best of its settings |  | 14.5 (12.3 to 23.2) | 1 |
+| rewind, release | 1 | 89.6 (87.6 to 91.0) | 6.2 (3.9 to 7.4) |
+| rewind, copy-back | 1 | 170.7 (166.7 to 171.0) | 11.8 (7.4 to 13.9) |
+| rewind, release | 4 | 331.3 (330.4 to 339.4) | 23.4 (14.3 to 26.9) |
+| rewind, copy-back | 4 | 642.7 (634.7 to 657.4) | 43.8 (27.8 to 51.7) |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+
+**module**, no feedback: 5 rounds, 30 s for each run
+
+|  | Machines | Inputs a second | To release, round by round |
+|---|---|---|---|
+| rewind, release | 1 | 132.9 (132.6 to 135.7) | 1.0 (1.0 to 1.0) |
+| rewind, copy-back | 1 | 269.1 (249.4 to 272.0) | 2.0 (1.9 to 2.1) |
+| rewind, release | 4 | 481.7 (477.2 to 488.5) | 1.0 (1.0 to 1.0) |
+| rewind, copy-back | 4 | 1,003.3 (883.6 to 1,037.0) | 2.1 (1.9 to 2.1) |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
 <!-- end -->
+
+**The ratios above are too kind to us.** Stock Virtax gets slower from run to run on this host. Started anew (the control node and the worker) before every single run, it did 22.0 (21.5 to 23.2) inputs a second with 8 machines at a time and 21.3 (20.9 to 22.2) with 32 at a time: five runs of each, 30 s, 2026-12-28, 23:24 to 23:34 UTC, `STOCK=8/28` and `STOCK=32/112` with `fuzz/bin/bench`. We did not find out why it slows down. **The ratio to quote is to those 22.0:** 4.0 times for one rewound machine with release and 7.8 with copy-back, 15 and 30 times for four. They are the medians of the table below over 22.0, not measured round by round.
+
+**Up to 64 rewound machines on the same host**, with the control node and the worker started anew before each round, and stock also tried with 32 at a time:
+
+<!-- whole loop -->
+**valkey**, no feedback: 5 rounds, 30 s for each run
+
+|  | Machines | Inputs a second | To the baseline, round by round |
+|---|---|---|---|
+| stock Virtax, the best of its settings |  | 18.0 (17.1 to 18.9) | 1 |
+| rewind, release | 1 | 89.0 (87.5 to 91.3) | 5.1 (4.8 to 5.2) |
+| rewind, copy-back | 1 | 171.0 (167.1 to 174.9) | 9.7 (9.0 to 10.0) |
+| rewind, release | 4 | 331.0 (326.1 to 338.3) | 18.8 (17.5 to 19.6) |
+| rewind, copy-back | 4 | 650.2 (629.0 to 666.6) | 36.4 (34.4 to 37.5) |
+| rewind, release | 64 | 2,222.6 (2,186.8 to 2,242.6) | 124.6 (117.9 to 127.9) |
+| rewind, copy-back | 64 | 6,646.9 (6,586.8 to 6,723.2) | 373.5 (348.6 to 385.2) |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T23:34:18Z; `RUNS=1 SECONDS_EACH=30 WHOLE_HOST=yes ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+<!-- end -->
+
+The ratios for 64 machines compare many rewound machines with the fastest that stock got at any setting we tried, which was no faster with 32 at a time than with 8. To the 22.0 above they are 101 (release) and 302 (copy-back). They say how far each goes on this host, not how much faster one rewind is.
 
 **Nested**
 
@@ -119,7 +186,24 @@ One machine, microseconds: the median of a run's inputs, as median (lowest to hi
 **Bare metal**
 
 <!-- bare phases -->
-Not run yet.
+| us, median / mean | valkey, release | valkey, copy-back | module, release | module, copy-back |
+|---|---|---|---|---|
+| input | 10 (9 to 11) / 10 | 0 (0 to 0) / 0 | 8 (8 to 9) / 8 | 0 (0 to 0) / 0 |
+| run | 5,386 (5,301 to 5,500) / 7,961 | 1,174 (1,150 to 1,202) / 3,658 | 3,406 (3,328 to 3,462) / 5,385 | 805 (788 to 832) / 2,198 |
+| pause | 20 (20 to 21) / 20 | 19 (19 to 20) / 19 | 20 (19 to 20) / 20 | 19 (19 to 21) / 19 |
+| release | 1,864 (1,717 to 1,885) / 2,449 | 833 (810 to 838) / 1,530 | 1,019 (1,004 to 1,027) / 1,401 | 681 (670 to 703) / 845 |
+| devices | 253 (249 to 265) / 269 | 245 (243 to 247) / 264 | 249 (244 to 250) / 261 | 239 (236 to 245) / 250 |
+| cpu | 23 (23 to 23) / 24 | 27 (26 to 28) / 28 | 23 (22 to 23) / 23 | 27 (27 to 27) / 27 |
+| resume | 111 (109 to 112) / 114 | 111 (109 to 112) / 114 | 108 (108 to 112) / 111 | 109 (108 to 111) / 112 |
+| order | 191 (183 to 206) / 221 | 136 (134 to 138) / 157 | 161 (155 to 163) / 180 | 128 (123 to 131) / 146 |
+| pages, a count | 569 (562 to 574) / 780 | 330 (327 to 333) / 534 | 299 (295 to 302) / 446 | 216 (213 to 217) / 268 |
+| kept, a count | 0 (0 to 0) / 0 | 1,500 (1,500 to 1,500) / 1,489 | 0 (0 to 0) / 0 | 1,500 (1,500 to 1,500) / 1,489 |
+| **the rewind, sum of a run's medians** | 2,462 (2,301 to 2,479) | 1,370 (1,346 to 1,382) | 1,580 (1,560 to 1,584) | 1,207 (1,187 to 1,234) |
+| **the machine's own run, of the mean input** | 72% | 63% | 73% | 61% |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T21:44:58Z; `RUNS=5 SECONDS_EACH=30 ci/measure/loop baseline ~/measure-bundle/targets/valkey ~/measure-bundle/targets/valkey-stock targets/valkey/seeds`*
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:58:43Z; `RUNS=5 SECONDS_EACH=30 KERNEL=~/measure-bundle/targets/bzImage-module ci/measure/loop blind module ~/measure-bundle/targets/module targets/module/seeds`*
 <!-- end -->
 
 **Nested**
@@ -152,7 +236,12 @@ A real campaign keeps what opens new edges. No two runs then have the same input
 **Bare metal**
 
 <!-- bare feedback -->
-Not run yet.
+| Target | Machines | Runs | Release, inputs a second | Copy-back | Medians, copy-back to release |
+|---|---|---|---|---|---|
+| valkey | 1 | 5 x 60 s | 52.0 (51.4 to 66.5) | 68.9 (58.0 to 82.0) | 1.3 |
+| valkey | 4 | 5 x 60 s | 213.5 (195.3 to 232.2) | 270.2 (252.6 to 286.1) | 1.3 |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:10:39Z; `RUNS=5 ci/measure/loop feedback valkey ~/measure-bundle/targets/valkey targets/valkey/seeds`*
 <!-- end -->
 
 **Nested**
@@ -173,7 +262,15 @@ The public command, through the control API, the worker and the VMM, with some 2
 **Bare metal**
 
 <!-- bare public -->
-Not run yet.
+| us | Median | p99 |
+|---|---|---|
+| `vx machine rewind`, the whole command | 10,068 (9,766 to 10,206) | 11,460 (11,000 to 11,665) |
+| of it, the machine held still | 4,348 (4,055 to 4,492) | 5,042 (4,639 to 5,060) |
+| `vx machine get`, which does nothing | 8,319 (8,210 to 8,364) |  |
+
+5 runs of 100 rewinds, 1,156 pages back each time (median).
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:40:49Z; `RUNS=5 ci/measure/public ~/measure-programs`*
 <!-- end -->
 
 **Nested**
@@ -197,7 +294,14 @@ At 1,000 pages, release. The hash is over the machine's whole 1 GiB.
 **Bare metal**
 
 <!-- bare oracle -->
-Not run yet.
+|  | Runs x rewinds | The call, us | Exact |
+|---|---|---|---|
+| no hash | 5 x 200 | 3,403 (3,225 to 3,656) | not looked at |
+| every rewind hashed | 5 x 200 | 81,553 (81,353 to 81,645) | 1000 of 1000 |
+
+**A look by the oracle costs 78 ms** (the difference of the medians). At one rewind in 100 that is 782 us a rewind. At one rewind in 1,000 that is 78 us a rewind.
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:41:49Z; `RUNS=5 ci/measure/oracle`*
 <!-- end -->
 
 **Nested**
@@ -220,7 +324,15 @@ Being told which pages a rewind put back, against the same rewind without it, in
 **Bare metal**
 
 <!-- bare view -->
-Not run yet.
+| Pages written | Which lie | Runs of pages | Machines x pairs | Not asked, us | Asked, us | More, median of the pairs, us |
+|---|---|---|---|---|---|---|
+| 100 | one long run | 56 | 20 x 50 | 960 (919 to 1,050) | 966 (925 to 1,057) | 6 (2 to 16) |
+| 1,000 | one long run | 58 | 20 x 50 | 3,316 (3,206 to 3,528) | 3,329 (3,189 to 3,562) | -4 (-38 to 51) |
+| 10,000 | one long run | 71 | 20 x 10 | 25,860 (24,569 to 27,564) | 25,830 (24,482 to 27,888) | 78 (-111 to 401) |
+| 1,000 | each alone | 1,045 | 20 x 50 | 3,536 (3,429 to 3,711) | 3,631 (3,496 to 3,858) | 103 (67 to 168) |
+| 5,000 | each alone | 5,056 | 20 x 10 | 14,462 (14,023 to 15,171) | 14,806 (14,347 to 15,394) | 360 (268 to 518) |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:45:28Z; `RUNS=5 ci/measure/view 50`*
 <!-- end -->
 
 **Nested**
@@ -244,7 +356,18 @@ Copy-back unmaps nothing, so nothing has the processor forget the translations i
 **Bare metal**
 
 <!-- bare tlb -->
-Not run yet.
+| Flush asked for | Runs on | Wait after the port, us | Rewinds done | KVM's flushes, second half | What the guest found |
+|---|---|---|---|---|---|
+| yes | any | 5000 | 2000 of 2000 | 1000 | no fault |
+| no | any | 5000 | 2000 of 2000 | 0 | no fault |
+| yes | one processor of the host | 5000 | 2000 of 2000 | 1000 | no fault |
+| no | one processor of the host | 5000 | 2000 of 2000 | 0 | no fault |
+| yes | any | 100 | 2000 of 2000 | 1000 | no fault |
+| no | any | 100 | 2000 of 2000 | 0 | no fault |
+| yes | one processor of the host | 100 | 2000 of 2000 | 1000 | no fault |
+| no | one processor of the host | 100 | 2000 of 2000 | 0 | no fault |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:47:48Z; `RUNS=5 ci/measure/tlb`*
 <!-- end -->
 
 **Nested**
@@ -271,7 +394,16 @@ Not run yet.
 **Bare metal**
 
 <!-- bare module -->
-Not run yet.
+| Pages written | Which | Runs x rewinds | Pages put back | Pause | Release, and copy | Devices | CPU | Resume | **All five** | The call, as its caller sees it | p99 of the call | Rewinds a second, one after another |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 100 | stock | 5 x 2,000 | 167 | 19 | 469 | 264 | 22 | 138 | 911 (905 to 950) | 1,027 (1,025 to 1,067) | 1,297 (1,207 to 1,414) | 974 |
+| 100 | batched | 5 x 2,000 | 166 | 19 | 293 | 268 | 22 | 139 | 761 (711 to 770) | 886 (827 to 899) | 1,083 (986 to 1,237) | 1,129 |
+| 1,000 | stock | 5 x 1,000 | 1,068 | 20 | 2,618 | 281 | 23 | 143 | 3,105 (3,075 to 3,339) | 3,378 (3,274 to 3,578) | 4,025 (3,987 to 4,125) | 296 |
+| 1,000 | batched | 5 x 1,000 | 1,069 | 20 | 899 | 286 | 23 | 146 | 1,388 (1,299 to 1,463) | 1,536 (1,465 to 1,622) | 2,068 (1,946 to 2,344) | 651 |
+| 10,000 | stock | 5 x 100 | 10,101 | 28 | 24,450 | 549 | 31 | 177 | 25,208 (23,856 to 26,257) | 25,712 (24,201 to 26,546) | 27,042 (26,017 to 27,672) | 39 |
+| 10,000 | batched | 5 x 100 | 10,101 | 25 | 6,537 | 527 | 32 | 177 | 7,302 (7,056 to 7,475) | 7,702 (7,311 to 7,829) | 8,287 (7,769 to 8,870) | 130 |
+
+*bare; AMD EPYC 7R13 48-Core Processor, 192 processors, 376GiB, kernel 7.0.0-1021-aws; 2026-12-28T22:49:23Z; `RUNS=5 ci/measure/module target/release/build/virtax-host-module/fb0e45cd4053b44a/out/module/virtax_host.ko`*
 <!-- end -->
 
 **Nested**
@@ -352,12 +484,13 @@ So this is no evidence that a state picked by the rule helps coverage on this ta
 ## 11. What is worse than hoped, and what is not here
 
 - **Copy-back stops helping when a rewind has many pages.** It keeps 1,500 pages at most; at 10,000 the two ways take the same time (section 2).
-- **The tail is long.** The 99th percentile of a rewind is about twice its median (section 2).
+- **The tail is long** on the nested host, where the 99th percentile of the call is about twice its median. On bare metal it is 1.1 to 1.4 times (section 2).
+- **A mark is slower on the bare-metal host** than on the nested one (section 2). We did not look into why.
 - **The machine's own run is most of an input** (section 3, where the time goes), and its mean is far above its median: a few inputs take most of the time. A faster rewind cannot help there, so a loop gains less than section 2 alone suggests.
-- **Copy-back gains less when coverage steers** the Valkey campaign than on the fixed list of inputs, with one machine (section 3): the campaign finds inputs that write much and keeps them.
-- **Four machines are not four times one** on the nested host (section 3).
+- **Copy-back gains less when coverage steers** the Valkey campaign than on the fixed list of inputs, with one machine and, on bare metal, with four (section 3): the campaign finds inputs that write much and keeps them.
+- **Four machines are not four times one** on the nested host; on bare metal they are 3.7 to 3.8 times one on Valkey (section 3).
 - **`vx machine rewind` is mostly the command itself:** `vx machine get`, which does nothing to the machine, takes nearly as long (section 4).
-- **No guest on the nested host ever found a stale translation** when the TLB flush was left out (section 7). That the flush is needed there is read from the source of KVM, and that it happens from KVM's own counter; the table does not show a guest that breaks.
+- **No guest on either host ever found a stale translation** when the TLB flush was left out (section 7). That the flush is needed there is read from the source of KVM, and that it happens from KVM's own counter; the table does not show a guest that breaks.
 - **Numbers of different days differ**, by more than a tenth for the same loop on the same nested host. Compare within a table, not between them.
 - **Not run by `ci/measure`:** the suites for memory that was put away and for the patched host module; the module target's loop with coverage steering; Arm processors; guests with more than one processor. Intel was tried once, nested: the oracle found the processor not exact at its first look, so nothing from it is counted ([limits](README.md#limits)). The suite of marks at a random moment runs on 20 machines here, for the time.
 - **Runs of the fuzz loop are short**, 30 and 60 seconds, for the time as well. Section 9 has long ones.

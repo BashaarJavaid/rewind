@@ -37,7 +37,7 @@ pane() { # HOW BEFORE TITLE
     last=$id
 }
 "${tmux[@]}" set -g pane-border-status top \; select-pane -t "$top" -T "the same target, seeds and mutations in the same order; coverage does not steer"
-pane stock ready "1st: stock Virtax v0.1.21: a new machine from a point for each input, 2 at a time, 8 ready"
+pane stock ready "1st: stock Virtax v0.1.21: a new machine from a point for each input, 2 at a time (this nested host; on bare metal 8 was best)"
 pane release stock "2nd: rewind, our own VMM process and no worker: one machine, put back after each input. Mode: release"
 pane copy-back release "3rd: rewind, our own VMM process and no worker: one machine, put back after each input. Mode: copy-back"
 "${tmux[@]}" select-layout -t "$top" even-vertical >/dev/null

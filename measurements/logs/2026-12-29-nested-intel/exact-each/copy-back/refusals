@@ -1,0 +1,150 @@
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T02:27:26.316421Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpEALGV7/vmm.sock
+[2m2026-12-29T02:27:26.368182Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m362
+[2m2026-12-29T02:27:26.472050Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:26.493975Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10935 [3msteps_us[0m[2m=[0m"vm=1126 memory=1718 disks=93 nets=0 devices=35 processors=820 set=7069 started=66 told=0"
+[2m2026-12-29T02:27:26.494013Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m125551 [3mpaused[0m[2m=[0mfalse
+ok    two processors: only a machine of one processor, and no room for more, can be marked
+[2m2026-12-29T02:27:29.172617Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:29.321544Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmperS5R0/vmm.sock
+[2m2026-12-29T02:27:29.372318Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m295
+[2m2026-12-29T02:27:29.478618Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:29.500213Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10736 [3msteps_us[0m[2m=[0m"vm=1211 memory=1197 disks=117 nets=154 devices=33 processors=795 set=7165 started=54 told=0"
+[2m2026-12-29T02:27:29.500256Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m127714 [3mpaused[0m[2m=[0mfalse
+ok    a net at the mark: a machine with a net cannot be marked: what it sent cannot be taken back
+[2m2026-12-29T02:27:32.338592Z[0m [32m INFO[0m [2mvirtax_vmm::vm::virtio::net[0m[2m:[0m the frames left unread on the tap as the vmm lets it go, and those it dropped [3mtap[0m[2m=[0mrewind-tap0 [3munread[0m[2m=[0m6 [3mdropped[0m[2m=[0mNone
+[2m2026-12-29T02:27:32.366251Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:32.513490Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpkZ1rSm/vmm.sock
+[2m2026-12-29T02:27:32.563509Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m105
+[2m2026-12-29T02:27:32.568437Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m4608 [3msteps_us[0m[2m=[0m"vm=419 memory=1657 disks=99 nets=0 devices=29 processors=344 set=2008 started=44 told=0"
+[2m2026-12-29T02:27:32.568476Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m4671 [3mpaused[0m[2m=[0mfalse
+ok    started by firmware: a machine started by firmware cannot be marked: its ACPI timer is not put back
+[2m2026-12-29T02:27:32.600556Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:32.742435Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpefXRlC/vmm.sock
+[2m2026-12-29T02:27:32.792568Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m90
+[2m2026-12-29T02:27:32.892577Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:32.911105Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m9527 [3msteps_us[0m[2m=[0m"vm=959 memory=1358 disks=91 nets=0 devices=32 processors=240 set=6786 started=53 told=0"
+[2m2026-12-29T02:27:32.911143Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m118165 [3mpaused[0m[2m=[0mfalse
+ok    a timer that counts: the machine cannot be marked: its processor's timer counts down by itself, not to a TSC deadline
+[2m2026-12-29T02:27:35.822571Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:35.970015Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpgAq1MX/vmm.sock
+[2m2026-12-29T02:27:36.020452Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m109
+[2m2026-12-29T02:27:36.125035Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:36.150451Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m11067 [3msteps_us[0m[2m=[0m"vm=911 memory=1578 disks=52 nets=0 devices=35 processors=769 set=7653 started=63 told=0"
+[2m2026-12-29T02:27:36.150492Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m129403 [3mpaused[0m[2m=[0mfalse
+ok    memory of the vmm's own: only a machine in the host module's memory can be marked
+[2m2026-12-29T02:27:38.886647Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:39.029416Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpzy6PJJ/vmm.sock
+[2m2026-12-29T02:27:39.079621Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m107
+[2m2026-12-29T02:27:39.180800Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:39.200521Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m9596 [3msteps_us[0m[2m=[0m"vm=976 memory=970 disks=44 nets=0 devices=32 processors=643 set=6868 started=56 told=0"
+[2m2026-12-29T02:27:39.200557Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m120664 [3mpaused[0m[2m=[0mfalse
+ok    without no-kvmapf: the machine cannot be marked: its kernel takes page faults that KVM ends later: start it with `no-kvmapf`
+[2m2026-12-29T02:27:42.018590Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:42.165841Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpVFPdJI/vmm.sock
+[2m2026-12-29T02:27:42.215931Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m295
+[2m2026-12-29T02:27:42.316914Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:42.336762Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10741 [3msteps_us[0m[2m=[0m"vm=976 memory=1875 disks=41 nets=0 devices=33 processors=818 set=6935 started=56 told=0"
+[2m2026-12-29T02:27:42.336802Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m120285 [3mpaused[0m[2m=[0mfalse
+[2m2026-12-29T02:27:45.113267Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's state is taken [3mmachine[0m[2m=[0mrewind [3mbytes[0m[2m=[0m28537 [3mtotal_us[0m[2m=[0m903 [3msteps_us[0m[2m=[0m"pause=346 root=81 vsock=239 assets=82 balloon=298 quiesce=766 save=8 cpu0=106 processors=106 chips=4 assets=0 encode=10"
+[2m2026-12-29T02:27:45.146303Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:45.200233Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpVFPdJI/vmm.sock
+[2m2026-12-29T02:27:45.258170Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is carried on over the very assets its state was taken on [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mfrom[0m[2m=[0mits own directories, which make the very same
+[2m2026-12-29T02:27:45.258391Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m7907
+[2m2026-12-29T02:27:45.258869Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's state is read [3massets_us[0m[2m=[0m0 [3mdecoded_us[0m[2m=[0m41 [3mbytes[0m[2m=[0m28536
+[2m2026-12-29T02:27:45.263675Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"carried on" [3mtotal_us[0m[2m=[0m4795 [3msteps_us[0m[2m=[0m"vm=1071 memory=1944 disks=92 nets=0 devices=28 processors=1169 set=458 started=23 told=2"
+[2m2026-12-29T02:27:45.263708Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m4897 [3mpaused[0m[2m=[0mfalse
+ok    a TSC of another rate: the machine's TSC runs at another rate than this host's
+[2m2026-12-29T02:27:45.294155Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:45.439628Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpP3RxgK/vmm.sock
+[2m2026-12-29T02:27:45.490081Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m122
+[2m2026-12-29T02:27:45.593417Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:45.614483Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m9567 [3msteps_us[0m[2m=[0m"vm=1109 memory=1012 disks=96 nets=0 devices=35 processors=254 set=7003 started=50 told=0"
+[2m2026-12-29T02:27:45.614522Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123996 [3mpaused[0m[2m=[0mfalse
+[2m2026-12-29T02:27:48.633293Z[0m [31mERROR[0m [2mvirtio_queue::queue[0m[2m:[0m virtio queue descriptor table is not accessible: start:0x700000000000 size:0x00000800
+[2m2026-12-29T02:27:48.633338Z[0m [33m WARN[0m [2mvirtax_vmm::vm::virtio[0m[2m:[0m a device cannot start on the queues its driver set [3merror[0m[2m=[0m"a queue lies outside the machine's memory" [3mdevice[0m[2m=[0mballoon
+  a device started on a queue outside memory: status 0x4f
+ok    a device that needs a reset: a device of the machine is lost or needs a reset
+[2m2026-12-29T02:27:48.667762Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:48.813995Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpiUwERb/vmm.sock
+[2m2026-12-29T02:27:48.865626Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m250
+[2m2026-12-29T02:27:48.967147Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:48.987167Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10186 [3msteps_us[0m[2m=[0m"vm=989 memory=1901 disks=39 nets=0 devices=33 processors=738 set=6424 started=55 told=0"
+[2m2026-12-29T02:27:48.987208Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m121287 [3mpaused[0m[2m=[0mfalse
+  EFER with SVME: 
+WRONG ready to run machines: marked
+WRONG ready to since the mark: rewound
+  EFER without: 
+  DE_CFG flipped: 
+WRONG DE_CFG changed: rewound
+  DE_CFG back: 
+WRONG (then, to the first mark): MISMATCH
+WRONG last branches recorded: rewound
+[2m2026-12-29T02:27:53.123914Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:27:53.272794Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpXU20BX/vmm.sock
+[2m2026-12-29T02:27:53.322876Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m332
+[2m2026-12-29T02:27:53.424103Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:27:53.444354Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10854 [3msteps_us[0m[2m=[0m"vm=1227 memory=1298 disks=285 nets=0 devices=51 processors=623 set=7305 started=57 told=0"
+[2m2026-12-29T02:27:53.444392Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m121196 [3mpaused[0m[2m=[0mfalse
+  marks before the one refused: 63; the first's layer: mark.1832faa2b4823bbb045261e8b9dbeccd
+ok    (a name for each): 63 names of 63 layers
+ok    a mark too many: No space left on device (os error 28)
+ok    (then, to the last mark): exact
+[2m2026-12-29T02:28:01.876824Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:02.025084Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpT6F6ul/vmm.sock
+[2m2026-12-29T02:28:02.076004Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m245
+[2m2026-12-29T02:28:02.177283Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:02.198973Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10180 [3msteps_us[0m[2m=[0m"vm=1104 memory=988 disks=101 nets=0 devices=37 processors=761 set=7123 started=57 told=0"
+[2m2026-12-29T02:28:02.199016Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m122776 [3mpaused[0m[2m=[0mfalse
+ok    no mark: the machine has no mark
+ok    a stream open at the mark: a call or another stream between the host and the machine is open
+ok    (the stream ended): marked
+ok    coverage outside memory: (unchanged) the coverage asked for is not in the machine's memory
+ok    (and then): rewound
+ok    a mark after a rewind: the machine was put back to its mark before, and keeps that one
+[2m2026-12-29T02:28:07.047736Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:07.195003Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpZ2Rg81/vmm.sock
+[2m2026-12-29T02:28:07.246416Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m281
+[2m2026-12-29T02:28:07.348429Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:07.368893Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10311 [3msteps_us[0m[2m=[0m"vm=1348 memory=1002 disks=101 nets=0 devices=40 processors=618 set=7124 started=70 told=0"
+[2m2026-12-29T02:28:07.368936Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m121910 [3mpaused[0m[2m=[0mfalse
+ok    (growing): marked
+ok    resized since: (unchanged) the machine's memory was resized since the mark
+[2m2026-12-29T02:28:10.741737Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:10.890103Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpddVHOd/vmm.sock
+[2m2026-12-29T02:28:10.940117Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m114
+[2m2026-12-29T02:28:11.043576Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:11.063935Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10147 [3msteps_us[0m[2m=[0m"vm=987 memory=1108 disks=98 nets=0 devices=41 processors=840 set=7006 started=59 told=0"
+[2m2026-12-29T02:28:11.063977Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123442 [3mpaused[0m[2m=[0mfalse
+ok    (a net to come): marked
+ok    a net plugged in since: (unchanged) a device was plugged in or taken away since the mark
+[2m2026-12-29T02:28:14.235252Z[0m [32m INFO[0m [2mvirtax_vmm::vm::virtio::net[0m[2m:[0m the frames left unread on the tap as the vmm lets it go, and those it dropped [3mtap[0m[2m=[0mrewind-tap0 [3munread[0m[2m=[0m1 [3mdropped[0m[2m=[0mNone
+[2m2026-12-29T02:28:14.245001Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:14.393305Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp0kfxWd/vmm.sock
+[2m2026-12-29T02:28:14.442917Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m300
+[2m2026-12-29T02:28:14.546635Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:14.566646Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10755 [3msteps_us[0m[2m=[0m"vm=1078 memory=908 disks=314 nets=0 devices=46 processors=1009 set=7329 started=61 told=0"
+[2m2026-12-29T02:28:14.566688Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m123542 [3mpaused[0m[2m=[0mfalse
+ok    (a disk to be read): marked
+ok    a disk used since: (unchanged) the machine used its disk root since the mark, and what is on a disk is not put back
+[2m2026-12-29T02:28:17.836219Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:17.984009Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpqwGUny/vmm.sock
+[2m2026-12-29T02:28:18.034046Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m105
+[2m2026-12-29T02:28:18.134650Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:18.153631Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m10021 [3msteps_us[0m[2m=[0m"vm=1000 memory=1275 disks=107 nets=0 devices=35 processors=646 set=6905 started=45 told=0"
+[2m2026-12-29T02:28:18.153674Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m118892 [3mpaused[0m[2m=[0mfalse
+ok    (a freeze to come): marked
+ok    frozen by another since: (unchanged) a snapshot or a fork froze the memory since the mark
+[2m2026-12-29T02:28:21.352399Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+[2m2026-12-29T02:28:21.500756Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp5VZKAb/vmm.sock
+[2m2026-12-29T02:28:21.551331Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m317
+[2m2026-12-29T02:28:21.661327Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:28:21.688758Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m11848 [3msteps_us[0m[2m=[0m"vm=1150 memory=1817 disks=91 nets=0 devices=37 processors=658 set=8029 started=58 told=0"
+[2m2026-12-29T02:28:21.688798Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m137003 [3mpaused[0m[2m=[0mfalse
+ok    (a power button to come): marked
+[2m2026-12-29T02:28:24.759118Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's power button is pressed [3mmachine[0m[2m=[0mrewind [3mgrace[0m[2m=[0m3s
+ok    an event not taken yet: (unchanged) the machine was told of its slots or its power button since the mark
+[2m2026-12-29T02:28:27.781019Z[0m [32m INFO[0m [1mgrpc.server[0m[1m{[0m[3motel.name[0m[2m=[0mvirtax.vmm.Vmm/Stop [3motel.kind[0m[2m=[0m"server" [3mrpc.system[0m[2m=[0m"grpc" [3mrpc.service[0m[2m=[0m"virtax.vmm.Vmm" [3mrpc.method[0m[2m=[0m"Stop"[1m}[0m[2m:[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine did not power itself off in its grace; it is ended
+[2m2026-12-29T02:28:27.819651Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+5 not as wanted

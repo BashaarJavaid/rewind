@@ -1,0 +1,1109 @@
+command: ci/measure/loop baseline /home/boxd/measure-bundle/targets/valkey /home/boxd/measure-bundle/targets/valkey-stock targets/valkey/seeds (RUNS=5)
+date: 2026-12-28T02:23:43Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+== round 1
+ 02:23:46 up 1 day,  3:02,  0 user,  load average: 0.87, 0.95, 2.30
+busy before: 2% of one processor
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:23:47 up 1 day,  3:02,  0 user,  load average: 0.87, 0.95, 2.30
+free on the host disk:  39G
+baseline: 8 machines wait, 2 at a time
+time=2.8s execs=14 execs/s=2 corpus=10 edges=4548 crashes=0 hangs=0 | median us: disk=3479 start=77783 run=143190 stop=126255 remove=3903
+time=4.8s execs=34 execs/s=10 corpus=10 edges=4654 crashes=0 hangs=0 | median us: disk=3731 start=53366 run=142287 stop=118349 remove=3771
+time=5.8s execs=54 execs/s=20 corpus=10 edges=4726 crashes=0 hangs=0 | median us: disk=3201 start=46849 run=164475 stop=136846 remove=3809
+time=7.9s execs=62 execs/s=4 corpus=10 edges=4831 crashes=0 hangs=0 | median us: disk=4163 start=69291 run=190195 stop=130771 remove=3784
+time=9.4s execs=68 execs/s=4 corpus=10 edges=4855 crashes=0 hangs=0 | median us: disk=4468 start=56121 run=193788 stop=144747 remove=4230
+time=10.9s execs=72 execs/s=3 corpus=10 edges=4969 crashes=0 hangs=0 | median us: disk=3620 start=80580 run=156397 stop=119082 remove=3867
+time=12.9s execs=80 execs/s=4 corpus=10 edges=4996 crashes=0 hangs=0 | median us: disk=3447 start=44125 run=141389 stop=118169 remove=3800
+time=14.7s execs=91 execs/s=6 corpus=10 edges=5069 crashes=0 hangs=0 | median us: disk=3400 start=46670 run=141069 stop=108269 remove=3621
+time=15.7s execs=114 execs/s=22 corpus=10 edges=5198 crashes=0 hangs=0 | median us: disk=3763 start=47395 run=179243 stop=142096 remove=3980
+time=17.3s execs=115 execs/s=1 corpus=10 edges=5217 crashes=0 hangs=0 | median us: disk=3451 start=63613 run=155426 stop=113684 remove=3920
+time=18.4s execs=137 execs/s=21 corpus=10 edges=5296 crashes=0 hangs=0 | median us: disk=3273 start=42757 run=173820 stop=127991 remove=3567
+time=19.4s execs=147 execs/s=10 corpus=10 edges=5459 crashes=0 hangs=0 | median us: disk=3128 start=55828 run=189752 stop=128997 remove=3826
+time=20.5s execs=157 execs/s=9 corpus=10 edges=5516 crashes=0 hangs=0 | median us: disk=3410 start=60404 run=213312 stop=134786 remove=3747
+time=21.9s execs=165 execs/s=6 corpus=10 edges=5571 crashes=0 hangs=0 | median us: disk=3331 start=62787 run=188914 stop=127706 remove=4080
+time=22.9s execs=180 execs/s=15 corpus=10 edges=5669 crashes=0 hangs=0 | median us: disk=2909 start=53753 run=183109 stop=139617 remove=4632
+time=24.1s execs=185 execs/s=4 corpus=10 edges=5755 crashes=0 hangs=0 | median us: disk=3367 start=61321 run=202296 stop=133672 remove=4264
+time=25.1s execs=201 execs/s=15 corpus=10 edges=5776 crashes=0 hangs=0 | median us: disk=3699 start=67461 run=184254 stop=139071 remove=3872
+time=26.3s execs=213 execs/s=10 corpus=10 edges=5809 crashes=0 hangs=0 | median us: disk=3615 start=64344 run=175585 stop=135905 remove=4106
+time=27.3s execs=224 execs/s=11 corpus=10 edges=5827 crashes=0 hangs=0 | median us: disk=3441 start=60386 run=191620 stop=130198 remove=3435
+time=28.5s execs=236 execs/s=11 corpus=10 edges=5857 crashes=0 hangs=0 | median us: disk=2867 start=65559 run=184515 stop=126401 remove=3687
+time=29.5s execs=247 execs/s=11 corpus=10 edges=5869 crashes=0 hangs=0 | median us: disk=3060 start=59742 run=169773 stop=135502 remove=3493
+total: time=30.2s execs=248 execs/s=8 corpus=10 edges=5884 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      3734      3410     10217     27659
+    start     60198     58405    108764    132038
+      run    237639    171625   1733746   1796982
+     stop    129722    126667    185488    192391
+   remove      4143      3800      8922     16438
+baseline: 252 inputs in 30.2 s, those done before their turn too: 8.4 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:24:21 up 1 day,  3:02,  0 user,  load average: 6.29, 2.31, 2.71
+free on the host disk:  38G
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:24:22 up 1 day,  3:02,  0 user,  load average: 6.29, 2.31, 2.71
+free on the host disk:  39G
+baseline: 28 machines wait, 8 at a time
+time=8.4s execs=14 execs/s=1 corpus=10 edges=4550 crashes=0 hangs=0 | median us: disk=4098 start=309713 run=739377 stop=504383 remove=4468
+time=13.2s execs=62 execs/s=10 corpus=10 edges=4833 crashes=0 hangs=0 | median us: disk=3554 start=257230 run=603569 stop=151870 remove=4104
+time=14.4s execs=71 execs/s=8 corpus=10 edges=4970 crashes=0 hangs=0 | median us: disk=4523 start=134332 run=5310870 stop=201165 remove=4602
+time=16.8s execs=80 execs/s=4 corpus=10 edges=4998 crashes=0 hangs=0 | median us: disk=3791 start=104425 run=887422 stop=365821 remove=4356
+time=21.9s execs=91 execs/s=2 corpus=10 edges=5071 crashes=0 hangs=0 | median us: disk=4084 start=178603 run=818366 stop=430431 remove=4425
+time=25.1s execs=115 execs/s=8 corpus=10 edges=5218 crashes=0 hangs=0 | median us: disk=4219 start=267366 run=1081914 stop=326223 remove=4379
+time=28.1s execs=165 execs/s=17 corpus=10 edges=5571 crashes=0 hangs=0 | median us: disk=4033 start=200517 run=735231 stop=370790 remove=3854
+time=29.9s execs=185 execs/s=11 corpus=10 edges=5755 crashes=0 hangs=0 | median us: disk=4015 start=179435 run=765943 stop=414227 remove=5346
+total: time=30.2s execs=208 execs/s=7 corpus=10 edges=5789 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      4382      4059     12796     16758
+    start    238884    227856    618992    629980
+      run   1150250    776606   7706058   7883830
+     stop    414486    395035    958286   1000879
+   remove      4926      4415     11452     12015
+baseline: 208 inputs in 30.2 s, those done before their turn too: 6.9 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:24:58 up 1 day,  3:03,  0 user,  load average: 17.01, 5.38, 3.72
+free on the host disk:  38G
+== baseline, best: 8.4 inputs/s
+== rewind, release, 1 machine(s)
+ 02:24:58 up 1 day,  3:03,  0 user,  load average: 17.01, 5.38, 3.72
+free on the host disk:  39G
+1: total: time=30.0s execs=557 execs/s=19 corpus=10 edges=7242 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=1 execs=557 execs/s=18.6 crashes=0 hangs=0 exact=0/0
+time=1.3s execs=20 execs/s=10 corpus=10 edges=4617 crashes=0 hangs=0 | median us: input=14 run=23874 pause=59 release=2145 devices=582 cpu=37 resume=119 order=491 pages=538 kept=0
+time=2.3s execs=43 execs/s=23 corpus=10 edges=4695 crashes=0 hangs=0 | median us: input=14 run=17763 pause=54 release=1922 devices=576 cpu=38 resume=120 order=441 pages=406 kept=0
+time=3.5s execs=62 execs/s=16 corpus=10 edges=4833 crashes=0 hangs=0 | median us: input=15 run=16703 pause=49 release=1499 devices=531 cpu=33 resume=104 order=402 pages=401 kept=0
+time=4.9s execs=68 execs/s=4 corpus=10 edges=4857 crashes=0 hangs=0 | median us: input=14 run=23232 pause=56 release=2206 devices=591 cpu=40 resume=117 order=551 pages=464 kept=0
+time=6.6s execs=72 execs/s=2 corpus=10 edges=4971 crashes=0 hangs=0 | median us: input=23 run=784514 pause=70 release=23559 devices=708 cpu=44 resume=132 order=526 pages=9900 kept=0
+time=8.1s execs=80 execs/s=5 corpus=10 edges=4998 crashes=0 hangs=0 | median us: input=13 run=24209 pause=58 release=2459 devices=640 cpu=42 resume=127 order=426 pages=524 kept=0
+time=9.2s execs=91 execs/s=10 corpus=10 edges=5071 crashes=0 hangs=0 | median us: input=12 run=21725 pause=47 release=2015 devices=520 cpu=33 resume=112 order=513 pages=472 kept=0
+time=10.5s execs=115 execs/s=18 corpus=10 edges=5219 crashes=0 hangs=0 | median us: input=12 run=18868 pause=50 release=1784 devices=526 cpu=34 resume=109 order=454 pages=422 kept=0
+time=11.6s execs=152 execs/s=35 corpus=10 edges=5492 crashes=0 hangs=0 | median us: input=13 run=22604 pause=52 release=2256 devices=583 cpu=36 resume=115 order=455 pages=507 kept=0
+time=12.6s execs=171 execs/s=19 corpus=10 edges=5589 crashes=0 hangs=0 | median us: input=13 run=34120 pause=45 release=2235 devices=565 cpu=31 resume=103 order=453 pages=683 kept=0
+time=13.6s execs=190 execs/s=19 corpus=10 edges=5764 crashes=0 hangs=0 | median us: input=16 run=32498 pause=56 release=3099 devices=653 cpu=32 resume=110 order=480 pages=660 kept=0
+time=14.6s execs=223 execs/s=33 corpus=10 edges=5826 crashes=0 hangs=0 | median us: input=15 run=25028 pause=56 release=2288 devices=610 cpu=34 resume=115 order=468 pages=540 kept=0
+time=15.7s execs=248 execs/s=23 corpus=10 edges=5885 crashes=0 hangs=0 | median us: input=15 run=27001 pause=52 release=2163 devices=589 cpu=32 resume=110 order=428 pages=580 kept=0
+time=16.7s execs=276 execs/s=28 corpus=10 edges=6068 crashes=0 hangs=0 | median us: input=15 run=27648 pause=56 release=2587 devices=598 cpu=34 resume=119 order=400 pages=559 kept=0
+time=17.7s execs=303 execs/s=27 corpus=10 edges=6310 crashes=0 hangs=0 | median us: input=15 run=28311 pause=54 release=2271 devices=566 cpu=33 resume=111 order=462 pages=602 kept=0
+time=18.7s execs=324 execs/s=21 corpus=10 edges=6404 crashes=0 hangs=0 | median us: input=18 run=31912 pause=48 release=2551 devices=581 cpu=34 resume=117 order=443 pages=707 kept=0
+time=19.7s execs=354 execs/s=30 corpus=10 edges=6423 crashes=0 hangs=0 | median us: input=21 run=28794 pause=56 release=2289 devices=629 cpu=37 resume=123 order=436 pages=624 kept=0
+time=20.8s execs=375 execs/s=20 corpus=10 edges=6451 crashes=0 hangs=0 | median us: input=22 run=32148 pause=53 release=2372 devices=635 cpu=36 resume=125 order=445 pages=707 kept=0
+time=21.8s execs=397 execs/s=22 corpus=10 edges=6561 crashes=0 hangs=0 | median us: input=19 run=29782 pause=56 release=2569 devices=645 cpu=40 resume=134 order=498 pages=656 kept=0
+time=22.9s execs=420 execs/s=21 corpus=10 edges=6669 crashes=0 hangs=0 | median us: input=16 run=24502 pause=54 release=2153 devices=540 cpu=37 resume=123 order=441 pages=501 kept=0
+time=24.0s execs=436 execs/s=15 corpus=10 edges=6840 crashes=0 hangs=0 | median us: input=17 run=28487 pause=57 release=2520 devices=685 cpu=36 resume=135 order=463 pages=542 kept=0
+time=25.0s execs=459 execs/s=22 corpus=10 edges=6965 crashes=0 hangs=0 | median us: input=19 run=23884 pause=56 release=1980 devices=577 cpu=40 resume=127 order=442 pages=499 kept=0
+time=26.0s execs=481 execs/s=22 corpus=10 edges=6981 crashes=0 hangs=0 | median us: input=16 run=23586 pause=44 release=1728 devices=514 cpu=29 resume=101 order=462 pages=497 kept=0
+time=27.1s execs=490 execs/s=8 corpus=10 edges=6983 crashes=0 hangs=0 | median us: input=17 run=22427 pause=49 release=1613 devices=574 cpu=37 resume=115 order=453 pages=497 kept=0
+time=28.3s execs=516 execs/s=22 corpus=10 edges=7025 crashes=0 hangs=0 | median us: input=15 run=24198 pause=50 release=2396 devices=612 cpu=36 resume=129 order=488 pages=514 kept=0
+time=29.4s execs=542 execs/s=24 corpus=10 edges=7208 crashes=0 hangs=0 | median us: input=16 run=35938 pause=60 release=2724 devices=637 cpu=38 resume=114 order=534 pages=727 kept=0
+total: time=30.0s execs=557 execs/s=19 corpus=10 edges=7242 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        17        16        46       105
+      run     49285     25596    767770    794254
+    pause        55        53        93       135
+  release      3258      2232     28025     33978
+  devices       615       599       879      5653
+      cpu        36        35        67       106
+   resume       120       116       203       259
+    order       473       458       813      1668
+    pages       906       548      9917     10286
+     kept         0         0         0         0
+oracle: 0/0 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:25:51 up 1 day,  3:04,  0 user,  load average: 7.39, 4.64, 3.56
+free on the host disk:  39G
+== rewind, release, 1 machine(s): 18.6 inputs/s, 2.2 times the baseline
+== rewind, copy-back, 1 machine(s)
+ 02:25:51 up 1 day,  3:04,  0 user,  load average: 7.39, 4.64, 3.56
+free on the host disk:  39G
+1: total: time=30.3s execs=1410 execs/s=47 corpus=10 edges=8334 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1410 execs/s=46.5 crashes=0 hangs=0 exact=1/1
+time=1.6s execs=34 execs/s=17 corpus=10 edges=4656 crashes=0 hangs=0 | median us: input=0 run=4006 pause=34 release=590 devices=425 cpu=29 resume=77 order=315 pages=269 kept=652
+time=3.0s execs=65 execs/s=22 corpus=10 edges=4840 crashes=0 hangs=0 | median us: input=0 run=653 pause=38 release=422 devices=361 cpu=32 resume=78 order=280 pages=185 kept=770
+time=4.5s execs=71 execs/s=4 corpus=10 edges=4970 crashes=0 hangs=0 | median us: input=0 run=6119 pause=47 release=1618 devices=614 cpu=35 resume=90 order=508 pages=348 kept=1500
+time=5.6s execs=76 execs/s=4 corpus=10 edges=4998 crashes=0 hangs=0 | median us: input=0 run=3105 pause=41 release=1234 devices=428 cpu=35 resume=87 order=351 pages=315 kept=1500
+time=7.1s execs=91 execs/s=10 corpus=10 edges=5071 crashes=0 hangs=0 | median us: input=0 run=1039 pause=34 release=947 devices=364 cpu=30 resume=83 order=316 pages=246 kept=1500
+time=8.1s execs=152 execs/s=60 corpus=10 edges=5492 crashes=0 hangs=0 | median us: input=0 run=1235 pause=36 release=1024 devices=389 cpu=36 resume=89 order=342 pages=255 kept=1500
+time=9.1s execs=189 execs/s=37 corpus=10 edges=5758 crashes=0 hangs=0 | median us: input=0 run=4248 pause=46 release=1904 devices=476 cpu=33 resume=109 order=365 pages=402 kept=1500
+time=10.1s execs=283 execs/s=94 corpus=10 edges=6102 crashes=0 hangs=0 | median us: input=0 run=3541 pause=40 release=1109 devices=383 cpu=30 resume=89 order=300 pages=316 kept=1500
+time=11.1s execs=360 execs/s=77 corpus=10 edges=6421 crashes=0 hangs=0 | median us: input=0 run=4259 pause=43 release=1458 devices=427 cpu=32 resume=98 order=329 pages=356 kept=1500
+time=12.6s execs=420 execs/s=42 corpus=10 edges=6667 crashes=0 hangs=0 | median us: input=0 run=3678 pause=40 release=1152 devices=419 cpu=29 resume=89 order=320 pages=326 kept=1500
+time=13.7s execs=459 execs/s=34 corpus=10 edges=6962 crashes=0 hangs=0 | median us: input=0 run=2969 pause=38 release=1183 devices=395 cpu=31 resume=97 order=306 pages=274 kept=1500
+time=15.1s execs=490 execs/s=22 corpus=10 edges=6980 crashes=0 hangs=0 | median us: input=0 run=3055 pause=40 release=1063 devices=411 cpu=30 resume=86 order=304 pages=252 kept=1500
+time=16.1s execs=552 execs/s=62 corpus=10 edges=7235 crashes=0 hangs=0 | median us: input=0 run=5762 pause=45 release=1460 devices=424 cpu=33 resume=99 order=320 pages=370 kept=1500
+time=17.1s execs=602 execs/s=50 corpus=10 edges=7292 crashes=0 hangs=0 | median us: input=0 run=9429 pause=43 release=1794 devices=437 cpu=35 resume=105 order=311 pages=476 kept=1500
+time=18.2s execs=649 execs/s=43 corpus=10 edges=7368 crashes=0 hangs=0 | median us: input=0 run=10360 pause=43 release=1717 devices=425 cpu=31 resume=95 order=316 pages=566 kept=1500
+time=19.6s execs=685 execs/s=26 corpus=10 edges=7416 crashes=0 hangs=0 | median us: input=0 run=3747 pause=39 release=1051 devices=388 cpu=29 resume=84 order=312 pages=394 kept=1500
+time=20.9s execs=781 execs/s=76 corpus=10 edges=7520 crashes=0 hangs=0 | median us: input=0 run=3910 pause=40 release=1030 devices=382 cpu=27 resume=86 order=323 pages=367 kept=1500
+time=22.1s execs=830 execs/s=41 corpus=10 edges=7592 crashes=0 hangs=0 | median us: input=0 run=3266 pause=42 release=1291 devices=414 cpu=31 resume=101 order=338 pages=343 kept=1500
+time=23.4s execs=967 execs/s=102 corpus=10 edges=7802 crashes=0 hangs=0 | median us: input=0 run=3943 pause=39 release=1154 devices=393 cpu=28 resume=87 order=297 pages=337 kept=1500
+time=24.4s execs=1036 execs/s=67 corpus=10 edges=7886 crashes=0 hangs=0 | median us: input=0 run=5296 pause=43 release=1313 devices=428 cpu=30 resume=92 order=299 pages=369 kept=1500
+time=25.8s execs=1137 execs/s=76 corpus=10 edges=7976 crashes=0 hangs=0 | median us: input=0 run=2890 pause=39 release=1090 devices=409 cpu=30 resume=87 order=319 pages=336 kept=1500
+time=26.8s execs=1187 execs/s=50 corpus=10 edges=8196 crashes=0 hangs=0 | median us: input=0 run=1767 pause=41 release=1247 devices=443 cpu=36 resume=89 order=309 pages=279 kept=1500
+time=28.0s execs=1249 execs/s=49 corpus=10 edges=8247 crashes=0 hangs=0 | median us: input=0 run=1348 pause=39 release=1103 devices=410 cpu=35 resume=95 order=305 pages=204 kept=1500
+time=29.2s execs=1299 execs/s=43 corpus=10 edges=8303 crashes=0 hangs=0 | median us: input=0 run=1258 pause=32 release=853 devices=377 cpu=31 resume=91 order=280 pages=211 kept=1500
+time=30.3s execs=1410 execs/s=101 corpus=10 edges=8334 crashes=0 hangs=0 | median us: input=0 run=474 pause=31 release=778 devices=352 cpu=33 resume=85 order=258 pages=170 kept=1500
+total: time=30.3s execs=1410 execs/s=47 corpus=10 edges=8334 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input         0         0         1       105
+      run     18551      3152    433893    762729
+    pause        41        40        72       212
+  release      1912      1131     22951     52156
+  devices       433       402       763      9451
+      cpu        34        31        80       109
+   resume        99        90       201       328
+    order       330       307       646      1166
+    pages       564       316      6952     10077
+     kept      1461      1500      1500      1500
+oracle: 1/1 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:26:44 up 1 day,  3:05,  0 user,  load average: 3.70, 4.06, 3.41
+free on the host disk:  39G
+== rewind, copy-back, 1 machine(s): 46.5 inputs/s, 5.5 times the baseline
+== rewind, release, 4 machine(s)
+ 02:26:44 up 1 day,  3:05,  0 user,  load average: 3.70, 4.06, 3.41
+free on the host disk:  39G
+1: total: time=30.0s execs=257 execs/s=9 corpus=10 edges=5891 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=315 execs/s=10 corpus=10 edges=6761 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=332 execs/s=11 corpus=10 edges=6458 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=322 execs/s=11 corpus=10 edges=6483 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=1226 execs/s=40.9 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:27:46 up 1 day,  3:06,  0 user,  load average: 4.22, 4.17, 3.50
+free on the host disk:  39G
+== rewind, release, 4 machine(s): 40.9 inputs/s, 4.9 times the baseline
+== rewind, copy-back, 4 machine(s)
+ 02:27:46 up 1 day,  3:06,  0 user,  load average: 4.22, 4.17, 3.50
+free on the host disk:  39G
+1: total: time=30.0s execs=524 execs/s=17 corpus=10 edges=7033 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.1s execs=812 execs/s=27 corpus=10 edges=7676 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.5s execs=988 execs/s=32 corpus=10 edges=7929 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.4s execs=662 execs/s=22 corpus=10 edges=7445 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2986 execs/s=98.6 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:28:48 up 1 day,  3:07,  0 user,  load average: 4.07, 4.14, 3.54
+free on the host disk:  39G
+== rewind, copy-back, 4 machine(s): 98.6 inputs/s, 11.7 times the baseline
+== all rounds: lowest, median, highest
+rewind, release, 1 machine(s), inputs/s: 18.6 18.6 18.6
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 2.2 2.2 2.2
+rewind, copy-back, 1 machine(s), inputs/s: 46.5 46.5 46.5
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 5.5 5.5 5.5
+rewind, release, 4 machine(s), inputs/s: 40.9 40.9 40.9
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 4.9 4.9 4.9
+rewind, copy-back, 4 machine(s), inputs/s: 98.6 98.6 98.6
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 11.7 11.7 11.7
+ 02:28:48 up 1 day,  3:07,  0 user,  load average: 4.07, 4.14, 3.54
+stolen: 0.0%; clean: yes
+clean: yes
+@ loop clean=yes target=valkey seconds=30 mode=release machines=1 rate=18.6 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=1 rate=46.5 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=release machines=4 rate=40.9 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=4 rate=98.6 baseline=8.4
+@ phases clean=yes target=valkey mode=release input=16 input_mean=17 run=25596 run_mean=49285 pause=53 pause_mean=55 release=2232 release_mean=3258 devices=599 devices_mean=615 cpu=35 cpu_mean=36 resume=116 resume_mean=120 order=458 order_mean=473 pages=548 pages_mean=906 kept=0 kept_mean=0
+@ phases clean=yes target=valkey mode=copy-back input=0 input_mean=0 run=3152 run_mean=18551 pause=40 pause_mean=41 release=1131 release_mean=1912 devices=402 devices_mean=433 cpu=31 cpu_mean=34 resume=90 resume_mean=99 order=307 order_mean=330 pages=316 pages_mean=564 kept=1500 kept_mean=1461
+== round 2
+ 02:28:51 up 1 day,  3:07,  0 user,  load average: 3.74, 4.07, 3.52
+busy before: 3% of one processor
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:28:52 up 1 day,  3:07,  0 user,  load average: 3.74, 4.07, 3.52
+free on the host disk:  39G
+baseline: 8 machines wait, 2 at a time
+time=2.5s execs=14 execs/s=2 corpus=10 edges=4552 crashes=0 hangs=0 | median us: disk=3279 start=72430 run=143736 stop=131986 remove=3367
+time=4.3s execs=34 execs/s=11 corpus=10 edges=4658 crashes=0 hangs=0 | median us: disk=3052 start=65151 run=138121 stop=129999 remove=3687
+time=5.4s execs=57 execs/s=21 corpus=10 edges=4735 crashes=0 hangs=0 | median us: disk=2999 start=56549 run=146472 stop=132361 remove=3543
+time=7.0s execs=62 execs/s=3 corpus=10 edges=4835 crashes=0 hangs=0 | median us: disk=3192 start=60170 run=118280 stop=127461 remove=4026
+time=8.6s execs=68 execs/s=4 corpus=10 edges=4859 crashes=0 hangs=0 | median us: disk=4167 start=70732 run=163013 stop=164143 remove=4667
+time=10.0s execs=72 execs/s=3 corpus=10 edges=4973 crashes=0 hangs=0 | median us: disk=3347 start=83752 run=136205 stop=111475 remove=3326
+time=11.9s execs=80 execs/s=4 corpus=10 edges=5000 crashes=0 hangs=0 | median us: disk=3374 start=47345 run=164391 stop=114414 remove=3508
+time=13.6s execs=91 execs/s=7 corpus=10 edges=5073 crashes=0 hangs=0 | median us: disk=3405 start=53425 run=163214 stop=127703 remove=3360
+time=16.0s execs=115 execs/s=10 corpus=10 edges=5221 crashes=0 hangs=0 | median us: disk=3373 start=63250 run=143645 stop=126179 remove=3585
+time=17.2s execs=139 execs/s=20 corpus=10 edges=5399 crashes=0 hangs=0 | median us: disk=3333 start=50607 run=173225 stop=143869 remove=3581
+time=18.4s execs=151 execs/s=10 corpus=10 edges=5486 crashes=0 hangs=0 | median us: disk=3438 start=61843 run=195461 stop=133902 remove=3434
+time=19.4s execs=162 execs/s=11 corpus=10 edges=5548 crashes=0 hangs=0 | median us: disk=3497 start=75371 run=238518 stop=132054 remove=4290
+time=20.6s execs=171 execs/s=8 corpus=10 edges=5591 crashes=0 hangs=0 | median us: disk=4065 start=62995 run=165565 stop=124325 remove=3731
+time=21.6s execs=182 execs/s=11 corpus=10 edges=5703 crashes=0 hangs=0 | median us: disk=3557 start=58559 run=201783 stop=126580 remove=4135
+time=22.6s execs=190 execs/s=8 corpus=10 edges=5766 crashes=0 hangs=0 | median us: disk=3041 start=54720 run=174801 stop=130341 remove=3293
+time=23.6s execs=202 execs/s=11 corpus=10 edges=5780 crashes=0 hangs=0 | median us: disk=3279 start=55638 run=192262 stop=126724 remove=3665
+time=24.7s execs=213 execs/s=10 corpus=10 edges=5813 crashes=0 hangs=0 | median us: disk=2937 start=54725 run=190897 stop=139014 remove=3333
+time=25.7s execs=224 execs/s=11 corpus=10 edges=5831 crashes=0 hangs=0 | median us: disk=3247 start=57998 run=181479 stop=127002 remove=3283
+time=26.9s execs=236 execs/s=11 corpus=10 edges=5861 crashes=0 hangs=0 | median us: disk=3394 start=54788 run=191409 stop=121059 remove=3230
+time=27.9s execs=247 execs/s=11 corpus=10 edges=5873 crashes=0 hangs=0 | median us: disk=3409 start=55486 run=190374 stop=134256 remove=3862
+time=28.9s execs=256 execs/s=9 corpus=10 edges=5893 crashes=0 hangs=0 | median us: disk=2858 start=54279 run=174608 stop=139078 remove=3414
+time=30.0s execs=267 execs/s=10 corpus=10 edges=5954 crashes=0 hangs=0 | median us: disk=4115 start=62362 run=188112 stop=132211 remove=3408
+total: time=30.0s execs=268 execs/s=9 corpus=10 edges=5984 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      3491      3279      7496      8792
+    start     61051     59365    106178    111997
+      run    223949    167523   1597823   1626046
+     stop    131530    127703    189163    201282
+   remove      3860      3543      7828      8366
+baseline: 268 inputs in 30.0 s, those done before their turn too: 8.9 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:29:26 up 1 day,  3:07,  0 user,  load average: 7.52, 5.03, 3.86
+free on the host disk:  38G
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:29:26 up 1 day,  3:07,  0 user,  load average: 7.52, 5.03, 3.86
+free on the host disk:  38G
+baseline: 28 machines wait, 8 at a time
+time=9.2s execs=14 execs/s=1 corpus=10 edges=4549 crashes=0 hangs=0 | median us: disk=3936 start=318449 run=667467 stop=523073 remove=4618
+time=12.9s execs=62 execs/s=13 corpus=10 edges=4832 crashes=0 hangs=0 | median us: disk=3927 start=181378 run=587655 stop=163587 remove=4123
+time=13.9s execs=71 execs/s=9 corpus=10 edges=4969 crashes=0 hangs=0 | median us: disk=3456 start=414891 run=6370798 stop=233017 remove=5104
+time=17.2s execs=80 execs/s=3 corpus=10 edges=4997 crashes=0 hangs=0 | median us: disk=4541 start=104999 run=793739 stop=470677 remove=4971
+time=20.4s execs=91 execs/s=3 corpus=10 edges=5070 crashes=0 hangs=0 | median us: disk=4050 start=226728 run=693479 stop=474496 remove=4550
+time=22.5s execs=115 execs/s=12 corpus=10 edges=5217 crashes=0 hangs=0 | median us: disk=4040 start=240240 run=918744 stop=318401 remove=4362
+time=25.3s execs=165 execs/s=18 corpus=10 edges=5571 crashes=0 hangs=0 | median us: disk=4228 start=201902 run=748761 stop=460460 remove=5230
+time=28.6s execs=185 execs/s=6 corpus=10 edges=5755 crashes=0 hangs=0 | median us: disk=4413 start=315169 run=571817 stop=1085410 remove=5544
+time=29.7s execs=224 execs/s=34 corpus=10 edges=5827 crashes=0 hangs=0 | median us: disk=4147 start=380865 run=722510 stop=1658181 remove=5837
+total: time=30.0s execs=228 execs/s=8 corpus=10 edges=5847 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      4472      4106     10058     14868
+    start    261997    247585    641032    807069
+      run   1043946    672596   6910371   8207439
+     stop    613501    498891   2423340   3866724
+   remove      5449      4881     14830     26107
+baseline: 228 inputs in 30.0 s, those done before their turn too: 7.6 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:30:03 up 1 day,  3:08,  0 user,  load average: 19.52, 8.32, 5.01
+free on the host disk:  38G
+== baseline, best: 8.9 inputs/s
+== rewind, release, 1 machine(s)
+ 02:30:03 up 1 day,  3:08,  0 user,  load average: 19.52, 8.32, 5.01
+free on the host disk:  39G
+1: total: time=30.0s execs=553 execs/s=18 corpus=10 edges=7239 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=1 execs=553 execs/s=18.4 crashes=0 hangs=0 exact=0/0
+time=1.3s execs=22 execs/s=12 corpus=10 edges=4621 crashes=0 hangs=0 | median us: input=17 run=22849 pause=52 release=2723 devices=617 cpu=38 resume=118 order=558 pages=520 kept=0
+time=2.3s execs=45 execs/s=22 corpus=10 edges=4724 crashes=0 hangs=0 | median us: input=19 run=19409 pause=50 release=1702 devices=550 cpu=31 resume=98 order=379 pages=440 kept=0
+time=3.5s execs=62 execs/s=14 corpus=10 edges=4834 crashes=0 hangs=0 | median us: input=25 run=16120 pause=51 release=1752 devices=598 cpu=33 resume=109 order=485 pages=380 kept=0
+time=5.0s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: input=18 run=26082 pause=67 release=2069 devices=682 cpu=39 resume=135 order=435 pages=479 kept=0
+time=6.7s execs=72 execs/s=2 corpus=10 edges=4972 crashes=0 hangs=0 | median us: input=35 run=773393 pause=58 release=23604 devices=674 cpu=35 resume=108 order=491 pages=9931 kept=0
+time=8.2s execs=80 execs/s=5 corpus=10 edges=4999 crashes=0 hangs=0 | median us: input=18 run=25703 pause=51 release=2050 devices=668 cpu=37 resume=113 order=385 pages=537 kept=0
+time=9.2s execs=91 execs/s=10 corpus=10 edges=5072 crashes=0 hangs=0 | median us: input=17 run=21795 pause=53 release=1830 devices=634 cpu=36 resume=110 order=399 pages=483 kept=0
+time=10.6s execs=115 execs/s=18 corpus=10 edges=5219 crashes=0 hangs=0 | median us: input=32 run=19086 pause=47 release=1601 devices=494 cpu=28 resume=91 order=498 pages=429 kept=0
+time=11.6s execs=152 execs/s=35 corpus=10 edges=5494 crashes=0 hangs=0 | median us: input=17 run=22764 pause=49 release=2110 devices=571 cpu=31 resume=97 order=370 pages=520 kept=0
+time=12.6s execs=171 execs/s=19 corpus=10 edges=5591 crashes=0 hangs=0 | median us: input=17 run=32010 pause=60 release=3789 devices=647 cpu=42 resume=141 order=480 pages=693 kept=0
+time=13.6s execs=191 execs/s=20 corpus=10 edges=5767 crashes=0 hangs=0 | median us: input=15 run=30848 pause=50 release=3013 devices=587 cpu=36 resume=102 order=462 pages=659 kept=0
+time=14.7s execs=223 execs/s=31 corpus=10 edges=5827 crashes=0 hangs=0 | median us: input=17 run=25172 pause=61 release=3403 devices=665 cpu=57 resume=178 order=416 pages=553 kept=0
+time=15.8s execs=248 execs/s=22 corpus=10 edges=5886 crashes=0 hangs=0 | median us: input=14 run=26471 pause=54 release=2528 devices=564 cpu=33 resume=110 order=473 pages=578 kept=0
+time=16.8s execs=277 execs/s=29 corpus=10 edges=6073 crashes=0 hangs=0 | median us: input=17 run=25543 pause=50 release=1986 devices=547 cpu=31 resume=107 order=461 pages=561 kept=0
+time=17.8s execs=304 execs/s=27 corpus=10 edges=6312 crashes=0 hangs=0 | median us: input=22 run=28404 pause=58 release=2756 devices=623 cpu=34 resume=125 order=471 pages=615 kept=0
+time=18.8s execs=324 execs/s=20 corpus=10 edges=6406 crashes=0 hangs=0 | median us: input=11 run=34347 pause=43 release=2413 devices=624 cpu=29 resume=104 order=405 pages=728 kept=0
+time=19.8s execs=353 execs/s=29 corpus=10 edges=6425 crashes=0 hangs=0 | median us: input=19 run=28344 pause=50 release=2336 devices=626 cpu=35 resume=109 order=412 pages=618 kept=0
+time=20.8s execs=373 execs/s=20 corpus=10 edges=6450 crashes=0 hangs=0 | median us: input=10 run=34654 pause=60 release=2594 devices=666 cpu=37 resume=118 order=396 pages=708 kept=0
+time=21.9s execs=394 execs/s=20 corpus=10 edges=6558 crashes=0 hangs=0 | median us: input=10 run=34842 pause=42 release=2214 devices=559 cpu=28 resume=102 order=354 pages=725 kept=0
+time=23.0s execs=420 execs/s=22 corpus=10 edges=6670 crashes=0 hangs=0 | median us: input=10 run=25445 pause=47 release=2248 devices=625 cpu=32 resume=118 order=393 pages=516 kept=0
+time=24.1s execs=436 execs/s=15 corpus=10 edges=6840 crashes=0 hangs=0 | median us: input=26 run=28416 pause=69 release=3982 devices=804 cpu=63 resume=205 order=611 pages=543 kept=0
+time=25.2s execs=459 execs/s=21 corpus=10 edges=6965 crashes=0 hangs=0 | median us: input=12 run=23565 pause=53 release=2212 devices=576 cpu=33 resume=121 order=403 pages=506 kept=0
+time=26.2s execs=480 execs/s=21 corpus=10 edges=6981 crashes=0 hangs=0 | median us: input=17 run=23979 pause=55 release=2167 devices=606 cpu=34 resume=121 order=428 pages=503 kept=0
+time=27.4s execs=490 execs/s=9 corpus=10 edges=6984 crashes=0 hangs=0 | median us: input=16 run=24204 pause=53 release=1625 devices=559 cpu=29 resume=103 order=567 pages=503 kept=0
+time=28.5s execs=516 execs/s=22 corpus=10 edges=7026 crashes=0 hangs=0 | median us: input=16 run=24875 pause=52 release=1819 devices=542 cpu=27 resume=98 order=499 pages=519 kept=0
+time=29.6s execs=542 execs/s=25 corpus=10 edges=7208 crashes=0 hangs=0 | median us: input=21 run=34741 pause=55 release=2276 devices=557 cpu=30 resume=108 order=563 pages=724 kept=0
+total: time=30.0s execs=553 execs/s=18 corpus=10 edges=7239 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        20        16        62       108
+      run     49379     25417    772240    799544
+    pause        53        52        90       100
+  release      3502      2264     24780     60047
+  devices       612       589       900       991
+      cpu        38        33        86        94
+   resume       124       109       243       303
+    order       469       442       828       904
+    pages       912       555      9959     10318
+     kept         0         0         0         0
+oracle: 0/0 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:30:56 up 1 day,  3:09,  0 user,  load average: 9.00, 7.18, 4.79
+free on the host disk:  39G
+== rewind, release, 1 machine(s): 18.4 inputs/s, 2.1 times the baseline
+== rewind, copy-back, 1 machine(s)
+ 02:30:56 up 1 day,  3:09,  0 user,  load average: 9.00, 7.18, 4.79
+free on the host disk:  39G
+1: total: time=30.1s execs=1338 execs/s=45 corpus=10 edges=8306 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1338 execs/s=44.5 crashes=0 hangs=0 exact=1/1
+time=1.6s execs=34 execs/s=17 corpus=10 edges=4657 crashes=0 hangs=0 | median us: input=0 run=4007 pause=41 release=759 devices=431 cpu=29 resume=84 order=375 pages=265 kept=655
+time=3.0s execs=65 execs/s=23 corpus=10 edges=4841 crashes=0 hangs=0 | median us: input=0 run=613 pause=34 release=566 devices=387 cpu=34 resume=85 order=285 pages=178 kept=781
+time=4.5s execs=71 execs/s=4 corpus=10 edges=4971 crashes=0 hangs=0 | median us: input=0 run=7805 pause=51 release=1722 devices=622 cpu=43 resume=114 order=430 pages=362 kept=1500
+time=5.7s execs=76 execs/s=4 corpus=10 edges=4999 crashes=0 hangs=0 | median us: input=1 run=3782 pause=49 release=1438 devices=433 cpu=29 resume=89 order=374 pages=317 kept=1500
+time=7.2s execs=91 execs/s=10 corpus=10 edges=5072 crashes=0 hangs=0 | median us: input=0 run=1421 pause=37 release=1427 devices=448 cpu=36 resume=90 order=328 pages=239 kept=1500
+time=8.2s execs=149 execs/s=58 corpus=10 edges=5485 crashes=0 hangs=0 | median us: input=0 run=1126 pause=40 release=1509 devices=430 cpu=37 resume=101 order=308 pages=244 kept=1500
+time=9.3s execs=185 execs/s=35 corpus=10 edges=5758 crashes=0 hangs=0 | median us: input=0 run=6651 pause=44 release=1914 devices=511 cpu=37 resume=104 order=374 pages=446 kept=1500
+time=10.3s execs=276 execs/s=91 corpus=10 edges=6069 crashes=0 hangs=0 | median us: input=0 run=3650 pause=39 release=1351 devices=422 cpu=32 resume=94 order=361 pages=306 kept=1500
+time=11.3s execs=356 execs/s=80 corpus=10 edges=6422 crashes=0 hangs=0 | median us: input=0 run=3977 pause=43 release=1563 devices=462 cpu=34 resume=104 order=344 pages=353 kept=1500
+time=12.3s execs=412 execs/s=55 corpus=10 edges=6594 crashes=0 hangs=0 | median us: input=0 run=3662 pause=44 release=1708 devices=463 cpu=35 resume=101 order=342 pages=363 kept=1500
+time=13.3s execs=432 execs/s=19 corpus=10 edges=6827 crashes=0 hangs=0 | median us: input=0 run=3985 pause=43 release=1314 devices=464 cpu=31 resume=90 order=357 pages=294 kept=1500
+time=14.5s execs=477 execs/s=39 corpus=10 edges=6975 crashes=0 hangs=0 | median us: input=0 run=3483 pause=46 release=1559 devices=491 cpu=46 resume=119 order=328 pages=258 kept=1500
+time=15.5s execs=504 execs/s=27 corpus=10 edges=7009 crashes=0 hangs=0 | median us: input=0 run=3579 pause=43 release=1285 devices=464 cpu=29 resume=87 order=333 pages=255 kept=1500
+time=16.5s execs=556 execs/s=51 corpus=10 edges=7239 crashes=0 hangs=0 | median us: input=0 run=7356 pause=50 release=2370 devices=585 cpu=56 resume=157 order=369 pages=421 kept=1500
+time=17.5s execs=605 execs/s=49 corpus=10 edges=7292 crashes=0 hangs=0 | median us: input=0 run=9297 pause=47 release=1868 devices=524 cpu=33 resume=97 order=411 pages=489 kept=1500
+time=18.6s execs=649 execs/s=41 corpus=10 edges=7368 crashes=0 hangs=0 | median us: input=0 run=10299 pause=47 release=2190 devices=556 cpu=35 resume=110 order=387 pages=577 kept=1500
+time=20.0s execs=685 execs/s=25 corpus=10 edges=7417 crashes=0 hangs=0 | median us: input=0 run=4100 pause=41 release=1361 devices=446 cpu=31 resume=97 order=323 pages=402 kept=1500
+time=21.3s execs=781 execs/s=75 corpus=10 edges=7521 crashes=0 hangs=0 | median us: input=0 run=4060 pause=39 release=1212 devices=429 cpu=29 resume=91 order=311 pages=366 kept=1500
+time=22.5s execs=830 execs/s=41 corpus=10 edges=7594 crashes=0 hangs=0 | median us: input=0 run=3383 pause=42 release=1558 devices=479 cpu=37 resume=105 order=349 pages=338 kept=1500
+time=23.9s execs=967 execs/s=101 corpus=10 edges=7805 crashes=0 hangs=0 | median us: input=0 run=3999 pause=38 release=1224 devices=407 cpu=29 resume=89 order=325 pages=352 kept=1500
+time=24.9s execs=1036 execs/s=65 corpus=10 edges=7888 crashes=0 hangs=0 | median us: input=0 run=5405 pause=41 release=1345 devices=422 cpu=30 resume=90 order=326 pages=375 kept=1500
+time=26.0s execs=1130 execs/s=92 corpus=10 edges=7977 crashes=0 hangs=0 | median us: input=0 run=3369 pause=43 release=1848 devices=482 cpu=39 resume=120 order=359 pages=338 kept=1500
+time=27.0s execs=1174 execs/s=44 corpus=10 edges=8181 crashes=0 hangs=0 | median us: input=0 run=2780 pause=41 release=1622 devices=459 cpu=40 resume=115 order=343 pages=312 kept=1500
+time=28.0s execs=1226 execs/s=52 corpus=10 edges=8241 crashes=0 hangs=0 | median us: input=0 run=1464 pause=37 release=998 devices=401 cpu=33 resume=90 order=321 pages=171 kept=1500
+time=29.0s execs=1267 execs/s=38 corpus=10 edges=8252 crashes=0 hangs=0 | median us: input=0 run=1545 pause=37 release=1085 devices=395 cpu=33 resume=94 order=301 pages=213 kept=1500
+time=30.1s execs=1338 execs/s=69 corpus=10 edges=8306 crashes=0 hangs=0 | median us: input=0 run=996 pause=35 release=890 devices=379 cpu=33 resume=85 order=290 pages=168 kept=1500
+total: time=30.1s execs=1338 execs/s=45 corpus=10 edges=8306 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input         0         0         1       124
+      run     19140      3552    442341    760896
+    pause        42        41        76       116
+  release      2225      1387     25147     40740
+  devices       468       444       832      1394
+      cpu        36        33        79       118
+   resume       105        96       206       238
+    order       360       336       691      1449
+    pages       578       324      6993     10112
+     kept      1460      1500      1500      1500
+oracle: 1/1 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:31:49 up 1 day,  3:10,  0 user,  load average: 4.16, 6.12, 4.57
+free on the host disk:  39G
+== rewind, copy-back, 1 machine(s): 44.5 inputs/s, 5.0 times the baseline
+== rewind, release, 4 machine(s)
+ 02:31:49 up 1 day,  3:10,  0 user,  load average: 4.16, 6.12, 4.57
+free on the host disk:  39G
+1: total: time=30.2s execs=248 execs/s=8 corpus=10 edges=5888 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.1s execs=299 execs/s=10 corpus=10 edges=6699 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=311 execs/s=10 corpus=10 edges=6423 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=304 execs/s=10 corpus=10 edges=6452 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=1162 execs/s=38.6 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:32:51 up 1 day,  3:11,  0 user,  load average: 3.81, 5.65, 4.51
+free on the host disk:  39G
+== rewind, release, 4 machine(s): 38.6 inputs/s, 4.3 times the baseline
+== rewind, copy-back, 4 machine(s)
+ 02:32:51 up 1 day,  3:11,  0 user,  load average: 3.81, 5.65, 4.51
+free on the host disk:  39G
+1: total: time=30.3s execs=516 execs/s=17 corpus=10 edges=7025 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.3s execs=812 execs/s=27 corpus=10 edges=7677 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.2s execs=937 execs/s=31 corpus=10 edges=7904 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=626 execs/s=21 corpus=10 edges=7391 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2891 execs/s=95.7 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:33:53 up 1 day,  3:12,  0 user,  load average: 4.02, 5.37, 4.48
+free on the host disk:  39G
+== rewind, copy-back, 4 machine(s): 95.7 inputs/s, 10.8 times the baseline
+== all rounds: lowest, median, highest
+rewind, release, 1 machine(s), inputs/s: 18.4 18.4 18.4
+baseline beside it, inputs/s: 8.9 8.9 8.9
+ratio: 2.1 2.1 2.1
+rewind, copy-back, 1 machine(s), inputs/s: 44.5 44.5 44.5
+baseline beside it, inputs/s: 8.9 8.9 8.9
+ratio: 5.0 5.0 5.0
+rewind, release, 4 machine(s), inputs/s: 38.6 38.6 38.6
+baseline beside it, inputs/s: 8.9 8.9 8.9
+ratio: 4.3 4.3 4.3
+rewind, copy-back, 4 machine(s), inputs/s: 95.7 95.7 95.7
+baseline beside it, inputs/s: 8.9 8.9 8.9
+ratio: 10.8 10.8 10.8
+ 02:33:53 up 1 day,  3:12,  0 user,  load average: 4.02, 5.37, 4.48
+stolen: 0.0%; clean: yes
+clean: yes
+@ loop clean=yes target=valkey seconds=30 mode=release machines=1 rate=18.4 baseline=8.9
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=1 rate=44.5 baseline=8.9
+@ loop clean=yes target=valkey seconds=30 mode=release machines=4 rate=38.6 baseline=8.9
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=4 rate=95.7 baseline=8.9
+@ phases clean=yes target=valkey mode=release input=16 input_mean=20 run=25417 run_mean=49379 pause=52 pause_mean=53 release=2264 release_mean=3502 devices=589 devices_mean=612 cpu=33 cpu_mean=38 resume=109 resume_mean=124 order=442 order_mean=469 pages=555 pages_mean=912 kept=0 kept_mean=0
+@ phases clean=yes target=valkey mode=copy-back input=0 input_mean=0 run=3552 run_mean=19140 pause=41 pause_mean=42 release=1387 release_mean=2225 devices=444 devices_mean=468 cpu=33 cpu_mean=36 resume=96 resume_mean=105 order=336 order_mean=360 pages=324 pages_mean=578 kept=1500 kept_mean=1460
+== round 3
+ 02:33:56 up 1 day,  3:12,  0 user,  load average: 3.69, 5.28, 4.46
+busy before: 1% of one processor
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:33:57 up 1 day,  3:12,  0 user,  load average: 3.69, 5.28, 4.46
+free on the host disk:  39G
+baseline: 8 machines wait, 2 at a time
+time=2.4s execs=14 execs/s=2 corpus=10 edges=4551 crashes=0 hangs=0 | median us: disk=2923 start=78491 run=141501 stop=128850 remove=4268
+time=4.2s execs=34 execs/s=11 corpus=10 edges=4657 crashes=0 hangs=0 | median us: disk=3406 start=64357 run=134245 stop=131704 remove=4063
+time=5.2s execs=56 execs/s=22 corpus=10 edges=4729 crashes=0 hangs=0 | median us: disk=3395 start=61411 run=170054 stop=145982 remove=3858
+time=7.0s execs=62 execs/s=3 corpus=10 edges=4834 crashes=0 hangs=0 | median us: disk=3295 start=75262 run=122848 stop=146403 remove=3971
+time=8.7s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: disk=3721 start=82556 run=163071 stop=152030 remove=3747
+time=10.1s execs=72 execs/s=3 corpus=10 edges=4972 crashes=0 hangs=0 | median us: disk=3922 start=80359 run=119692 stop=112235 remove=4649
+time=12.1s execs=80 execs/s=4 corpus=10 edges=4999 crashes=0 hangs=0 | median us: disk=3574 start=45269 run=176741 stop=119553 remove=3342
+time=13.8s execs=91 execs/s=7 corpus=10 edges=5072 crashes=0 hangs=0 | median us: disk=4094 start=50588 run=159521 stop=122632 remove=4024
+time=14.8s execs=114 execs/s=23 corpus=10 edges=5201 crashes=0 hangs=0 | median us: disk=3764 start=55538 run=181915 stop=136437 remove=4126
+time=16.5s execs=115 execs/s=1 corpus=10 edges=5220 crashes=0 hangs=0 | median us: disk=3365 start=69550 run=148160 stop=122222 remove=3750
+time=17.5s execs=139 execs/s=23 corpus=10 edges=5398 crashes=0 hangs=0 | median us: disk=3655 start=56961 run=145449 stop=157830 remove=4130
+time=18.6s execs=153 execs/s=13 corpus=10 edges=5509 crashes=0 hangs=0 | median us: disk=3357 start=78818 run=152162 stop=138882 remove=3593
+time=20.2s execs=165 execs/s=7 corpus=10 edges=5574 crashes=0 hangs=0 | median us: disk=3963 start=68026 run=160687 stop=137254 remove=3465
+time=21.3s execs=179 execs/s=14 corpus=10 edges=5672 crashes=0 hangs=0 | median us: disk=3243 start=61539 run=221679 stop=132553 remove=4007
+time=22.5s execs=185 execs/s=5 corpus=10 edges=5758 crashes=0 hangs=0 | median us: disk=4076 start=57801 run=215796 stop=131228 remove=4327
+time=23.7s execs=200 execs/s=13 corpus=10 edges=5779 crashes=0 hangs=0 | median us: disk=3481 start=49605 run=204893 stop=141463 remove=3400
+time=24.7s execs=211 execs/s=11 corpus=10 edges=5804 crashes=0 hangs=0 | median us: disk=3760 start=64135 run=211909 stop=131589 remove=3702
+time=25.8s execs=222 execs/s=10 corpus=10 edges=5823 crashes=0 hangs=0 | median us: disk=3421 start=63807 run=203954 stop=133229 remove=4503
+time=26.8s execs=233 execs/s=10 corpus=10 edges=5860 crashes=0 hangs=0 | median us: disk=4065 start=67054 run=199979 stop=128402 remove=3812
+time=27.9s execs=243 execs/s=10 corpus=10 edges=5872 crashes=0 hangs=0 | median us: disk=3556 start=65861 run=198060 stop=123306 remove=3633
+time=29.0s execs=248 execs/s=4 corpus=10 edges=5887 crashes=0 hangs=0 | median us: disk=3504 start=59562 run=202422 stop=123769 remove=3867
+time=30.1s execs=264 execs/s=14 corpus=10 edges=5946 crashes=0 hangs=0 | median us: disk=3689 start=56080 run=168869 stop=137785 remove=3392
+total: time=30.1s execs=264 execs/s=9 corpus=10 edges=5946 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      3762      3533      8361     10896
+    start     65492     63068    122279    127880
+      run    227544    162356   1636417   1715063
+     stop    135635    132553    207392    210554
+   remove      4151      3765      8300      9141
+baseline: 265 inputs in 30.1 s, those done before their turn too: 8.8 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:34:31 up 1 day,  3:12,  0 user,  load average: 7.75, 6.09, 4.76
+free on the host disk:  38G
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:34:32 up 1 day,  3:12,  0 user,  load average: 7.75, 6.09, 4.76
+free on the host disk:  38G
+baseline: 28 machines wait, 8 at a time
+time=7.6s execs=14 execs/s=1 corpus=10 edges=4550 crashes=0 hangs=0 | median us: disk=3845 start=351123 run=681850 stop=686311 remove=5989
+time=12.4s execs=62 execs/s=10 corpus=10 edges=4833 crashes=0 hangs=0 | median us: disk=3721 start=391894 run=757839 stop=192932 remove=4485
+time=13.8s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: disk=4971 start=369761 run=971340 stop=220902 remove=4621
+time=16.7s execs=80 execs/s=4 corpus=10 edges=4999 crashes=0 hangs=0 | median us: disk=4789 start=135745 run=879970 stop=534474 remove=4680
+time=20.1s execs=91 execs/s=3 corpus=10 edges=5072 crashes=0 hangs=0 | median us: disk=4505 start=217292 run=726009 stop=568870 remove=4908
+time=23.6s execs=115 execs/s=7 corpus=10 edges=5220 crashes=0 hangs=0 | median us: disk=3956 start=376274 run=842669 stop=453997 remove=4341
+time=25.7s execs=165 execs/s=25 corpus=10 edges=5573 crashes=0 hangs=0 | median us: disk=3957 start=292053 run=725150 stop=666278 remove=5979
+time=28.0s execs=185 execs/s=9 corpus=10 edges=5757 crashes=0 hangs=0 | median us: disk=3843 start=273146 run=812511 stop=689104 remove=5287
+time=29.1s execs=211 execs/s=24 corpus=10 edges=5803 crashes=0 hangs=0 | median us: disk=4228 start=350515 run=798542 stop=777549 remove=5593
+total: time=30.0s execs=222 execs/s=7 corpus=10 edges=5822 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      4401      4179     11696     12020
+    start    309891    307812    586786    789530
+      run   1081469    730881   6983579   7372376
+     stop    585960    585074   1181056   1265004
+   remove      5874      5252     14547     24920
+baseline: 224 inputs in 30.0 s, those done before their turn too: 7.5 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:35:08 up 1 day,  3:13,  0 user,  load average: 15.91, 8.27, 5.54
+free on the host disk:  38G
+== baseline, best: 8.8 inputs/s
+== rewind, release, 1 machine(s)
+ 02:35:08 up 1 day,  3:13,  0 user,  load average: 15.91, 8.27, 5.54
+free on the host disk:  38G
+1: total: time=30.0s execs=558 execs/s=19 corpus=10 edges=7241 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=1 execs=558 execs/s=18.6 crashes=0 hangs=0 exact=0/0
+time=1.3s execs=21 execs/s=11 corpus=10 edges=4620 crashes=0 hangs=0 | median us: input=16 run=23187 pause=52 release=1995 devices=582 cpu=35 resume=110 order=467 pages=499 kept=0
+time=2.3s execs=44 execs/s=23 corpus=10 edges=4718 crashes=0 hangs=0 | median us: input=12 run=17677 pause=51 release=2106 devices=557 cpu=37 resume=129 order=417 pages=417 kept=0
+time=3.5s execs=62 execs/s=15 corpus=10 edges=4834 crashes=0 hangs=0 | median us: input=15 run=17249 pause=52 release=2605 devices=599 cpu=54 resume=169 order=496 pages=392 kept=0
+time=4.9s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: input=20 run=23924 pause=60 release=1537 devices=598 cpu=33 resume=118 order=509 pages=454 kept=0
+time=6.6s execs=72 execs/s=2 corpus=10 edges=4972 crashes=0 hangs=0 | median us: input=36 run=763592 pause=63 release=23982 devices=700 cpu=41 resume=142 order=719 pages=9897 kept=0
+time=8.1s execs=80 execs/s=5 corpus=10 edges=4999 crashes=0 hangs=0 | median us: input=25 run=24336 pause=54 release=1694 devices=558 cpu=33 resume=140 order=456 pages=511 kept=0
+time=9.1s execs=91 execs/s=10 corpus=10 edges=5072 crashes=0 hangs=0 | median us: input=13 run=26277 pause=49 release=1923 devices=547 cpu=33 resume=123 order=407 pages=463 kept=0
+time=10.4s execs=115 execs/s=18 corpus=10 edges=5220 crashes=0 hangs=0 | median us: input=12 run=18138 pause=40 release=1354 devices=488 cpu=29 resume=102 order=388 pages=413 kept=0
+time=11.5s execs=152 execs/s=36 corpus=10 edges=5493 crashes=0 hangs=0 | median us: input=12 run=22652 pause=52 release=1866 devices=542 cpu=35 resume=121 order=426 pages=497 kept=0
+time=12.5s execs=171 execs/s=19 corpus=10 edges=5590 crashes=0 hangs=0 | median us: input=13 run=32081 pause=58 release=2545 devices=636 cpu=36 resume=130 order=445 pages=688 kept=0
+time=13.5s execs=191 execs/s=19 corpus=10 edges=5766 crashes=0 hangs=0 | median us: input=15 run=31353 pause=64 release=3422 devices=649 cpu=44 resume=164 order=528 pages=648 kept=0
+time=14.5s execs=225 execs/s=33 corpus=10 edges=5835 crashes=0 hangs=0 | median us: input=24 run=24392 pause=52 release=2195 devices=569 cpu=36 resume=122 order=499 pages=538 kept=0
+time=15.6s execs=248 execs/s=23 corpus=10 edges=5886 crashes=0 hangs=0 | median us: input=13 run=24565 pause=55 release=2146 devices=638 cpu=35 resume=133 order=462 pages=546 kept=0
+time=16.6s execs=278 execs/s=29 corpus=10 edges=6072 crashes=0 hangs=0 | median us: input=10 run=27259 pause=60 release=2032 devices=636 cpu=35 resume=124 order=397 pages=550 kept=0
+time=17.6s execs=305 execs/s=26 corpus=10 edges=6313 crashes=0 hangs=0 | median us: input=15 run=31374 pause=61 release=2738 devices=621 cpu=41 resume=135 order=498 pages=652 kept=0
+time=18.6s execs=325 execs/s=19 corpus=10 edges=6404 crashes=0 hangs=0 | median us: input=19 run=34189 pause=61 release=3373 devices=635 cpu=45 resume=159 order=519 pages=723 kept=0
+time=19.7s execs=354 execs/s=29 corpus=10 edges=6423 crashes=0 hangs=0 | median us: input=16 run=29041 pause=54 release=2305 devices=614 cpu=37 resume=119 order=419 pages=605 kept=0
+time=20.7s execs=374 execs/s=19 corpus=10 edges=6448 crashes=0 hangs=0 | median us: input=23 run=33502 pause=62 release=2359 devices=636 cpu=34 resume=122 order=469 pages=709 kept=0
+time=21.7s execs=395 execs/s=21 corpus=10 edges=6559 crashes=0 hangs=0 | median us: input=21 run=33821 pause=49 release=2630 devices=639 cpu=37 resume=127 order=552 pages=713 kept=0
+time=22.9s execs=420 execs/s=22 corpus=10 edges=6670 crashes=0 hangs=0 | median us: input=18 run=23195 pause=50 release=2124 devices=616 cpu=36 resume=112 order=415 pages=489 kept=0
+time=23.9s execs=436 execs/s=15 corpus=10 edges=6840 crashes=0 hangs=0 | median us: input=15 run=28428 pause=55 release=2472 devices=670 cpu=37 resume=130 order=427 pages=526 kept=0
+time=25.0s execs=459 execs/s=22 corpus=10 edges=6965 crashes=0 hangs=0 | median us: input=14 run=23650 pause=52 release=1753 devices=544 cpu=31 resume=113 order=367 pages=490 kept=0
+time=26.0s execs=480 execs/s=21 corpus=10 edges=6981 crashes=0 hangs=0 | median us: input=18 run=23699 pause=48 release=1730 devices=581 cpu=29 resume=108 order=519 pages=484 kept=0
+time=27.1s execs=490 execs/s=9 corpus=10 edges=6983 crashes=0 hangs=0 | median us: input=27 run=26268 pause=55 release=1884 devices=529 cpu=32 resume=121 order=528 pages=487 kept=0
+time=28.3s execs=516 execs/s=22 corpus=10 edges=7025 crashes=0 hangs=0 | median us: input=18 run=23591 pause=52 release=2578 devices=576 cpu=32 resume=122 order=471 pages=501 kept=0
+time=29.3s execs=542 execs/s=25 corpus=10 edges=7207 crashes=0 hangs=0 | median us: input=17 run=34307 pause=55 release=2514 devices=610 cpu=32 resume=105 order=475 pages=725 kept=0
+total: time=30.0s execs=558 execs/s=19 corpus=10 edges=7241 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        18        15        47       105
+      run     48964     25314    765649    785542
+    pause        55        54        89       104
+  release      3428      2183     25287     55743
+  devices       602       596       894      1129
+      cpu        38        35        77        95
+   resume       132       123       249       262
+    order       473       455       845      1768
+    pages       897       537      9935     10287
+     kept         0         0         0         0
+oracle: 0/0 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:36:01 up 1 day,  3:14,  0 user,  load average: 7.43, 7.14, 5.29
+free on the host disk:  38G
+== rewind, release, 1 machine(s): 18.6 inputs/s, 2.1 times the baseline
+== rewind, copy-back, 1 machine(s)
+ 02:36:01 up 1 day,  3:14,  0 user,  load average: 7.43, 7.14, 5.29
+free on the host disk:  38G
+1: total: time=30.7s execs=1299 execs/s=42 corpus=10 edges=8303 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1299 execs/s=42.3 crashes=0 hangs=0 exact=1/1
+time=1.6s execs=34 execs/s=17 corpus=10 edges=4655 crashes=0 hangs=0 | median us: input=0 run=3777 pause=45 release=922 devices=571 cpu=39 resume=119 order=365 pages=263 kept=639
+time=3.0s execs=65 execs/s=22 corpus=10 edges=4839 crashes=0 hangs=0 | median us: input=0 run=663 pause=36 release=522 devices=386 cpu=32 resume=81 order=253 pages=184 kept=762
+time=4.5s execs=71 execs/s=4 corpus=10 edges=4969 crashes=0 hangs=0 | median us: input=0 run=7247 pause=47 release=1561 devices=763 cpu=41 resume=103 order=351 pages=361 kept=1500
+time=5.8s execs=76 execs/s=4 corpus=10 edges=4997 crashes=0 hangs=0 | median us: input=0 run=3446 pause=42 release=1704 devices=555 cpu=35 resume=82 order=323 pages=321 kept=1500
+time=7.3s execs=91 execs/s=10 corpus=10 edges=5070 crashes=0 hangs=0 | median us: input=0 run=1029 pause=38 release=1099 devices=390 cpu=33 resume=87 order=295 pages=240 kept=1500
+time=8.3s execs=145 execs/s=54 corpus=10 edges=5459 crashes=0 hangs=0 | median us: input=0 run=982 pause=36 release=1181 devices=426 cpu=38 resume=93 order=305 pages=212 kept=1500
+time=9.4s execs=185 execs/s=37 corpus=10 edges=5756 crashes=0 hangs=0 | median us: input=0 run=5757 pause=48 release=2011 devices=560 cpu=46 resume=129 order=409 pages=425 kept=1500
+time=10.4s execs=269 execs/s=84 corpus=10 edges=6005 crashes=0 hangs=0 | median us: input=0 run=3236 pause=44 release=1657 devices=507 cpu=38 resume=111 order=351 pages=317 kept=1500
+time=11.4s execs=342 execs/s=73 corpus=10 edges=6415 crashes=0 hangs=0 | median us: input=0 run=4074 pause=46 release=1617 devices=496 cpu=37 resume=110 order=383 pages=347 kept=1500
+time=12.4s execs=392 execs/s=49 corpus=10 edges=6536 crashes=0 hangs=0 | median us: input=0 run=4956 pause=48 release=1942 devices=529 cpu=39 resume=122 order=330 pages=409 kept=1500
+time=13.6s execs=432 execs/s=34 corpus=10 edges=6826 crashes=0 hangs=0 | median us: input=0 run=2836 pause=43 release=1411 devices=467 cpu=38 resume=108 order=300 pages=272 kept=1500
+time=14.7s execs=477 execs/s=40 corpus=10 edges=6974 crashes=0 hangs=0 | median us: input=0 run=3257 pause=38 release=1181 devices=400 cpu=32 resume=96 order=287 pages=256 kept=1500
+time=15.7s execs=504 execs/s=27 corpus=10 edges=7008 crashes=0 hangs=0 | median us: input=0 run=3380 pause=39 release=1406 devices=447 cpu=32 resume=101 order=297 pages=254 kept=1500
+time=16.7s execs=558 execs/s=54 corpus=10 edges=7239 crashes=0 hangs=0 | median us: input=0 run=7449 pause=45 release=1596 devices=474 cpu=34 resume=99 order=401 pages=429 kept=1500
+time=17.7s execs=605 execs/s=47 corpus=10 edges=7293 crashes=0 hangs=0 | median us: input=0 run=9333 pause=45 release=2133 devices=528 cpu=37 resume=107 order=404 pages=487 kept=1500
+time=18.8s execs=649 execs/s=41 corpus=10 edges=7369 crashes=0 hangs=0 | median us: input=0 run=10537 pause=48 release=2418 devices=592 cpu=40 resume=112 order=385 pages=576 kept=1500
+time=20.3s execs=685 execs/s=24 corpus=10 edges=7417 crashes=0 hangs=0 | median us: input=0 run=4014 pause=44 release=1655 devices=523 cpu=38 resume=109 order=363 pages=397 kept=1500
+time=21.3s execs=778 execs/s=92 corpus=10 edges=7499 crashes=0 hangs=0 | median us: input=0 run=3996 pause=43 release=1791 devices=507 cpu=40 resume=125 order=320 pages=361 kept=1500
+time=22.3s execs=822 execs/s=44 corpus=10 edges=7579 crashes=0 hangs=0 | median us: input=0 run=3988 pause=42 release=1446 devices=455 cpu=32 resume=104 order=391 pages=366 kept=1500
+time=23.3s execs=872 execs/s=50 corpus=10 edges=7648 crashes=0 hangs=0 | median us: input=0 run=3663 pause=54 release=2429 devices=625 cpu=63 resume=190 order=475 pages=332 kept=1500
+time=24.5s execs=967 execs/s=79 corpus=10 edges=7803 crashes=0 hangs=0 | median us: input=0 run=4462 pause=54 release=2418 devices=648 cpu=64 resume=188 order=364 pages=337 kept=1500
+time=25.6s execs=1036 execs/s=61 corpus=10 edges=7887 crashes=0 hangs=0 | median us: input=0 run=4808 pause=53 release=2437 devices=651 cpu=62 resume=176 order=357 pages=375 kept=1500
+time=26.7s execs=1130 execs/s=86 corpus=10 edges=7976 crashes=0 hangs=0 | median us: input=0 run=3065 pause=47 release=2122 devices=609 cpu=60 resume=173 order=353 pages=336 kept=1500
+time=27.7s execs=1169 execs/s=39 corpus=10 edges=8175 crashes=0 hangs=0 | median us: input=0 run=2971 pause=40 release=1582 devices=481 cpu=40 resume=119 order=338 pages=344 kept=1500
+time=28.7s execs=1215 execs/s=46 corpus=10 edges=8237 crashes=0 hangs=0 | median us: input=0 run=1361 pause=38 release=1292 devices=442 cpu=38 resume=112 order=294 pages=220 kept=1500
+time=29.8s execs=1267 execs/s=46 corpus=10 edges=8251 crashes=0 hangs=0 | median us: input=0 run=1417 pause=34 release=1269 devices=447 cpu=41 resume=113 order=293 pages=179 kept=1500
+total: time=30.7s execs=1299 execs/s=42 corpus=10 edges=8303 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input         0         0         1        97
+      run     19775      3550    483048    768772
+    pause        45        44        81       111
+  release      2591      1710     25578     43771
+  devices       541       511       927      5824
+      cpu        45        40        98       140
+   resume       129       116       250       305
+    order       373       349       732      1014
+    pages       590       327      7058     10080
+     kept      1458      1500      1500      1500
+oracle: 1/1 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:36:54 up 1 day,  3:15,  0 user,  load average: 3.57, 6.10, 5.04
+free on the host disk:  38G
+== rewind, copy-back, 1 machine(s): 42.3 inputs/s, 4.8 times the baseline
+== rewind, release, 4 machine(s)
+ 02:36:54 up 1 day,  3:15,  0 user,  load average: 3.57, 6.10, 5.04
+free on the host disk:  38G
+1: total: time=30.0s execs=249 execs/s=8 corpus=10 edges=5887 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=308 execs/s=10 corpus=10 edges=6739 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=315 execs/s=10 corpus=10 edges=6420 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=305 execs/s=10 corpus=10 edges=6457 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=1177 execs/s=39.2 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:37:56 up 1 day,  3:16,  0 user,  load average: 4.49, 5.96, 5.06
+free on the host disk:  38G
+== rewind, release, 4 machine(s): 39.2 inputs/s, 4.5 times the baseline
+== rewind, copy-back, 4 machine(s)
+ 02:37:56 up 1 day,  3:16,  0 user,  load average: 4.49, 5.96, 5.06
+free on the host disk:  38G
+1: total: time=30.4s execs=516 execs/s=17 corpus=10 edges=7026 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=798 execs/s=27 corpus=10 edges=7664 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.2s execs=937 execs/s=31 corpus=10 edges=7906 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=627 execs/s=21 corpus=10 edges=7390 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2878 execs/s=95.5 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:38:58 up 1 day,  3:17,  0 user,  load average: 4.37, 5.62, 5.00
+free on the host disk:  38G
+== rewind, copy-back, 4 machine(s): 95.5 inputs/s, 10.9 times the baseline
+== all rounds: lowest, median, highest
+rewind, release, 1 machine(s), inputs/s: 18.6 18.6 18.6
+baseline beside it, inputs/s: 8.8 8.8 8.8
+ratio: 2.1 2.1 2.1
+rewind, copy-back, 1 machine(s), inputs/s: 42.3 42.3 42.3
+baseline beside it, inputs/s: 8.8 8.8 8.8
+ratio: 4.8 4.8 4.8
+rewind, release, 4 machine(s), inputs/s: 39.2 39.2 39.2
+baseline beside it, inputs/s: 8.8 8.8 8.8
+ratio: 4.5 4.5 4.5
+rewind, copy-back, 4 machine(s), inputs/s: 95.5 95.5 95.5
+baseline beside it, inputs/s: 8.8 8.8 8.8
+ratio: 10.9 10.9 10.9
+ 02:38:58 up 1 day,  3:17,  0 user,  load average: 4.37, 5.62, 5.00
+stolen: 0.0%; clean: yes
+clean: yes
+@ loop clean=yes target=valkey seconds=30 mode=release machines=1 rate=18.6 baseline=8.8
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=1 rate=42.3 baseline=8.8
+@ loop clean=yes target=valkey seconds=30 mode=release machines=4 rate=39.2 baseline=8.8
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=4 rate=95.5 baseline=8.8
+@ phases clean=yes target=valkey mode=release input=15 input_mean=18 run=25314 run_mean=48964 pause=54 pause_mean=55 release=2183 release_mean=3428 devices=596 devices_mean=602 cpu=35 cpu_mean=38 resume=123 resume_mean=132 order=455 order_mean=473 pages=537 pages_mean=897 kept=0 kept_mean=0
+@ phases clean=yes target=valkey mode=copy-back input=0 input_mean=0 run=3550 run_mean=19775 pause=44 pause_mean=45 release=1710 release_mean=2591 devices=511 devices_mean=541 cpu=40 cpu_mean=45 resume=116 resume_mean=129 order=349 order_mean=373 pages=327 pages_mean=590 kept=1500 kept_mean=1458
+== round 4
+ 02:39:01 up 1 day,  3:17,  0 user,  load average: 4.02, 5.53, 4.97
+busy before: 1% of one processor
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:39:02 up 1 day,  3:17,  0 user,  load average: 4.02, 5.53, 4.97
+free on the host disk:  38G
+baseline: 8 machines wait, 2 at a time
+time=2.8s execs=14 execs/s=2 corpus=10 edges=4551 crashes=0 hangs=0 | median us: disk=3121 start=76193 run=131778 stop=135839 remove=3781
+time=4.7s execs=34 execs/s=11 corpus=10 edges=4657 crashes=0 hangs=0 | median us: disk=2863 start=62121 run=152753 stop=126313 remove=3719
+time=5.7s execs=54 execs/s=19 corpus=10 edges=4729 crashes=0 hangs=0 | median us: disk=3107 start=69802 run=159488 stop=133709 remove=3462
+time=7.8s execs=62 execs/s=4 corpus=10 edges=4834 crashes=0 hangs=0 | median us: disk=2845 start=61963 run=182136 stop=136189 remove=4009
+time=9.3s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: disk=3379 start=68366 run=177413 stop=155853 remove=3646
+time=10.7s execs=72 execs/s=3 corpus=10 edges=4972 crashes=0 hangs=0 | median us: disk=3297 start=71174 run=134435 stop=122033 remove=3766
+time=12.8s execs=80 execs/s=4 corpus=10 edges=4999 crashes=0 hangs=0 | median us: disk=3287 start=58422 run=156827 stop=116244 remove=3737
+time=14.3s execs=91 execs/s=7 corpus=10 edges=5072 crashes=0 hangs=0 | median us: disk=3699 start=46715 run=133403 stop=118281 remove=3861
+time=15.4s execs=114 execs/s=22 corpus=10 edges=5201 crashes=0 hangs=0 | median us: disk=3001 start=59685 run=149780 stop=144259 remove=3387
+time=17.0s execs=115 execs/s=1 corpus=10 edges=5220 crashes=0 hangs=0 | median us: disk=3119 start=65010 run=155215 stop=113788 remove=3742
+time=18.1s execs=137 execs/s=21 corpus=10 edges=5299 crashes=0 hangs=0 | median us: disk=3058 start=46006 run=170263 stop=136216 remove=3650
+time=19.2s execs=148 execs/s=10 corpus=10 edges=5461 crashes=0 hangs=0 | median us: disk=3265 start=62897 run=167750 stop=134670 remove=3614
+time=20.3s execs=159 execs/s=10 corpus=10 edges=5545 crashes=0 hangs=0 | median us: disk=2845 start=63163 run=211015 stop=131967 remove=3687
+time=21.5s execs=165 execs/s=5 corpus=10 edges=5573 crashes=0 hangs=0 | median us: disk=3314 start=49869 run=188145 stop=116614 remove=3466
+time=22.5s execs=179 execs/s=14 corpus=10 edges=5671 crashes=0 hangs=0 | median us: disk=3534 start=55823 run=193921 stop=144755 remove=3612
+time=23.7s execs=185 execs/s=5 corpus=10 edges=5757 crashes=0 hangs=0 | median us: disk=4445 start=70707 run=194604 stop=138579 remove=3952
+time=24.7s execs=200 execs/s=14 corpus=10 edges=5778 crashes=0 hangs=0 | median us: disk=3268 start=68037 run=189922 stop=139268 remove=3615
+time=25.7s execs=211 execs/s=11 corpus=10 edges=5803 crashes=0 hangs=0 | median us: disk=3645 start=62461 run=178207 stop=138845 remove=3526
+time=26.8s execs=222 execs/s=10 corpus=10 edges=5822 crashes=0 hangs=0 | median us: disk=3730 start=60368 run=208660 stop=129688 remove=3949
+time=27.8s execs=233 execs/s=11 corpus=10 edges=5859 crashes=0 hangs=0 | median us: disk=3928 start=61617 run=191469 stop=145889 remove=3312
+time=28.9s execs=244 execs/s=10 corpus=10 edges=5871 crashes=0 hangs=0 | median us: disk=3191 start=66578 run=189139 stop=139252 remove=3414
+time=30.0s execs=253 execs/s=8 corpus=10 edges=5889 crashes=0 hangs=0 | median us: disk=3128 start=61163 run=179652 stop=130334 remove=4015
+total: time=30.1s execs=254 execs/s=8 corpus=10 edges=5891 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      3524      3191      9518     11607
+    start     62533     60814    110400    127095
+      run    237042    167309   1676681   1738321
+     stop    133254    131013    189345    204031
+   remove      4025      3601      9009     23159
+baseline: 254 inputs in 30.1 s, those done before their turn too: 8.4 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:39:36 up 1 day,  3:17,  0 user,  load average: 6.34, 6.00, 5.16
+free on the host disk:  38G
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:39:37 up 1 day,  3:17,  0 user,  load average: 6.34, 6.00, 5.16
+free on the host disk:  38G
+baseline: 28 machines wait, 8 at a time
+time=7.3s execs=14 execs/s=1 corpus=10 edges=4549 crashes=0 hangs=0 | median us: disk=3815 start=409000 run=617918 stop=597520 remove=4737
+time=12.7s execs=62 execs/s=9 corpus=10 edges=4832 crashes=0 hangs=0 | median us: disk=4074 start=329711 run=532883 stop=169102 remove=3869
+time=14.9s execs=80 execs/s=8 corpus=10 edges=4997 crashes=0 hangs=0 | median us: disk=4796 start=273483 run=973465 stop=267449 remove=3731
+time=19.2s execs=91 execs/s=3 corpus=10 edges=5070 crashes=0 hangs=0 | median us: disk=4279 start=127758 run=682975 stop=517006 remove=5474
+time=23.4s execs=115 execs/s=6 corpus=10 edges=5218 crashes=0 hangs=0 | median us: disk=4250 start=360626 run=805814 stop=373668 remove=4379
+time=25.3s execs=165 execs/s=27 corpus=10 edges=5571 crashes=0 hangs=0 | median us: disk=4056 start=235008 run=728623 stop=485738 remove=4831
+time=26.8s execs=185 execs/s=13 corpus=10 edges=5755 crashes=0 hangs=0 | median us: disk=3852 start=215644 run=686254 stop=465409 remove=4403
+time=27.8s execs=213 execs/s=26 corpus=10 edges=5809 crashes=0 hangs=0 | median us: disk=4127 start=339416 run=733716 stop=597660 remove=5293
+time=29.1s execs=225 execs/s=10 corpus=10 edges=5833 crashes=0 hangs=0 | median us: disk=4493 start=292873 run=764518 stop=743705 remove=4157
+total: time=30.0s execs=241 execs/s=8 corpus=10 edges=5863 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      4387      4074     10780     15349
+    start    303769    292873    660443    726494
+      run   1001355    705723   6950308   7593972
+     stop    498278    484087   1000244   1117465
+   remove      5059      4533     10168     20764
+baseline: 241 inputs in 30.0 s, those done before their turn too: 8.0 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:40:13 up 1 day,  3:18,  0 user,  load average: 18.27, 9.03, 6.21
+free on the host disk:  38G
+== baseline, best: 8.4 inputs/s
+== rewind, release, 1 machine(s)
+ 02:40:13 up 1 day,  3:18,  0 user,  load average: 18.27, 9.03, 6.21
+free on the host disk:  38G
+1: total: time=30.0s execs=552 execs/s=18 corpus=10 edges=7239 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=1 execs=552 execs/s=18.4 crashes=0 hangs=0 exact=0/0
+time=1.3s execs=22 execs/s=12 corpus=10 edges=4621 crashes=0 hangs=0 | median us: input=18 run=23362 pause=47 release=1844 devices=516 cpu=34 resume=105 order=430 pages=515 kept=0
+time=2.3s execs=45 execs/s=23 corpus=10 edges=4724 crashes=0 hangs=0 | median us: input=11 run=19163 pause=50 release=1871 devices=535 cpu=35 resume=115 order=373 pages=438 kept=0
+time=3.4s execs=62 execs/s=15 corpus=10 edges=4834 crashes=0 hangs=0 | median us: input=11 run=15899 pause=50 release=1832 devices=508 cpu=31 resume=110 order=325 pages=375 kept=0
+time=4.9s execs=68 execs/s=4 corpus=10 edges=4858 crashes=0 hangs=0 | median us: input=14 run=24828 pause=57 release=2416 devices=599 cpu=36 resume=117 order=392 pages=480 kept=0
+time=6.5s execs=72 execs/s=2 corpus=10 edges=4972 crashes=0 hangs=0 | median us: input=14 run=760919 pause=64 release=23096 devices=631 cpu=41 resume=131 order=628 pages=9897 kept=0
+time=8.0s execs=80 execs/s=5 corpus=10 edges=4999 crashes=0 hangs=0 | median us: input=12 run=24709 pause=53 release=2359 devices=615 cpu=40 resume=125 order=561 pages=533 kept=0
+time=9.1s execs=91 execs/s=10 corpus=10 edges=5072 crashes=0 hangs=0 | median us: input=21 run=21647 pause=53 release=2169 devices=571 cpu=36 resume=137 order=502 pages=482 kept=0
+time=10.5s execs=115 execs/s=17 corpus=10 edges=5220 crashes=0 hangs=0 | median us: input=16 run=20327 pause=53 release=1930 devices=534 cpu=31 resume=94 order=412 pages=426 kept=0
+time=11.5s execs=151 execs/s=35 corpus=10 edges=5485 crashes=0 hangs=0 | median us: input=17 run=22850 pause=52 release=2004 devices=578 cpu=32 resume=109 order=404 pages=518 kept=0
+time=12.5s execs=170 execs/s=19 corpus=10 edges=5575 crashes=0 hangs=0 | median us: input=22 run=32213 pause=58 release=3192 devices=667 cpu=39 resume=145 order=456 pages=697 kept=0
+time=13.5s execs=189 execs/s=19 corpus=10 edges=5760 crashes=0 hangs=0 | median us: input=19 run=31106 pause=54 release=3128 devices=654 cpu=33 resume=108 order=467 pages=662 kept=0
+time=14.5s execs=221 execs/s=32 corpus=10 edges=5815 crashes=0 hangs=0 | median us: input=19 run=25490 pause=52 release=2138 devices=590 cpu=32 resume=113 order=474 pages=556 kept=0
+time=15.7s execs=248 execs/s=22 corpus=10 edges=5887 crashes=0 hangs=0 | median us: input=19 run=26342 pause=53 release=2854 devices=612 cpu=35 resume=123 order=459 pages=576 kept=0
+time=16.7s execs=276 execs/s=28 corpus=10 edges=6069 crashes=0 hangs=0 | median us: input=16 run=27401 pause=60 release=2733 devices=637 cpu=39 resume=143 order=493 pages=561 kept=0
+time=17.8s execs=303 execs/s=27 corpus=10 edges=6312 crashes=0 hangs=0 | median us: input=19 run=31066 pause=57 release=2427 devices=578 cpu=34 resume=122 order=454 pages=620 kept=0
+time=18.8s execs=323 execs/s=20 corpus=10 edges=6406 crashes=0 hangs=0 | median us: input=22 run=33447 pause=65 release=3521 devices=692 cpu=44 resume=155 order=476 pages=729 kept=0
+time=19.8s execs=352 execs/s=29 corpus=10 edges=6424 crashes=0 hangs=0 | median us: input=16 run=28916 pause=60 release=2471 devices=616 cpu=34 resume=117 order=428 pages=617 kept=0
+time=20.8s execs=373 execs/s=20 corpus=10 edges=6450 crashes=0 hangs=0 | median us: input=22 run=32005 pause=55 release=2583 devices=602 cpu=31 resume=117 order=442 pages=709 kept=0
+time=21.9s execs=394 execs/s=20 corpus=10 edges=6558 crashes=0 hangs=0 | median us: input=17 run=35429 pause=59 release=3093 devices=627 cpu=37 resume=135 order=460 pages=727 kept=0
+time=23.1s execs=420 execs/s=22 corpus=10 edges=6671 crashes=0 hangs=0 | median us: input=20 run=23666 pause=53 release=2363 devices=564 cpu=35 resume=125 order=499 pages=510 kept=0
+time=24.1s execs=436 execs/s=15 corpus=10 edges=6841 crashes=0 hangs=0 | median us: input=24 run=28025 pause=51 release=1943 devices=541 cpu=31 resume=102 order=453 pages=543 kept=0
+time=25.2s execs=459 execs/s=22 corpus=10 edges=6966 crashes=0 hangs=0 | median us: input=16 run=23047 pause=51 release=2221 devices=605 cpu=34 resume=123 order=393 pages=503 kept=0
+time=26.2s execs=480 execs/s=21 corpus=10 edges=6982 crashes=0 hangs=0 | median us: input=19 run=23454 pause=48 release=2385 devices=636 cpu=33 resume=109 order=393 pages=495 kept=0
+time=27.3s execs=490 execs/s=9 corpus=10 edges=6984 crashes=0 hangs=0 | median us: input=22 run=22865 pause=60 release=3438 devices=707 cpu=52 resume=147 order=551 pages=499 kept=0
+time=28.6s execs=516 execs/s=21 corpus=10 edges=7026 crashes=0 hangs=0 | median us: input=21 run=24463 pause=52 release=3135 devices=583 cpu=35 resume=109 order=475 pages=517 kept=0
+time=29.6s execs=542 execs/s=25 corpus=10 edges=7208 crashes=0 hangs=0 | median us: input=14 run=35377 pause=52 release=2954 devices=577 cpu=35 resume=110 order=412 pages=731 kept=0
+total: time=30.0s execs=552 execs/s=18 corpus=10 edges=7239 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        19        17        48       158
+      run     49301     25478    762043    794678
+    pause        56        54        93       107
+  release      3728      2407     29625     50842
+  devices       599       585       872       984
+      cpu        38        35        79        81
+   resume       131       119       267       357
+    order       458       442       759       923
+    pages       912       556      9917     10280
+     kept         0         0         0         0
+oracle: 0/0 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:41:06 up 1 day,  3:19,  0 user,  load average: 8.57, 7.82, 5.94
+free on the host disk:  38G
+== rewind, release, 1 machine(s): 18.4 inputs/s, 2.2 times the baseline
+== rewind, copy-back, 1 machine(s)
+ 02:41:06 up 1 day,  3:19,  0 user,  load average: 8.57, 7.82, 5.94
+free on the host disk:  38G
+1: total: time=30.1s execs=1410 execs/s=47 corpus=10 edges=8335 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1410 execs/s=46.8 crashes=0 hangs=0 exact=1/1
+time=1.6s execs=34 execs/s=17 corpus=10 edges=4654 crashes=0 hangs=0 | median us: input=0 run=4301 pause=47 release=738 devices=604 cpu=37 resume=96 order=359 pages=269 kept=648
+time=3.0s execs=65 execs/s=23 corpus=10 edges=4838 crashes=0 hangs=0 | median us: input=0 run=633 pause=38 release=619 devices=414 cpu=37 resume=85 order=316 pages=184 kept=785
+time=4.5s execs=71 execs/s=4 corpus=10 edges=4968 crashes=0 hangs=0 | median us: input=0 run=6762 pause=52 release=1745 devices=716 cpu=40 resume=105 order=419 pages=363 kept=1500
+time=5.7s execs=76 execs/s=4 corpus=10 edges=4996 crashes=0 hangs=0 | median us: input=1 run=3622 pause=53 release=2239 devices=738 cpu=61 resume=157 order=571 pages=319 kept=1500
+time=7.1s execs=91 execs/s=10 corpus=10 edges=5069 crashes=0 hangs=0 | median us: input=0 run=1532 pause=47 release=1771 devices=575 cpu=57 resume=145 order=346 pages=245 kept=1500
+time=8.1s execs=152 execs/s=60 corpus=10 edges=5490 crashes=0 hangs=0 | median us: input=0 run=1113 pause=37 release=1123 devices=420 cpu=35 resume=87 order=355 pages=259 kept=1500
+time=9.1s execs=196 execs/s=44 corpus=10 edges=5770 crashes=0 hangs=0 | median us: input=0 run=3990 pause=40 release=1378 devices=451 cpu=32 resume=98 order=347 pages=373 kept=1500
+time=10.2s execs=287 execs/s=91 corpus=10 edges=6112 crashes=0 hangs=0 | median us: input=0 run=3242 pause=41 release=1270 devices=451 cpu=33 resume=100 order=306 pages=323 kept=1500
+time=11.2s execs=361 execs/s=74 corpus=10 edges=6423 crashes=0 hangs=0 | median us: input=0 run=3671 pause=44 release=1836 devices=526 cpu=41 resume=127 order=340 pages=351 kept=1500
+time=12.5s execs=420 execs/s=44 corpus=10 edges=6670 crashes=0 hangs=0 | median us: input=0 run=3176 pause=31 release=998 devices=389 cpu=30 resume=86 order=288 pages=330 kept=1500
+time=13.6s execs=459 execs/s=34 corpus=10 edges=6965 crashes=0 hangs=0 | median us: input=0 run=2987 pause=37 release=1210 devices=437 cpu=34 resume=97 order=310 pages=280 kept=1500
+time=15.0s execs=490 execs/s=22 corpus=10 edges=6983 crashes=0 hangs=0 | median us: input=0 run=3338 pause=41 release=1538 devices=481 cpu=42 resume=113 order=316 pages=251 kept=1500
+time=16.1s execs=550 execs/s=59 corpus=10 edges=7238 crashes=0 hangs=0 | median us: input=0 run=5546 pause=46 release=2018 devices=562 cpu=59 resume=153 order=378 pages=375 kept=1500
+time=17.1s execs=602 execs/s=50 corpus=10 edges=7295 crashes=0 hangs=0 | median us: input=0 run=9139 pause=45 release=1860 devices=469 cpu=34 resume=95 order=324 pages=458 kept=1500
+time=18.1s execs=649 execs/s=44 corpus=10 edges=7371 crashes=0 hangs=0 | median us: input=0 run=9763 pause=46 release=2152 devices=504 cpu=39 resume=102 order=337 pages=577 kept=1500
+time=19.5s execs=685 execs/s=26 corpus=10 edges=7419 crashes=0 hangs=0 | median us: input=0 run=3646 pause=40 release=1339 devices=446 cpu=31 resume=88 order=361 pages=401 kept=1500
+time=20.7s execs=781 execs/s=78 corpus=10 edges=7523 crashes=0 hangs=0 | median us: input=0 run=3688 pause=39 release=1141 devices=405 cpu=30 resume=86 order=326 pages=374 kept=1500
+time=21.9s execs=830 execs/s=42 corpus=10 edges=7595 crashes=0 hangs=0 | median us: input=0 run=3305 pause=42 release=1375 devices=425 cpu=33 resume=89 order=286 pages=343 kept=1500
+time=23.3s execs=967 execs/s=102 corpus=10 edges=7805 crashes=0 hangs=0 | median us: input=0 run=3760 pause=40 release=1220 devices=397 cpu=30 resume=92 order=298 pages=346 kept=1500
+time=24.3s execs=1038 execs/s=71 corpus=10 edges=7889 crashes=0 hangs=0 | median us: input=0 run=4914 pause=40 release=1179 devices=422 cpu=28 resume=87 order=358 pages=373 kept=1500
+time=25.5s execs=1137 execs/s=77 corpus=10 edges=7977 crashes=0 hangs=0 | median us: input=0 run=3129 pause=39 release=1142 devices=390 cpu=28 resume=91 order=309 pages=348 kept=1500
+time=26.5s execs=1184 execs/s=47 corpus=10 edges=8188 crashes=0 hangs=0 | median us: input=0 run=1901 pause=38 release=1285 devices=432 cpu=39 resume=93 order=324 pages=282 kept=1500
+time=27.8s execs=1249 execs/s=51 corpus=10 edges=8248 crashes=0 hangs=0 | median us: input=0 run=1495 pause=37 release=936 devices=399 cpu=30 resume=88 order=309 pages=203 kept=1500
+time=29.0s execs=1299 execs/s=43 corpus=10 edges=8304 crashes=0 hangs=0 | median us: input=0 run=1457 pause=37 release=879 devices=369 cpu=28 resume=85 order=266 pages=208 kept=1500
+time=30.1s execs=1410 execs/s=103 corpus=10 edges=8335 crashes=0 hangs=0 | median us: input=0 run=557 pause=34 release=779 devices=353 cpu=32 resume=81 order=274 pages=174 kept=1500
+total: time=30.1s execs=1410 execs/s=47 corpus=10 edges=8335 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input         0         0         1       107
+      run     18139      3130    425159    754533
+    pause        41        40        75        88
+  release      2109      1198     24033     50973
+  devices       462       420       845      4273
+      cpu        37        32        85       119
+   resume       106        91       215       705
+    order       346       316       658      1272
+    pages       570       322      6952     10077
+     kept      1462      1500      1500      1500
+oracle: 1/1 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:41:59 up 1 day,  3:20,  0 user,  load average: 3.95, 6.66, 5.65
+free on the host disk:  38G
+== rewind, copy-back, 1 machine(s): 46.8 inputs/s, 5.6 times the baseline
+== rewind, release, 4 machine(s)
+ 02:41:59 up 1 day,  3:20,  0 user,  load average: 3.95, 6.66, 5.65
+free on the host disk:  38G
+1: total: time=30.0s execs=253 execs/s=8 corpus=10 edges=5886 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=312 execs/s=10 corpus=10 edges=6762 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=320 execs/s=11 corpus=10 edges=6421 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.1s execs=306 execs/s=10 corpus=10 edges=6454 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=1191 execs/s=39.7 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:43:01 up 1 day,  3:21,  0 user,  load average: 3.90, 6.15, 5.54
+free on the host disk:  38G
+== rewind, release, 4 machine(s): 39.7 inputs/s, 4.7 times the baseline
+== rewind, copy-back, 4 machine(s)
+ 02:43:01 up 1 day,  3:21,  0 user,  load average: 3.90, 6.15, 5.54
+free on the host disk:  38G
+1: total: time=30.5s execs=490 execs/s=16 corpus=10 edges=6982 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=706 execs/s=24 corpus=10 edges=7581 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.2s execs=927 execs/s=31 corpus=10 edges=7880 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.6s execs=593 execs/s=19 corpus=10 edges=7297 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2716 execs/s=89.7 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:44:03 up 1 day,  3:22,  0 user,  load average: 4.14, 5.78, 5.45
+free on the host disk:  38G
+== rewind, copy-back, 4 machine(s): 89.7 inputs/s, 10.7 times the baseline
+== all rounds: lowest, median, highest
+rewind, release, 1 machine(s), inputs/s: 18.4 18.4 18.4
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 2.2 2.2 2.2
+rewind, copy-back, 1 machine(s), inputs/s: 46.8 46.8 46.8
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 5.6 5.6 5.6
+rewind, release, 4 machine(s), inputs/s: 39.7 39.7 39.7
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 4.7 4.7 4.7
+rewind, copy-back, 4 machine(s), inputs/s: 89.7 89.7 89.7
+baseline beside it, inputs/s: 8.4 8.4 8.4
+ratio: 10.7 10.7 10.7
+ 02:44:03 up 1 day,  3:22,  0 user,  load average: 4.14, 5.78, 5.45
+stolen: 0.0%; clean: yes
+clean: yes
+@ loop clean=yes target=valkey seconds=30 mode=release machines=1 rate=18.4 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=1 rate=46.8 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=release machines=4 rate=39.7 baseline=8.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=4 rate=89.7 baseline=8.4
+@ phases clean=yes target=valkey mode=release input=17 input_mean=19 run=25478 run_mean=49301 pause=54 pause_mean=56 release=2407 release_mean=3728 devices=585 devices_mean=599 cpu=35 cpu_mean=38 resume=119 resume_mean=131 order=442 order_mean=458 pages=556 pages_mean=912 kept=0 kept_mean=0
+@ phases clean=yes target=valkey mode=copy-back input=0 input_mean=0 run=3130 run_mean=18139 pause=40 pause_mean=41 release=1198 release_mean=2109 devices=420 devices_mean=462 cpu=32 cpu_mean=37 resume=91 resume_mean=106 order=316 order_mean=346 pages=322 pages_mean=570 kept=1500 kept_mean=1462
+== round 5
+ 02:44:06 up 1 day,  3:22,  0 user,  load average: 3.81, 5.68, 5.42
+busy before: 2% of one processor
+host module: 0.1.21
+host module, as loaded: 6609A496443A81D6AF1D323
+== round 1
+== baseline, 2 at a time, 8 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:44:07 up 1 day,  3:22,  0 user,  load average: 3.81, 5.68, 5.42
+free on the host disk:  38G
+baseline: 8 machines wait, 2 at a time
+time=3.4s execs=14 execs/s=2 corpus=10 edges=4552 crashes=0 hangs=0 | median us: disk=3570 start=75810 run=205309 stop=127130 remove=4104
+time=5.6s execs=34 execs/s=9 corpus=10 edges=4658 crashes=0 hangs=0 | median us: disk=3833 start=62439 run=158726 stop=126066 remove=4204
+time=6.7s execs=52 execs/s=17 corpus=10 edges=4728 crashes=0 hangs=0 | median us: disk=3327 start=65587 run=208338 stop=148918 remove=5102
+time=9.2s execs=62 execs/s=4 corpus=10 edges=4835 crashes=0 hangs=0 | median us: disk=4624 start=77943 run=207539 stop=153184 remove=4312
+time=10.9s execs=68 execs/s=3 corpus=10 edges=4859 crashes=0 hangs=0 | median us: disk=4522 start=85998 run=169432 stop=165146 remove=4088
+time=12.5s execs=72 execs/s=3 corpus=10 edges=4973 crashes=0 hangs=0 | median us: disk=3566 start=93165 run=169954 stop=120091 remove=4620
+time=14.9s execs=80 execs/s=3 corpus=10 edges=5000 crashes=0 hangs=0 | median us: disk=3780 start=56387 run=167440 stop=120923 remove=4512
+time=16.5s execs=91 execs/s=7 corpus=10 edges=5073 crashes=0 hangs=0 | median us: disk=4091 start=47912 run=164931 stop=126520 remove=4179
+time=17.6s execs=110 execs/s=18 corpus=10 edges=5201 crashes=0 hangs=0 | median us: disk=3803 start=65701 run=210817 stop=155807 remove=5169
+time=19.8s execs=115 execs/s=2 corpus=10 edges=5220 crashes=0 hangs=0 | median us: disk=4094 start=76274 run=194549 stop=129197 remove=4162
+time=21.0s execs=135 execs/s=18 corpus=10 edges=5299 crashes=0 hangs=0 | median us: disk=3680 start=69590 run=182601 stop=160317 remove=4289
+time=22.0s execs=144 execs/s=9 corpus=10 edges=5457 crashes=0 hangs=0 | median us: disk=4128 start=79829 run=205220 stop=149899 remove=4553
+time=23.0s execs=152 execs/s=8 corpus=10 edges=5493 crashes=0 hangs=0 | median us: disk=3622 start=69744 run=248631 stop=158391 remove=3943
+time=24.1s execs=161 execs/s=8 corpus=10 edges=5546 crashes=0 hangs=0 | median us: disk=3598 start=67707 run=256764 stop=145546 remove=4027
+time=25.4s execs=165 execs/s=3 corpus=10 edges=5573 crashes=0 hangs=0 | median us: disk=3614 start=73927 run=231621 stop=134207 remove=5038
+time=26.5s execs=178 execs/s=13 corpus=10 edges=5671 crashes=0 hangs=0 | median us: disk=3554 start=47125 run=221680 stop=147762 remove=4402
+time=28.0s execs=185 execs/s=5 corpus=10 edges=5757 crashes=0 hangs=0 | median us: disk=4081 start=73425 run=219567 stop=132799 remove=3896
+time=29.1s execs=199 execs/s=14 corpus=10 edges=5775 crashes=0 hangs=0 | median us: disk=3449 start=65066 run=210923 stop=132941 remove=4187
+time=30.1s execs=208 execs/s=8 corpus=10 edges=5791 crashes=0 hangs=0 | median us: disk=4172 start=72368 run=227385 stop=137563 remove=4576
+total: time=30.1s execs=208 execs/s=7 corpus=10 edges=5791 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      3971      3760      7873      9218
+    start     68586     68981    127086    131292
+      run    289190    201511   1945109   2152619
+     stop    140299    136765    195273    205570
+   remove      4616      4304      8439     12171
+baseline: 208 inputs in 30.1 s, those done before their turn too: 6.9 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:44:42 up 1 day,  3:23,  0 user,  load average: 6.65, 6.23, 5.61
+free on the host disk:  38G
+== baseline, 8 at a time, 28 machines
+worker, VMM and control node: v0.1.21's own, by their sha256
+ 02:44:42 up 1 day,  3:23,  0 user,  load average: 6.65, 6.23, 5.61
+free on the host disk:  38G
+baseline: 28 machines wait, 8 at a time
+time=9.4s execs=14 execs/s=1 corpus=10 edges=4550 crashes=0 hangs=0 | median us: disk=4002 start=431401 run=644703 stop=1897944 remove=5177
+time=12.8s execs=62 execs/s=14 corpus=10 edges=4833 crashes=0 hangs=0 | median us: disk=4033 start=936150 run=828001 stop=206738 remove=4792
+time=13.8s execs=68 execs/s=6 corpus=10 edges=4857 crashes=0 hangs=0 | median us: disk=6350 start=849959 run=973287 stop=216570 remove=4827
+time=15.6s execs=76 execs/s=4 corpus=10 edges=4998 crashes=0 hangs=0 | median us: disk=3972 start=887740 run=1064922 stop=366536 remove=5700
+time=17.6s execs=80 execs/s=2 corpus=10 edges=4998 crashes=0 hangs=0 | median us: disk=5312 start=116677 run=710271 stop=951953 remove=6220
+time=20.6s execs=91 execs/s=4 corpus=10 edges=5071 crashes=0 hangs=0 | median us: disk=4682 start=202773 run=625696 stop=1247611 remove=4112
+time=23.8s execs=115 execs/s=8 corpus=10 edges=5218 crashes=0 hangs=0 | median us: disk=4634 start=685871 run=736480 stop=1628337 remove=5352
+time=26.7s execs=165 execs/s=17 corpus=10 edges=5571 crashes=0 hangs=0 | median us: disk=3919 start=790524 run=805562 stop=2481719 remove=5129
+time=28.3s execs=185 execs/s=12 corpus=10 edges=5755 crashes=0 hangs=0 | median us: disk=4128 start=859936 run=739730 stop=2284728 remove=4897
+time=29.5s execs=214 execs/s=24 corpus=10 edges=5812 crashes=0 hangs=0 | median us: disk=3665 start=892840 run=750428 stop=3093755 remove=7645
+total: time=30.3s execs=222 execs/s=7 corpus=10 edges=5820 crashes=0 hangs=0
+       us      mean    median       p99      most
+     disk      4581      4209     10079     13013
+    start    625358    651828   1402568   1527582
+      run   1099536    719918   7511002   8544809
+     stop   1873065   1543318   6176905   6264165
+   remove      5859      5129     16370     16412
+baseline: 224 inputs in 30.3 s, those done before their turn too: 7.4 a second; 0 failures
+processor time stolen from this host: 0%
+ 02:45:18 up 1 day,  3:23,  0 user,  load average: 15.99, 8.66, 6.45
+free on the host disk:  38G
+== baseline, best: 7.4 inputs/s
+== rewind, release, 1 machine(s)
+ 02:45:18 up 1 day,  3:23,  0 user,  load average: 15.99, 8.66, 6.45
+free on the host disk:  39G
+1: total: time=30.0s execs=533 execs/s=18 corpus=10 edges=7189 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=1 execs=533 execs/s=17.8 crashes=0 hangs=0 exact=0/0
+time=1.3s execs=19 execs/s=9 corpus=10 edges=4612 crashes=0 hangs=0 | median us: input=21 run=23953 pause=60 release=1892 devices=606 cpu=35 resume=111 order=518 pages=551 kept=0
+time=2.3s execs=40 execs/s=21 corpus=10 edges=4692 crashes=0 hangs=0 | median us: input=17 run=17873 pause=59 release=2933 devices=643 cpu=42 resume=133 order=555 pages=413 kept=0
+time=3.6s execs=62 execs/s=17 corpus=10 edges=4833 crashes=0 hangs=0 | median us: input=14 run=17428 pause=50 release=1606 devices=567 cpu=32 resume=94 order=441 pages=413 kept=0
+time=5.1s execs=68 execs/s=4 corpus=10 edges=4857 crashes=0 hangs=0 | median us: input=17 run=25091 pause=59 release=3377 devices=725 cpu=45 resume=143 order=595 pages=477 kept=0
+time=6.9s execs=72 execs/s=2 corpus=10 edges=4971 crashes=0 hangs=0 | median us: input=13 run=800578 pause=62 release=23600 devices=702 cpu=66 resume=165 order=593 pages=9891 kept=0
+time=8.4s execs=80 execs/s=5 corpus=10 edges=4998 crashes=0 hangs=0 | median us: input=15 run=26060 pause=54 release=3319 devices=724 cpu=37 resume=117 order=591 pages=536 kept=0
+time=9.5s execs=91 execs/s=10 corpus=10 edges=5071 crashes=0 hangs=0 | median us: input=15 run=22998 pause=58 release=1982 devices=660 cpu=42 resume=123 order=586 pages=481 kept=0
+time=10.9s execs=115 execs/s=17 corpus=10 edges=5219 crashes=0 hangs=0 | median us: input=16 run=19873 pause=56 release=1901 devices=587 cpu=37 resume=109 order=482 pages=434 kept=0
+time=11.9s execs=151 execs/s=35 corpus=10 edges=5484 crashes=0 hangs=0 | median us: input=22 run=23519 pause=50 release=1798 devices=654 cpu=34 resume=111 order=526 pages=520 kept=0
+time=13.0s execs=170 execs/s=19 corpus=10 edges=5573 crashes=0 hangs=0 | median us: input=11 run=31784 pause=55 release=2349 devices=594 cpu=35 resume=108 order=439 pages=697 kept=0
+time=14.0s execs=188 execs/s=18 corpus=10 edges=5758 crashes=0 hangs=0 | median us: input=14 run=32382 pause=64 release=3250 devices=702 cpu=43 resume=124 order=537 pages=704 kept=0
+time=15.0s execs=218 execs/s=30 corpus=10 edges=5813 crashes=0 hangs=0 | median us: input=13 run=26195 pause=62 release=2730 devices=693 cpu=43 resume=131 order=416 pages=561 kept=0
+time=16.3s execs=248 execs/s=23 corpus=10 edges=5885 crashes=0 hangs=0 | median us: input=16 run=27996 pause=54 release=2098 devices=590 cpu=33 resume=105 order=341 pages=566 kept=0
+time=17.3s execs=277 execs/s=29 corpus=10 edges=6071 crashes=0 hangs=0 | median us: input=19 run=25348 pause=50 release=2239 devices=595 cpu=33 resume=104 order=443 pages=566 kept=0
+time=18.3s execs=305 execs/s=27 corpus=10 edges=6312 crashes=0 hangs=0 | median us: input=24 run=31176 pause=51 release=2751 devices=547 cpu=35 resume=107 order=476 pages=660 kept=0
+time=19.3s execs=325 execs/s=20 corpus=10 edges=6403 crashes=0 hangs=0 | median us: input=26 run=33696 pause=53 release=2851 devices=590 cpu=36 resume=112 order=521 pages=734 kept=0
+time=20.3s execs=354 execs/s=28 corpus=10 edges=6422 crashes=0 hangs=0 | median us: input=14 run=29275 pause=53 release=2324 devices=532 cpu=35 resume=109 order=410 pages=628 kept=0
+time=21.4s execs=374 execs/s=19 corpus=10 edges=6447 crashes=0 hangs=0 | median us: input=13 run=34001 pause=60 release=3320 devices=511 cpu=31 resume=105 order=446 pages=720 kept=0
+time=22.4s execs=394 execs/s=20 corpus=10 edges=6556 crashes=0 hangs=0 | median us: input=14 run=34336 pause=53 release=2833 devices=578 cpu=37 resume=121 order=443 pages=730 kept=0
+time=23.7s execs=420 execs/s=20 corpus=10 edges=6669 crashes=0 hangs=0 | median us: input=24 run=26820 pause=56 release=2007 devices=567 cpu=32 resume=109 order=460 pages=519 kept=0
+time=24.7s execs=435 execs/s=15 corpus=10 edges=6831 crashes=0 hangs=0 | median us: input=15 run=28932 pause=53 release=2725 devices=640 cpu=34 resume=110 order=409 pages=547 kept=0
+time=26.0s execs=459 execs/s=19 corpus=10 edges=6964 crashes=0 hangs=0 | median us: input=22 run=25061 pause=58 release=3595 devices=664 cpu=53 resume=165 order=496 pages=517 kept=0
+time=27.0s execs=480 execs/s=21 corpus=10 edges=6980 crashes=0 hangs=0 | median us: input=17 run=24184 pause=50 release=2208 devices=591 cpu=35 resume=115 order=421 pages=507 kept=0
+time=28.2s execs=490 execs/s=8 corpus=10 edges=6982 crashes=0 hangs=0 | median us: input=15 run=24005 pause=44 release=2136 devices=553 cpu=29 resume=96 order=490 pages=508 kept=0
+time=29.4s execs=516 execs/s=22 corpus=10 edges=7024 crashes=0 hangs=0 | median us: input=15 run=24435 pause=47 release=2295 devices=610 cpu=32 resume=109 order=408 pages=524 kept=0
+total: time=30.0s execs=533 execs/s=18 corpus=10 edges=7189 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        19        16        49       105
+      run     51039     25716    799198    820394
+    pause        56        54        95       311
+  release      3872      2348     40848     48208
+  devices       613       599       944      1165
+      cpu        40        35        80       100
+   resume       126       112       252       289
+    order       480       463       849       970
+    pages       920       552      9932     10286
+     kept         0         0         0         0
+oracle: 0/0 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:46:11 up 1 day,  3:24,  0 user,  load average: 7.56, 7.49, 6.17
+free on the host disk:  39G
+== rewind, release, 1 machine(s): 17.8 inputs/s, 2.4 times the baseline
+== rewind, copy-back, 1 machine(s)
+ 02:46:11 up 1 day,  3:24,  0 user,  load average: 7.56, 7.49, 6.17
+free on the host disk:  39G
+1: total: time=30.0s execs=1401 execs/s=47 corpus=10 edges=8315 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1401 execs/s=46.7 crashes=0 hangs=0 exact=1/1
+time=1.7s execs=34 execs/s=17 corpus=10 edges=4655 crashes=0 hangs=0 | median us: input=0 run=4252 pause=40 release=875 devices=519 cpu=41 resume=100 order=339 pages=275 kept=647
+time=3.1s execs=65 execs/s=22 corpus=10 edges=4839 crashes=0 hangs=0 | median us: input=0 run=752 pause=36 release=432 devices=374 cpu=32 resume=80 order=268 pages=186 kept=779
+time=4.6s execs=71 execs/s=4 corpus=10 edges=4969 crashes=0 hangs=0 | median us: input=1 run=8110 pause=52 release=1821 devices=641 cpu=43 resume=107 order=521 pages=353 kept=1500
+time=5.8s execs=76 execs/s=4 corpus=10 edges=4997 crashes=0 hangs=0 | median us: input=0 run=3999 pause=44 release=1446 devices=419 cpu=35 resume=91 order=320 pages=322 kept=1500
+time=7.4s execs=91 execs/s=10 corpus=10 edges=5070 crashes=0 hangs=0 | median us: input=0 run=1317 pause=36 release=1334 devices=484 cpu=36 resume=89 order=298 pages=252 kept=1500
+time=8.4s execs=144 execs/s=53 corpus=10 edges=5455 crashes=0 hangs=0 | median us: input=0 run=1064 pause=38 release=1055 devices=395 cpu=34 resume=90 order=304 pages=197 kept=1500
+time=9.4s execs=185 execs/s=38 corpus=10 edges=5756 crashes=0 hangs=0 | median us: input=0 run=4453 pause=42 release=1667 devices=463 cpu=34 resume=99 order=375 pages=416 kept=1500
+time=10.4s execs=284 execs/s=98 corpus=10 edges=6112 crashes=0 hangs=0 | median us: input=0 run=3077 pause=39 release=1232 devices=421 cpu=31 resume=93 order=329 pages=316 kept=1500
+time=11.5s execs=366 execs/s=81 corpus=10 edges=6440 crashes=0 hangs=0 | median us: input=0 run=3756 pause=35 release=1189 devices=467 cpu=30 resume=87 order=340 pages=372 kept=1500
+time=12.8s execs=420 execs/s=40 corpus=10 edges=6669 crashes=0 hangs=0 | median us: input=0 run=3572 pause=36 release=1152 devices=425 cpu=30 resume=87 order=338 pages=336 kept=1500
+time=13.9s execs=459 execs/s=34 corpus=10 edges=6964 crashes=0 hangs=0 | median us: input=0 run=2933 pause=37 release=1038 devices=411 cpu=29 resume=82 order=334 pages=281 kept=1500
+time=15.3s execs=490 execs/s=22 corpus=10 edges=6983 crashes=0 hangs=0 | median us: input=0 run=3716 pause=39 release=1110 devices=444 cpu=29 resume=90 order=329 pages=253 kept=1500
+time=16.3s execs=557 execs/s=67 corpus=10 edges=7241 crashes=0 hangs=0 | median us: input=0 run=5432 pause=33 release=1092 devices=413 cpu=27 resume=85 order=326 pages=369 kept=1500
+time=17.3s execs=608 execs/s=51 corpus=10 edges=7296 crashes=0 hangs=0 | median us: input=0 run=8997 pause=37 release=1620 devices=451 cpu=29 resume=88 order=288 pages=501 kept=1500
+time=18.4s execs=658 execs/s=50 corpus=10 edges=7381 crashes=0 hangs=0 | median us: input=0 run=9228 pause=37 release=1395 devices=434 cpu=29 resume=93 order=313 pages=525 kept=1500
+time=19.7s execs=685 execs/s=20 corpus=10 edges=7419 crashes=0 hangs=0 | median us: input=0 run=3444 pause=31 release=1200 devices=394 cpu=30 resume=93 order=358 pages=391 kept=1500
+time=20.7s execs=776 execs/s=91 corpus=10 edges=7501 crashes=0 hangs=0 | median us: input=0 run=3735 pause=41 release=1708 devices=503 cpu=37 resume=116 order=368 pages=369 kept=1500
+time=21.7s execs=822 execs/s=44 corpus=10 edges=7582 crashes=0 hangs=0 | median us: input=0 run=3796 pause=46 release=1984 devices=549 cpu=43 resume=121 order=410 pages=377 kept=1500
+time=22.8s execs=886 execs/s=63 corpus=10 edges=7658 crashes=0 hangs=0 | median us: input=0 run=3307 pause=39 release=1256 devices=431 cpu=31 resume=94 order=307 pages=357 kept=1500
+time=23.8s execs=976 execs/s=89 corpus=10 edges=7814 crashes=0 hangs=0 | median us: input=0 run=5055 pause=42 release=1342 devices=420 cpu=31 resume=86 order=307 pages=344 kept=1500
+time=24.8s execs=1041 execs/s=65 corpus=10 edges=7898 crashes=0 hangs=0 | median us: input=0 run=4808 pause=42 release=1429 devices=432 cpu=31 resume=96 order=304 pages=378 kept=1500
+time=26.1s execs=1137 execs/s=73 corpus=10 edges=7978 crashes=0 hangs=0 | median us: input=0 run=2911 pause=39 release=1203 devices=394 cpu=29 resume=90 order=301 pages=352 kept=1500
+time=27.1s execs=1188 execs/s=51 corpus=10 edges=8202 crashes=0 hangs=0 | median us: input=0 run=1889 pause=37 release=1244 devices=402 cpu=37 resume=95 order=283 pages=288 kept=1500
+time=28.1s execs=1248 execs/s=60 corpus=10 edges=8249 crashes=0 hangs=0 | median us: input=0 run=1505 pause=40 release=1241 devices=440 cpu=39 resume=109 order=305 pages=206 kept=1500
+time=29.6s execs=1299 execs/s=34 corpus=10 edges=8305 crashes=0 hangs=0 | median us: input=0 run=1452 pause=35 release=854 devices=365 cpu=28 resume=88 order=300 pages=211 kept=1500
+total: time=30.0s execs=1401 execs/s=47 corpus=10 edges=8315 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input         0         0         1       122
+      run     18330      3169    436295    794518
+    pause        40        38        75        88
+  release      2011      1235     23614     40131
+  devices       460       428       850      5141
+      cpu        35        32        79       144
+   resume       102        92       204       275
+    order       349       321       711      1265
+    pages       565       323      6951     10083
+     kept      1461      1500      1500      1500
+oracle: 1/1 exact, one rewind in 1000 looked at
+processor time stolen from this host: 0%
+ 02:47:04 up 1 day,  3:25,  0 user,  load average: 3.62, 6.39, 5.87
+free on the host disk:  39G
+== rewind, copy-back, 1 machine(s): 46.7 inputs/s, 6.3 times the baseline
+== rewind, release, 4 machine(s)
+ 02:47:04 up 1 day,  3:25,  0 user,  load average: 3.62, 6.39, 5.87
+free on the host disk:  39G
+1: total: time=30.0s execs=255 execs/s=8 corpus=10 edges=5892 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=309 execs/s=10 corpus=10 edges=6756 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.0s execs=327 execs/s=11 corpus=10 edges=6446 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=311 execs/s=10 corpus=10 edges=6472 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=1202 execs/s=40.1 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:48:06 up 1 day,  3:26,  0 user,  load average: 3.93, 5.97, 5.75
+free on the host disk:  39G
+== rewind, release, 4 machine(s): 40.1 inputs/s, 5.4 times the baseline
+== rewind, copy-back, 4 machine(s)
+ 02:48:06 up 1 day,  3:26,  0 user,  load average: 3.93, 5.97, 5.75
+free on the host disk:  39G
+1: total: time=30.0s execs=516 execs/s=17 corpus=10 edges=7026 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=30.0s execs=735 execs/s=24 corpus=10 edges=7619 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=30.5s execs=937 execs/s=31 corpus=10 edges=7905 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=30.0s execs=616 execs/s=21 corpus=10 edges=7355 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2804 execs/s=93.0 crashes=0 hangs=0 exact=0/0
+processor time stolen from this host: 0%
+ 02:49:08 up 1 day,  3:27,  0 user,  load average: 3.98, 5.58, 5.63
+free on the host disk:  39G
+== rewind, copy-back, 4 machine(s): 93.0 inputs/s, 12.6 times the baseline
+== all rounds: lowest, median, highest
+rewind, release, 1 machine(s), inputs/s: 17.8 17.8 17.8
+baseline beside it, inputs/s: 7.4 7.4 7.4
+ratio: 2.4 2.4 2.4
+rewind, copy-back, 1 machine(s), inputs/s: 46.7 46.7 46.7
+baseline beside it, inputs/s: 7.4 7.4 7.4
+ratio: 6.3 6.3 6.3
+rewind, release, 4 machine(s), inputs/s: 40.1 40.1 40.1
+baseline beside it, inputs/s: 7.4 7.4 7.4
+ratio: 5.4 5.4 5.4
+rewind, copy-back, 4 machine(s), inputs/s: 93.0 93.0 93.0
+baseline beside it, inputs/s: 7.4 7.4 7.4
+ratio: 12.6 12.6 12.6
+ 02:49:08 up 1 day,  3:27,  0 user,  load average: 3.98, 5.58, 5.63
+stolen: 0.1%; clean: yes
+clean: yes
+@ loop clean=yes target=valkey seconds=30 mode=release machines=1 rate=17.8 baseline=7.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=1 rate=46.7 baseline=7.4
+@ loop clean=yes target=valkey seconds=30 mode=release machines=4 rate=40.1 baseline=7.4
+@ loop clean=yes target=valkey seconds=30 mode=copy-back machines=4 rate=93.0 baseline=7.4
+@ phases clean=yes target=valkey mode=release input=16 input_mean=19 run=25716 run_mean=51039 pause=54 pause_mean=56 release=2348 release_mean=3872 devices=599 devices_mean=613 cpu=35 cpu_mean=40 resume=112 resume_mean=126 order=463 order_mean=480 pages=552 pages_mean=920 kept=0 kept_mean=0
+@ phases clean=yes target=valkey mode=copy-back input=0 input_mean=0 run=3169 run_mean=18330 pause=38 pause_mean=40 release=1235 release_mean=2011 devices=428 devices_mean=460 cpu=32 cpu_mean=35 resume=92 resume_mean=102 order=321 order_mean=349 pages=323 pages_mean=565 kept=1500 kept_mean=1461

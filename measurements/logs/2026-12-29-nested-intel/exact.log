@@ -1,0 +1,161 @@
+command: RUNS=5 ci/measure/exact controls release copy-back
+date: 2026-12-29T02:04:40Z
+@ host kind=nested cpus=16 memory=31GiB kernel=7.0.0-1021-aws date=2026-12-29
+@ cpu Intel(R) Xeon(R) 6975P-C
+@ board Amazon EC2 c8i.4xlarge 
+host module: af95f02abc56b0d8c6ccecc813b1c01260738e57
+vmm: eb56bab2e3bf42a41b520da3f590ce8e2913ab41ad3456b0ab94171b2c8a3cff  /home/ubuntu/work/T-30/target/release/virtax-vmm
+@ exact clean=yes mode=release suite=controls result=FAIL exact=8 of=80
+          1   NOT TOLD: tlb
+          1 without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+          1 without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+          1 without cpu: 0/1 exact;MISMATCH in cpu: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+          1 without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+          1 without tlb: 
+          1 without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+          1 without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;
+      run     2288     6270     9298
+  (pages)      130      167      167
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T02:07:04.143810Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ exact clean=yes mode=copy-back suite=controls result=FAIL exact=8 of=81
+          1   NOT TOLD: tlb
+          1 without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+          1 without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+          1 without cpu: 0/2 exact;MISMATCH in cpu: 2 of 2;ENDED: the guest found its memory torn: byte 0x3;
+          1 without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+          1 without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+          1 without tlb: 
+          1 without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+          1 without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;
+      run     1095     5312    10916
+  (pages)      132      170      170
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-29T02:09:18.013308Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ exact clean=yes mode=release suite=loop result=PASS exact=1000 of=1000
+@ exact clean=yes mode=release suite=working result=PASS exact=1000 of=1000
+@ exact clean=yes mode=release suite=marks at a random moment result=PASS exact=40 of=40
+@ exact clean=yes mode=release suite=devices result=PASS exact=20 of=20
+@ exact clean=yes mode=release suite=refusals result=FAIL exact=0 of=0
+          1 WRONG (then, to the first mark): MISMATCH
+          1 WRONG DE_CFG changed: rewound
+          1 WRONG last branches recorded: rewound
+          1 WRONG ready to run machines: marked
+          1 WRONG ready to since the mark: rewound
+          1 ok    (a disk to be read): marked
+          1 ok    (a freeze to come): marked
+          1 ok    (a name for each): 63 names of 63 layers
+          1 ok    (a net to come): marked
+          1 ok    (a power button to come): marked
+          1 ok    (and then): rewound
+          1 ok    (growing): marked
+          1 ok    (the stream ended): marked
+          1 ok    (then, to the last mark): exact
+          1 ok    a TSC of another rate: the machine's TSC runs at another rate than this host's
+          1 ok    a device that needs a reset: a device of the machine is lost or needs a reset
+          1 ok    a disk used since: (unchanged) the machine used its disk root since the mark, and what is on a disk is not put back
+          1 ok    a mark after a rewind: the machine was put back to its mark before, and keeps that one
+          1 ok    a mark too many: No space left on device (os error 28)
+          1 ok    a net at the mark: a machine with a net cannot be marked: what it sent cannot be taken back
+          1 ok    a net plugged in since: (unchanged) a device was plugged in or taken away since the mark
+          1 ok    a stream open at the mark: a call or another stream between the host and the machine is open
+          1 ok    a timer that counts: the machine cannot be marked: its processor's timer counts down by itself, not to a TSC deadline
+          1 ok    an event not taken yet: (unchanged) the machine was told of its slots or its power button since the mark
+          1 ok    coverage outside memory: (unchanged) the coverage asked for is not in the machine's memory
+          1 ok    frozen by another since: (unchanged) a snapshot or a fork froze the memory since the mark
+          1 ok    memory of the vmm's own: only a machine in the host module's memory can be marked
+          1 ok    no mark: the machine has no mark
+          1 ok    resized since: (unchanged) the machine's memory was resized since the mark
+          1 ok    started by firmware: a machine started by firmware cannot be marked: its ACPI timer is not put back
+          1 ok    two processors: only a machine of one processor, and no room for more, can be marked
+          1 ok    without no-kvmapf: the machine cannot be marked: its kernel takes page faults that KVM ends later: start it with `no-kvmapf`
+[2m2026-12-29T02:18:53.338112Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's power button is pressed [3mmachine[0m[2m=[0mrewind [3mgrace[0m[2m=[0m3s
+ok    an event not taken yet: (unchanged) the machine was told of its slots or its power button since the mark
+[2m2026-12-29T02:18:56.362302Z[0m [32m INFO[0m [1mgrpc.server[0m[1m{[0m[3motel.name[0m[2m=[0mvirtax.vmm.Vmm/Stop [3motel.kind[0m[2m=[0m"server" [3mrpc.system[0m[2m=[0m"grpc" [3mrpc.service[0m[2m=[0m"virtax.vmm.Vmm" [3mrpc.method[0m[2m=[0m"Stop"[1m}[0m[2m:[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine did not power itself off in its grace; it is ended
+[2m2026-12-29T02:18:56.392159Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+5 not as wanted
+@ exact clean=yes mode=release suite=torn result=PASS exact=0 of=0
+          1 ok    (a rewind to fail): marked
+          1 ok    resume: the machine can only be stopped: a rewind failed part way: a test has it so
+          1 ok    save: the machine can only be stopped: a rewind failed part way: a test has it so
+          1 ok    stop: stopped
+          1 ok    the rewind: failed: the machine can only be stopped: a rewind failed part way: a test has it so
+@ exact clean=yes mode=copy-back suite=loop result=PASS exact=1000 of=1000
+@ exact clean=yes mode=copy-back suite=working result=PASS exact=1000 of=1000
+@ exact clean=yes mode=copy-back suite=marks at a random moment result=PASS exact=240 of=240
+@ exact clean=yes mode=copy-back suite=devices result=PASS exact=20 of=20
+@ exact clean=yes mode=copy-back suite=refusals result=FAIL exact=0 of=0
+          1 WRONG (then, to the first mark): MISMATCH
+          1 WRONG DE_CFG changed: rewound
+          1 WRONG last branches recorded: rewound
+          1 WRONG ready to run machines: marked
+          1 WRONG ready to since the mark: rewound
+          1 ok    (a disk to be read): marked
+          1 ok    (a freeze to come): marked
+          1 ok    (a name for each): 63 names of 63 layers
+          1 ok    (a net to come): marked
+          1 ok    (a power button to come): marked
+          1 ok    (and then): rewound
+          1 ok    (growing): marked
+          1 ok    (the stream ended): marked
+          1 ok    (then, to the last mark): exact
+          1 ok    a TSC of another rate: the machine's TSC runs at another rate than this host's
+          1 ok    a device that needs a reset: a device of the machine is lost or needs a reset
+          1 ok    a disk used since: (unchanged) the machine used its disk root since the mark, and what is on a disk is not put back
+          1 ok    a mark after a rewind: the machine was put back to its mark before, and keeps that one
+          1 ok    a mark too many: No space left on device (os error 28)
+          1 ok    a net at the mark: a machine with a net cannot be marked: what it sent cannot be taken back
+          1 ok    a net plugged in since: (unchanged) a device was plugged in or taken away since the mark
+          1 ok    a stream open at the mark: a call or another stream between the host and the machine is open
+          1 ok    a timer that counts: the machine cannot be marked: its processor's timer counts down by itself, not to a TSC deadline
+          1 ok    an event not taken yet: (unchanged) the machine was told of its slots or its power button since the mark
+          1 ok    coverage outside memory: (unchanged) the coverage asked for is not in the machine's memory
+          1 ok    frozen by another since: (unchanged) a snapshot or a fork froze the memory since the mark
+          1 ok    memory of the vmm's own: only a machine in the host module's memory can be marked
+          1 ok    no mark: the machine has no mark
+          1 ok    resized since: (unchanged) the machine's memory was resized since the mark
+          1 ok    started by firmware: a machine started by firmware cannot be marked: its ACPI timer is not put back
+          1 ok    two processors: only a machine of one processor, and no room for more, can be marked
+          1 ok    without no-kvmapf: the machine cannot be marked: its kernel takes page faults that KVM ends later: start it with `no-kvmapf`
+[2m2026-12-29T02:28:24.759118Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine's power button is pressed [3mmachine[0m[2m=[0mrewind [3mgrace[0m[2m=[0m3s
+ok    an event not taken yet: (unchanged) the machine was told of its slots or its power button since the mark
+[2m2026-12-29T02:28:27.781019Z[0m [32m INFO[0m [1mgrpc.server[0m[1m{[0m[3motel.name[0m[2m=[0mvirtax.vmm.Vmm/Stop [3motel.kind[0m[2m=[0m"server" [3mrpc.system[0m[2m=[0m"grpc" [3mrpc.service[0m[2m=[0m"virtax.vmm.Vmm" [3mrpc.method[0m[2m=[0m"Stop"[1m}[0m[2m:[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine did not power itself off in its grace; it is ended
+[2m2026-12-29T02:28:27.819651Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+5 not as wanted
+@ exact clean=yes mode=copy-back suite=torn result=PASS exact=0 of=0
+          1 ok    (a rewind to fail): marked
+          1 ok    resume: the machine can only be stopped: a rewind failed part way: a test has it so
+          1 ok    save: the machine can only be stopped: a rewind failed part way: a test has it so
+          1 ok    stop: stopped
+          1 ok    the rewind: failed: the machine can only be stopped: a rewind failed part way: a test has it so
+@ exact clean=yes mode=copy-back suite=after copy-back result=PASS exact=0 of=0
+          1 ok    (the kept ones too): true
+          1 ok    (then): exact
+          1 ok    1056 pages: true kept
+          1 ok    701 pages: true kept
+          1 ok    a rewind then: (unchanged) a snapshot or a fork froze the memory since the mark
+          1 ok    a second mark: the machine was put back to its mark before, and keeps that one
+          2 ok    copied back 12 times: exact
+          1 ok    copied back again: exact
+          1 ok    every page given back: exact
+          1 ok    refused with pages kept: (unchanged) the coverage asked for is not in the machine's memory
+          1 ok    the machine: true
+          1 ok    the memory of a fork: true
+          1 ok    the woken machine: true
+          1 ok    woken, marked, copied back: exact
+exact exit 1

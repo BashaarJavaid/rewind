@@ -1,0 +1,122 @@
+== the base point
+machine mch_080200508d739bb17e71 "fuzz: source": 0 nets, egress none
+READY; the harness's block is at guest-physical 0x4000000
+base point: pnt_f2697afb99ea8376d2e7
+== a campaign with the planted input among its seeds
+machine mch_1694b241194a9a160810 "fuzz: rewinds": 0 nets, egress none
+machine mch_ed50ec954fbd97f725d0 "fuzz: saves a crash": 0 nets, egress none
+crash saved: /tmp/tmp.18hW3sJerP/crash/crash-1 is point pnt_48f59978775a833c2446, found at 0.5 s, saved in 0.3 s: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+sum: time=20.0s machines=1 execs=293 execs/s=14.7 shared=131 edges=6279 crashes=1 hangs=0 exact=29/29
+== opened, the first time
+│ Waiting for the disk dsk_a953fbe248032c611412…
+│ Creating machine mch_ec0ac1175c31a8a18266
+machine mch_ec0ac1175c31a8a18266 from pnt_48f59978775a833c2446: 0 nets, egress none
+attached to process 10, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x16
+the input, 75 bytes: \xfcIXGROUP DELCONSUMER stream group consumer0\r\n
+  XPENDING stream group - + 10\r\n
+  
+
+stopped at the crash: SIGABRT
+ERROR: AddressSanitizer: heap-use-after-free on address 0x7b62734472b0 at pc 0x5563b36ed431 bp 0x7ffd90df4390 sp 0x7ffd90df4388
+READ of size 8 at 0x7b62734472b0 thread T0
+  #0 xpendingCommand+0x1720
+  #1 call+0x4fb
+  #2 processCommand+0x2345
+  #3 processCommandAndResetClient+0xa5
+  #4 processInputBuffer+0x9a4
+  #5 readQueryFromClient+0x268
+  #6 connSocketEventHandler+0x434
+  #7 aeProcessEvents+0x4ca
+  #8 aeMain+0x4c
+  #9 valkey_main+0x1817
+  #10 _RNvCs9SuQlu8mt3e_6valkey4main+0xc4
+saved as: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the target is held here: bt, regs, x ADDRESS [BYTES], c to let it end, q
+> the harness says: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the same crash
+│ Stopping machine mch_ec0ac1175c31a8a18266
+== opened, the second time
+│ Waiting for the disk dsk_ffd5213aa326b0d1622d…
+│ Creating machine mch_18467cce1c60dd3b3710
+machine mch_18467cce1c60dd3b3710 from pnt_48f59978775a833c2446: 0 nets, egress none
+attached to process 10, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x10
+the input, 75 bytes: \xfcIXGROUP DELCONSUMER stream group consumer0\r\n
+  XPENDING stream group - + 10\r\n
+  
+
+stopped at the crash: SIGABRT
+ERROR: AddressSanitizer: heap-use-after-free on address 0x7b62734472b0 at pc 0x5563b36ed431 bp 0x7ffd90df4390 sp 0x7ffd90df4388
+READ of size 8 at 0x7b62734472b0 thread T0
+  #0 xpendingCommand+0x1720
+  #1 call+0x4fb
+  #2 processCommand+0x2345
+  #3 processCommandAndResetClient+0xa5
+  #4 processInputBuffer+0x9a4
+  #5 readQueryFromClient+0x268
+  #6 connSocketEventHandler+0x434
+  #7 aeProcessEvents+0x4ca
+  #8 aeMain+0x4c
+  #9 valkey_main+0x1817
+  #10 _RNvCs9SuQlu8mt3e_6valkey4main+0xc4
+saved as: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the target is held here: bt, regs, x ADDRESS [BYTES], c to let it end, q
+> the harness says: heap-use-after-free in xpendingCommand < call < processCommand < processCommandAndResetClient
+the same crash
+│ Stopping machine mch_18467cce1c60dd3b3710
+== the control: the same point with another input, which is to end well
+│ Waiting for the disk dsk_ab853e1e0e15b14a4dc5…
+│ Creating machine mch_090270f036f6aa2a1ed7
+attached to process 10, which waits for its input in _RNvMCs2nKGqAIzzFo_7harnessNtB2_5Turns5input+0x10
+the input, 258 bytes: \xfcdXAUTOCLAIM stream group consumer2 0 0 COUNT 5\r\n
+  XPENDING stream group - + 10\r\n
+  XTRIM stream MAXLEN 3\r\n
+  \xfc\x9aXREADGROUP GROUP group consumer1 STREAMS stream 0\r\n
+  XACK stream group 5-1\r\n
+  XCLAIM stream-long group consumer1 0 9-1 JUSTID\r\n
+  XINFO STREAM stream-long FULL\r\n
+  
+no crash in 30s
+│ Stopping machine mch_090270f036f6aa2a1ed7
+PASS: no crash without the crash's input
+== four machines from one point
+load: 3.60 6.54 5.52; stolen ticks so far: 2107487
+one machine, to compare:
+machine mch_1e7045fad685cc0da0d5 "fuzz: rewinds": 0 nets, egress none
+sum: time=60.0s machines=1 execs=1211 execs/s=20.2 shared=423 edges=8203 crashes=0 hangs=0 exact=12/12
+load: 2.13 5.52 5.23; stolen ticks so far: 2107519
+what the cluster says of each, meanwhile:
+mch_2dd83dec46d660b8aef7 running, devices: block boot
+mch_5901c9607ef098b55d32 running, devices: block boot
+mch_63537c3b2a07bf804dce running, devices: block boot
+mch_4cbaa5b10658423146ef running, devices: block boot
+time=15.0s machines=4 execs=606 execs/s=16.0 shared=135 edges=6265 crashes=0 hangs=0
+time=30.0s machines=4 execs=871 execs/s=5.0 shared=187 edges=6823 crashes=0 hangs=0
+time=45.1s machines=4 execs=1315 execs/s=41.0 shared=268 edges=7460 crashes=0 hangs=0
+time=60.1s machines=4 execs=1743 execs/s=30.0 shared=338 edges=7811 crashes=0 hangs=0
+machine mch_4cbaa5b10658423146ef "fuzz: rewinds": 0 nets, egress none
+machine mch_5901c9607ef098b55d32 "fuzz: rewinds": 0 nets, egress none
+machine mch_63537c3b2a07bf804dce "fuzz: rewinds": 0 nets, egress none
+machine mch_2dd83dec46d660b8aef7 "fuzz: rewinds": 0 nets, egress none
+sum: time=60.0s machines=4 execs=1769 execs/s=29.5 shared=338 edges=7811 crashes=0 hangs=0 exact=16/16
+load: 3.18 5.17 5.13; stolen ticks so far: 2107710
+== round 4: a campaign of 60 s that looks for a state
+load: 3.18 5.17 5.13; stolen ticks so far: 2107710
+machine mch_699cee78fbda88d4b7cc "fuzz: rewinds": 0 nets, egress none
+machine mch_d5b58f644e1ec3b5994b "fuzz: saves a state": 0 nets, egress none
+state saved: /tmp/tmp.18hW3sJerP/state-4/find/state-1 is point pnt_4d680729d469387f392a, found at 44.6 s, saved in 1.3 s: 50 new edges
+sum: time=60.0s machines=1 execs=1307 execs/s=21.8 shared=437 edges=8337 crashes=0 hangs=0 exact=2/2
+the input that led there: �:MULTI.|RPUSH none2 a b c.|DEL none2.|RPUSH none2 d.|EXEC.|�.BLM�VE none list LEF list LEFT LE<PUBLISH�a ME list none.|COPY line.|COPY list none2 REPLACE.|
+== from the state for 120 s; from the base for 180 s, twice
+state: sum: time=120.0s machines=1 execs=1553 execs/s=12.9 shared=511 edges=8787 crashes=1 hangs=0 exact=3/3
+crash saved: /tmp/tmp.18hW3sJerP/state-4/state/crash-1 is point pnt_6c47b48fdca0155c2417, found at 58.0 s, saved in 0.4 s: attempting in valkey_free < raxRecursiveFree < raxRecursiveFree < raxRecursiveFree
+base: sum: time=180.0s machines=1 execs=1896 execs/s=10.5 shared=519 edges=8606 crashes=0 hangs=0 exact=3/3
+again: sum: time=180.0s machines=1 execs=1854 execs/s=10.3 shared=515 edges=8665 crashes=0 hangs=0 exact=3/3
+state and not base: 503 edges
+state and not again: 710 edges
+base and not state: 322 edges
+again and not base: 672 edges
+state and not base or again: 235 edges
+base and not state or again: 138 edges
+again and not state or base: 404 edges
+load: 2.47 3.65 4.49; stolen ticks so far: 2107834
+== left: 0 machines, 0 points of this run;   28G free

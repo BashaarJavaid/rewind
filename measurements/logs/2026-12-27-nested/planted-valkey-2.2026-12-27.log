@@ -1,0 +1,24 @@
+on-host: the host is held by T-21 since 2026-12-27T12:43:09Z; waiting up to 3600 s
+ 12:45:25 up 13:23,  0 user,  load average: 3.37, 5.29, 7.78
+6609A496443A81D6AF1D323
+began 12:45:25
+round 0, 247 s: sum: machines=6 execs=8400 execs/s=43.2 crashes=0 hangs=0 exact=84/84
+round 1, 580 s: sum: machines=6 execs=8400 execs/s=38.2 crashes=0 hangs=0 exact=84/84
+round 2, 828 s: sum: machines=6 execs=8325 execs/s=45.6 crashes=1 hangs=0 exact=83/83
+6: crash, first at execution 1325: attempting in valkey_free < raxRecursiveFree < raxRecursiveFree < raxRecursiveFree
+1: total: time=176.5s execs=1400 execs/s=8 corpus=712 edges=8484 crashes=0 hangs=0
+1: oracle: 14/14 exact, one rewind in 100 looked at
+2: total: time=177.5s execs=1400 execs/s=8 corpus=677 edges=8327 crashes=0 hangs=0
+2: oracle: 14/14 exact, one rewind in 100 looked at
+3: total: time=168.6s execs=1400 execs/s=8 corpus=699 edges=8128 crashes=0 hangs=0
+3: oracle: 14/14 exact, one rewind in 100 looked at
+4: total: time=210.6s execs=1400 execs/s=7 corpus=713 edges=8554 crashes=0 hangs=0
+4: oracle: 14/14 exact, one rewind in 100 looked at
+5: total: time=188.9s execs=1400 execs/s=7 corpus=709 edges=8299 crashes=0 hangs=0
+5: oracle: 14/14 exact, one rewind in 100 looked at
+6: total: time=178.4s execs=1325 execs/s=7 corpus=654 edges=8246 crashes=1 hangs=0
+6: crash, first at execution 1325: attempting in valkey_free < raxRecursiveFree < raxRecursiveFree < raxRecursiveFree
+6: oracle: 13/13 exact, one rewind in 100 looked at
+ 12:59:13 up 13:37,  0 user,  load average: 3.99, 5.14, 6.38
+Held { in_memory: Bytes(0), put_away: Bytes(0), room: Bytes(0), layers: 0, regions: 0 }
+exit 0

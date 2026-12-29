@@ -1,0 +1,43 @@
+== the base point
+machine mch_dac01d810e95cdccc3e7 "fuzz: source": 0 nets, egress none
+READY; the harness's block is at guest-physical 0x3a00000
+base point: pnt_16c0cfb5165434ae5544
+== four machines from one point
+load: 4.49 3.24 2.84; stolen ticks so far: 2106048
+one machine, to compare:
+machine mch_1bbfaeb9bb721e35eb4b "fuzz: rewinds": 0 nets, egress none
+sum: time=60.0s machines=1 execs=1224 execs/s=20.4 shared=426 edges=8234 crashes=0 hangs=0 exact=12/12
+load: 2.44 2.90 2.75; stolen ticks so far: 2106059
+what the cluster says of each, meanwhile:
+mch_922a9fcb6d06cdfb550d running, devices: block boot
+mch_e53325dd709250f49df8 running, devices: block boot
+mch_9777c4dd53feca5eee09 running, devices: block boot
+mch_04d7d2eaecb4de6bd596 running, devices: block boot
+time=15.0s machines=4 execs=668 execs/s=39.0 shared=157 edges=6396 crashes=0 hangs=0
+time=30.0s machines=4 execs=1043 execs/s=41.0 shared=219 edges=6825 crashes=0 hangs=0
+time=45.1s machines=4 execs=1502 execs/s=28.0 shared=295 edges=7551 crashes=0 hangs=0
+time=60.1s machines=4 execs=2034 execs/s=31.0 shared=382 edges=8001 crashes=0 hangs=0
+machine mch_922a9fcb6d06cdfb550d "fuzz: rewinds": 0 nets, egress none
+machine mch_04d7d2eaecb4de6bd596 "fuzz: rewinds": 0 nets, egress none
+machine mch_e53325dd709250f49df8 "fuzz: rewinds": 0 nets, egress none
+machine mch_9777c4dd53feca5eee09 "fuzz: rewinds": 0 nets, egress none
+sum: time=60.0s machines=4 execs=2114 execs/s=35.2 shared=382 edges=8001 crashes=0 hangs=0 exact=19/19
+load: 4.27 3.49 2.98; stolen ticks so far: 2106091
+== round 1: a campaign of 60 s that looks for a state
+load: 4.27 3.49 2.98; stolen ticks so far: 2106091
+machine mch_9623b538977ee8d711bb "fuzz: rewinds": 0 nets, egress none
+machine mch_1edd509f7ee470514742 "fuzz: saves a state": 0 nets, egress none
+state saved: /tmp/tmp.CG3sZXGDGK/state-1/find/state-1 is point pnt_faf5a3de6dbd01003a60, found at 58.3 s, saved in 1.7 s: 139 new edges
+sum: time=60.0s machines=1 execs=1202 execs/s=20.0 shared=426 edges=8234 crashes=0 hangs=0 exact=2/2
+the input that led there: ü|ZADD 20D zseINt GT CH INCR 9 a.|ZRANGE¨ãSTORE none zset-long 5 29.|ZPOPMAX zset 2.|ZINTERCARD 20 BYSCORE LIMIT 1 9.|ZUNIONSTORE none 2 zset zset-lon 20D zseIg WEIGHTS 2 3.|üLZREMRANGEBC] 9 a.|ZRANGESTORE none YRANK zset-long 3 2 zset zset-long.|
+== from the state for 120 s; from the base for 180 s, twice
+state: sum: time=120.0s machines=1 execs=1559 execs/s=13.0 shared=451 edges=8389 crashes=0 hangs=0 exact=3/3
+base: sum: time=180.0s machines=1 execs=1641 execs/s=9.1 shared=477 edges=8452 crashes=0 hangs=0 exact=3/3
+again: sum: time=180.0s machines=1 execs=1794 execs/s=10.0 shared=491 edges=8595 crashes=0 hangs=0 exact=3/3
+state and not base: 276 edges
+state and not again: 493 edges
+state and not base or again: 141 edges
+base and not state: 339 edges
+again and not base: 620 edges
+load: 2.56 3.13 2.95; stolen ticks so far: 2106163
+== left: 0 machines, 0 points of this run;   28G free

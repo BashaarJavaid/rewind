@@ -1,0 +1,39 @@
+command: RUNS=5 ci/measure/exact controls
+date: 2026-12-28T04:25:08Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+@ exact clean=yes mode=release suite=controls result=PASS exact=8 of=81
+          1 every control was told
+          1 without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+          1 without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+          1 without cpu: 0/2 exact;MISMATCH in cpu: 2 of 2;ENDED: the guest found its memory torn: byte 0x3;
+          1 without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+          1 without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+          1 without tlb: MISMATCH in tlb: flushed 0 times in the last 100 rewinds;
+          1 without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+          1 without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;
+@ exact clean=yes mode=copy-back suite=controls result=PASS exact=8 of=83
+          1 every control was told
+          1 without balloon: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without chips: 0/2 exact;MISMATCH in chips: 2 of 2;
+          1 without clock: 0/20 exact;MISMATCH in chips: 20 of 20;
+          1 without cpu: 0/4 exact;MISMATCH in cpu: 4 of 4;ENDED: the guest found its memory torn: byte 0x3;
+          1 without devices: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without kept: 4/20 exact;MISMATCH in memory: 16 of 20;
+          1 without legacy: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without memory: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without msix: 0/2 exact;MISMATCH in devices: 2 of 2;
+          1 without page: 0/1 exact;MISMATCH in memory: 1 of 1;ENDED: the guest found its memory torn: byte 0x3;
+          1 without stale: 4/5 exact;MISMATCH in memory: 1 of 5;ENDED: the guest found its memory torn: byte 0x3;
+          1 without tlb: MISMATCH in tlb: flushed 0 times in the last 100 rewinds;
+          1 without tsc: 0/20 exact;MISMATCH in tsc: 20 of 20;
+          1 without vsock: 0/2 exact;MISMATCH in devices: 2 of 2;

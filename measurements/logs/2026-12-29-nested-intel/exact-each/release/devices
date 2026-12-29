@@ -1,0 +1,15 @@
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-29T02:17:36.008174Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpxdqdxI/vmm.sock
+[2m2026-12-29T02:17:36.058922Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m305
+[2m2026-12-29T02:17:36.158640Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-29T02:17:36.180447Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m11424 [3msteps_us[0m[2m=[0m"vm=922 memory=2921 disks=57 nets=0 devices=34 processors=733 set=6704 started=46 told=0"
+[2m2026-12-29T02:17:36.180482Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m121288 [3mpaused[0m[2m=[0mfalse
+devices bound to the balloon's driver: 1
+  stream: a stream was refused
+  poke: poked
+  unbind: unbound virtio3
+[2m2026-12-29T02:17:49.917568Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the connection to init failed; the next call opens a new one [3mstatus[0m[2m=[0mcode: 'The service is currently unavailable', message: "nothing in the machine listens on the port", source: tonic::transport::Error(Transport, ConnectError(Custom { kind: ConnectionRefused, error: "nothing in the machine listens on the port" }))
+20/20 exact
+bound after the last rewind: 1; after its driver let go and took it again: 1
+[2m2026-12-29T02:17:52.900156Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping

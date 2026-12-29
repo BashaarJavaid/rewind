@@ -1,0 +1,372 @@
+command: ci/measure/view 50 (RUNS=5)
+date: 2026-12-28T03:27:58Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+== round 1
+ 03:28:01 up 1 day,  4:06,  0 user,  load average: 2.66, 2.35, 2.62
+busy before: 2% of one processor
+Allocated inode: 529
+Allocated inode: 530
+The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median of what each was more than the one beside it (and the quarters).
+The harness was not asked whose:
+[2m2026-12-28T03:28:02.994561Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpOxBXYq/vmm.sock
+[2m2026-12-28T03:28:03.044352Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m169
+[2m2026-12-28T03:28:03.064248Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m19194 [3msteps_us[0m[2m=[0m"vm=647 memory=7349 disks=94 nets=0 devices=41 processors=197 set=10793 started=66 told=0"
+[2m2026-12-28T03:28:03.064302Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m19286 [3mpaused[0m[2m=[0mfalse
+   170 dirty in   61 runs,  50 each: off  1300 /  2435, on  1323 /  2484, more by  17 (-48 to 120)
+  1164 dirty in  143 runs,  50 each: off  4421 / 11431, on  4599 /  9866, more by  48 (-801 to 394)
+ 10192 dirty in  164 runs,  10 each: off 24023 / 33096, on 32617 / 35947, more by 2742 (278 to 8153)
+  1164 dirty in 1129 runs,  50 each: off  4729 / 13896, on  4789 / 15830, more by  33 (-322 to 611)
+  5187 dirty in 5142 runs,  10 each: off 19743 / 22031, on 18531 / 27562, more by 552 (-1800 to 1015)
+[2m2026-12-28T03:28:30.569935Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:28:30.821435Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmplOJT7b/vmm.sock
+[2m2026-12-28T03:28:30.871021Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m162
+[2m2026-12-28T03:28:30.892307Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m20940 [3msteps_us[0m[2m=[0m"vm=723 memory=8928 disks=71 nets=0 devices=46 processors=279 set=10822 started=63 told=0"
+[2m2026-12-28T03:28:30.892370Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m21046 [3mpaused[0m[2m=[0mfalse
+   155 dirty in   51 runs,  50 each: off  1428 /  2453, on  1454 /  2409, more by  25 (-58 to 103); whose they are 7
+  1057 dirty in   53 runs,  50 each: off  5206 /  9266, on  5059 / 10682, more by -66 (-365 to 438); whose they are 20
+ 10106 dirty in   81 runs,  10 each: off 26892 / 44923, on 23657 / 33104, more by -1944 (-7710 to -427); whose they are 135
+  1059 dirty in 1040 runs,  50 each: off  4562 /  9868, on  5414 /  7153, more by 182 (-167 to 727); whose they are 22
+  5104 dirty in 5065 runs,  10 each: off 17665 / 19763, on 14112 / 19686, more by -644 (-3661 to 377); whose they are 73
+[2m2026-12-28T03:28:56.793832Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness was not asked whose:
+[2m2026-12-28T03:28:57.046624Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpljz4Ms/vmm.sock
+[2m2026-12-28T03:28:57.095781Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m288
+[2m2026-12-28T03:28:57.114666Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18352 [3msteps_us[0m[2m=[0m"vm=826 memory=3922 disks=106 nets=0 devices=53 processors=202 set=13101 started=130 told=0"
+[2m2026-12-28T03:28:57.114750Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m18488 [3mpaused[0m[2m=[0mfalse
+   213 dirty in   88 runs,  50 each: off  2268 /  3620, on  2251 /  4030, more by  45 (-113 to 186)
+  1121 dirty in   92 runs,  50 each: off  5684 /  9554, on  5612 /  9403, more by 105 (-479 to 749)
+ 10155 dirty in  109 runs,  10 each: off 24700 / 53781, on 32302 / 52872, more by 1666 (236 to 6172)
+  1123 dirty in 1076 runs,  50 each: off  4591 /  9429, on  4774 / 10030, more by 115 (-304 to 450)
+  5152 dirty in 5091 runs,  10 each: off 19531 / 33360, on 20030 / 21620, more by 1983 (-6126 to 4102)
+[2m2026-12-28T03:29:24.605957Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:29:24.856105Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpKIPViU/vmm.sock
+[2m2026-12-28T03:29:24.905231Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m173
+[2m2026-12-28T03:29:24.928492Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m22717 [3msteps_us[0m[2m=[0m"vm=687 memory=10594 disks=96 nets=0 devices=42 processors=193 set=11014 started=81 told=0"
+[2m2026-12-28T03:29:24.928559Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m22826 [3mpaused[0m[2m=[0mfalse
+   253 dirty in  141 runs,  50 each: off  4175 / 11453, on  3987 / 11180, more by -80 (-653 to 623); whose they are 15
+  1158 dirty in  141 runs,  50 each: off  5513 /  8697, on  5413 /  8952, more by -147 (-492 to 437); whose they are 19
+ 10187 dirty in  157 runs,  10 each: off 24734 / 53519, on 24593 / 36416, more by 229 (-11168 to 2042); whose they are 137
+  1160 dirty in 1126 runs,  50 each: off  5759 /  9658, on  5715 / 10317, more by 188 (-241 to 536); whose they are 25
+  5181 dirty in 5138 runs,  10 each: off 16129 / 22326, on 14866 / 20426, more by  60 (-1511 to 188); whose they are 58
+[2m2026-12-28T03:29:53.241782Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS
+ 03:29:53 up 1 day,  4:08,  0 user,  load average: 1.40, 1.98, 2.45
+stolen: 0.0%; clean: yes
+@ view clean=yes kind=100-together dirty=170 runs=61 pairs=50 off=1300 on=1323 more=17
+@ view clean=yes kind=1000-together dirty=1164 runs=143 pairs=50 off=4421 on=4599 more=48
+@ view clean=yes kind=10000-together dirty=10192 runs=164 pairs=10 off=24023 on=32617 more=2742
+@ view clean=yes kind=1000-alone dirty=1164 runs=1129 pairs=50 off=4729 on=4789 more=33
+@ view clean=yes kind=5000-alone dirty=5187 runs=5142 pairs=10 off=19743 on=18531 more=552
+@ view clean=yes kind=100-together dirty=155 runs=51 pairs=50 off=1428 on=1454 more=25
+@ view clean=yes kind=1000-together dirty=1057 runs=53 pairs=50 off=5206 on=5059 more=-66
+@ view clean=yes kind=10000-together dirty=10106 runs=81 pairs=10 off=26892 on=23657 more=-1944
+@ view clean=yes kind=1000-alone dirty=1059 runs=1040 pairs=50 off=4562 on=5414 more=182
+@ view clean=yes kind=5000-alone dirty=5104 runs=5065 pairs=10 off=17665 on=14112 more=-644
+@ view clean=yes kind=100-together dirty=213 runs=88 pairs=50 off=2268 on=2251 more=45
+@ view clean=yes kind=1000-together dirty=1121 runs=92 pairs=50 off=5684 on=5612 more=105
+@ view clean=yes kind=10000-together dirty=10155 runs=109 pairs=10 off=24700 on=32302 more=1666
+@ view clean=yes kind=1000-alone dirty=1123 runs=1076 pairs=50 off=4591 on=4774 more=115
+@ view clean=yes kind=5000-alone dirty=5152 runs=5091 pairs=10 off=19531 on=20030 more=1983
+@ view clean=yes kind=100-together dirty=253 runs=141 pairs=50 off=4175 on=3987 more=-80
+@ view clean=yes kind=1000-together dirty=1158 runs=141 pairs=50 off=5513 on=5413 more=-147
+@ view clean=yes kind=10000-together dirty=10187 runs=157 pairs=10 off=24734 on=24593 more=229
+@ view clean=yes kind=1000-alone dirty=1160 runs=1126 pairs=50 off=5759 on=5715 more=188
+@ view clean=yes kind=5000-alone dirty=5181 runs=5138 pairs=10 off=16129 on=14866 more=60
+== round 2
+ 03:29:56 up 1 day,  4:08,  0 user,  load average: 1.29, 1.95, 2.44
+busy before: 1% of one processor
+Allocated inode: 529
+Allocated inode: 530
+The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median of what each was more than the one beside it (and the quarters).
+The harness was not asked whose:
+[2m2026-12-28T03:29:57.713590Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpHybxkR/vmm.sock
+[2m2026-12-28T03:29:57.762065Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m238
+[2m2026-12-28T03:29:57.786201Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m23559 [3msteps_us[0m[2m=[0m"vm=655 memory=9755 disks=83 nets=0 devices=47 processors=166 set=12762 started=80 told=0"
+[2m2026-12-28T03:29:57.786258Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m23669 [3mpaused[0m[2m=[0mfalse
+   223 dirty in   98 runs,  50 each: off  4096 / 11395, on  4189 / 11817, more by -81 (-1007 to 1087)
+  1166 dirty in  133 runs,  50 each: off  4487 /  9011, on  4521 /  9160, more by  -4 (-312 to 540)
+ 10231 dirty in  176 runs,  10 each: off 26015 / 47619, on 28385 / 35468, more by 2207 (288 to 3623)
+  1168 dirty in 1127 runs,  50 each: off  4970 / 13675, on  5704 / 13631, more by 157 (-188 to 915)
+  5188 dirty in 5136 runs,  10 each: off 14479 / 15251, on 16115 / 22235, more by 1783 (494 to 6454)
+[2m2026-12-28T03:30:25.938030Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:30:26.195455Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpy35Cw3/vmm.sock
+[2m2026-12-28T03:30:26.245637Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m253
+[2m2026-12-28T03:30:26.271285Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m25019 [3msteps_us[0m[2m=[0m"vm=749 memory=10123 disks=163 nets=0 devices=53 processors=339 set=13466 started=112 told=0"
+[2m2026-12-28T03:30:26.271377Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m25180 [3mpaused[0m[2m=[0mfalse
+   152 dirty in   52 runs,  50 each: off  1624 /  1979, on  1620 /  2107, more by  11 (-163 to 118); whose they are 7
+  1072 dirty in   61 runs,  50 each: off  3967 /  6575, on  4084 /  7286, more by 117 (-203 to 406); whose they are 22
+ 10103 dirty in   82 runs,  10 each: off 27668 / 34140, on 27933 / 33425, more by 4467 (-8253 to 7321); whose they are 86
+  1074 dirty in 1044 runs,  50 each: off  5426 /  8730, on  5253 / 10105, more by 166 (-369 to 844); whose they are 22
+  5103 dirty in 5065 runs,  10 each: off 14409 / 29711, on 20590 / 25267, more by 3248 (-964 to 7273); whose they are 66
+[2m2026-12-28T03:30:52.097919Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness was not asked whose:
+[2m2026-12-28T03:30:52.345310Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpQuhTyS/vmm.sock
+[2m2026-12-28T03:30:52.394963Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m268
+[2m2026-12-28T03:30:52.416344Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m20792 [3msteps_us[0m[2m=[0m"vm=673 memory=8839 disks=101 nets=0 devices=44 processors=199 set=10829 started=97 told=0"
+[2m2026-12-28T03:30:52.416420Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m20929 [3mpaused[0m[2m=[0mfalse
+   167 dirty in   59 runs,  50 each: off  1647 /  2702, on  1584 /  2533, more by  -4 (-103 to 97)
+  1073 dirty in   60 runs,  50 each: off  4869 /  8990, on  4201 / 10074, more by -67 (-350 to 235)
+ 10153 dirty in  110 runs,  10 each: off 25938 / 49157, on 27942 / 52719, more by 628 (-8353 to 9806)
+  1075 dirty in 1047 runs,  50 each: off  4335 /  9802, on  4221 / 10099, more by  93 (-371 to 462)
+  5099 dirty in 5057 runs,  10 each: off 14749 / 34158, on 15172 / 32578, more by 208 (-395 to 966)
+[2m2026-12-28T03:31:18.165918Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:31:18.417020Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpmr1bHB/vmm.sock
+[2m2026-12-28T03:31:18.466587Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m234
+[2m2026-12-28T03:31:18.486892Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m19805 [3msteps_us[0m[2m=[0m"vm=778 memory=5181 disks=106 nets=0 devices=55 processors=207 set=13361 started=104 told=0"
+[2m2026-12-28T03:31:18.486972Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m19965 [3mpaused[0m[2m=[0mfalse
+   154 dirty in   47 runs,  50 each: off  1528 /  3153, on  1474 /  2898, more by -38 (-178 to 86); whose they are 5
+  1056 dirty in   48 runs,  50 each: off  3945 /  9466, on  3933 /  7750, more by  43 (-385 to 465); whose they are 19
+ 10105 dirty in   79 runs,  10 each: off 23906 / 33737, on 27810 / 51780, more by 3771 (-862 to 6839); whose they are 137
+  1058 dirty in 1041 runs,  50 each: off  5201 / 11240, on  5664 / 11773, more by 141 (-624 to 1301); whose they are 19
+  5099 dirty in 5065 runs,  10 each: off 20176 / 31300, on 18616 / 20784, more by 608 (-5428 to 3350); whose they are 45
+[2m2026-12-28T03:31:44.105662Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS
+ 03:31:44 up 1 day,  4:10,  0 user,  load average: 1.14, 1.68, 2.28
+stolen: 0.0%; clean: yes
+@ view clean=yes kind=100-together dirty=223 runs=98 pairs=50 off=4096 on=4189 more=-81
+@ view clean=yes kind=1000-together dirty=1166 runs=133 pairs=50 off=4487 on=4521 more=-4
+@ view clean=yes kind=10000-together dirty=10231 runs=176 pairs=10 off=26015 on=28385 more=2207
+@ view clean=yes kind=1000-alone dirty=1168 runs=1127 pairs=50 off=4970 on=5704 more=157
+@ view clean=yes kind=5000-alone dirty=5188 runs=5136 pairs=10 off=14479 on=16115 more=1783
+@ view clean=yes kind=100-together dirty=152 runs=52 pairs=50 off=1624 on=1620 more=11
+@ view clean=yes kind=1000-together dirty=1072 runs=61 pairs=50 off=3967 on=4084 more=117
+@ view clean=yes kind=10000-together dirty=10103 runs=82 pairs=10 off=27668 on=27933 more=4467
+@ view clean=yes kind=1000-alone dirty=1074 runs=1044 pairs=50 off=5426 on=5253 more=166
+@ view clean=yes kind=5000-alone dirty=5103 runs=5065 pairs=10 off=14409 on=20590 more=3248
+@ view clean=yes kind=100-together dirty=167 runs=59 pairs=50 off=1647 on=1584 more=-4
+@ view clean=yes kind=1000-together dirty=1073 runs=60 pairs=50 off=4869 on=4201 more=-67
+@ view clean=yes kind=10000-together dirty=10153 runs=110 pairs=10 off=25938 on=27942 more=628
+@ view clean=yes kind=1000-alone dirty=1075 runs=1047 pairs=50 off=4335 on=4221 more=93
+@ view clean=yes kind=5000-alone dirty=5099 runs=5057 pairs=10 off=14749 on=15172 more=208
+@ view clean=yes kind=100-together dirty=154 runs=47 pairs=50 off=1528 on=1474 more=-38
+@ view clean=yes kind=1000-together dirty=1056 runs=48 pairs=50 off=3945 on=3933 more=43
+@ view clean=yes kind=10000-together dirty=10105 runs=79 pairs=10 off=23906 on=27810 more=3771
+@ view clean=yes kind=1000-alone dirty=1058 runs=1041 pairs=50 off=5201 on=5664 more=141
+@ view clean=yes kind=5000-alone dirty=5099 runs=5065 pairs=10 off=20176 on=18616 more=608
+== round 3
+ 03:31:47 up 1 day,  4:10,  0 user,  load average: 1.14, 1.68, 2.28
+busy before: 1% of one processor
+Allocated inode: 529
+Allocated inode: 530
+The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median of what each was more than the one beside it (and the quarters).
+The harness was not asked whose:
+[2m2026-12-28T03:31:48.518771Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpgzQ6uY/vmm.sock
+[2m2026-12-28T03:31:48.566933Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m208
+[2m2026-12-28T03:31:48.592087Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m24783 [3msteps_us[0m[2m=[0m"vm=645 memory=9100 disks=100 nets=0 devices=42 processors=340 set=14443 started=102 told=0"
+[2m2026-12-28T03:31:48.592157Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m24910 [3mpaused[0m[2m=[0mfalse
+   168 dirty in   61 runs,  50 each: off  1409 /  2038, on  1459 /  2401, more by  65 (-64 to 136)
+  1071 dirty in   60 runs,  50 each: off  4153 /  8246, on  4104 / 10456, more by  21 (-1362 to 379)
+ 10112 dirty in   87 runs,  10 each: off 34088 / 56120, on 37329 / 55584, more by 3111 (-14933 to 15108)
+  1073 dirty in 1046 runs,  50 each: off  4226 /  9003, on  4350 /  8833, more by  -5 (-284 to 303)
+  5107 dirty in 5067 runs,  10 each: off 15615 / 22029, on 15891 / 21700, more by 746 (-3464 to 2079)
+[2m2026-12-28T03:32:14.749829Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:32:14.996571Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpkkn8fX/vmm.sock
+[2m2026-12-28T03:32:15.046296Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m199
+[2m2026-12-28T03:32:15.064102Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m17228 [3msteps_us[0m[2m=[0m"vm=842 memory=5380 disks=108 nets=0 devices=42 processors=217 set=10544 started=85 told=0"
+[2m2026-12-28T03:32:15.064175Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m17359 [3mpaused[0m[2m=[0mfalse
+   154 dirty in   52 runs,  50 each: off  1543 /  3014, on  1603 /  2618, more by  -5 (-160 to 114); whose they are 7
+  1056 dirty in   51 runs,  50 each: off  4454 /  8047, on  4040 /  7869, more by  47 (-270 to 272); whose they are 15
+ 10105 dirty in   76 runs,  10 each: off 31645 / 54432, on 24535 / 52689, more by -91 (-1743 to 1310); whose they are 89
+  1058 dirty in 1037 runs,  50 each: off  5111 /  8135, on  5204 /  8744, more by 117 (-239 to 395); whose they are 20
+  5099 dirty in 5057 runs,  10 each: off 14079 / 15358, on 14550 / 22030, more by 777 (48 to 1002); whose they are 45
+[2m2026-12-28T03:32:40.845928Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness was not asked whose:
+[2m2026-12-28T03:32:41.117862Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpBopK8j/vmm.sock
+[2m2026-12-28T03:32:41.167434Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m231
+[2m2026-12-28T03:32:41.187397Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m19421 [3msteps_us[0m[2m=[0m"vm=819 memory=4268 disks=118 nets=0 devices=59 processors=208 set=13856 started=82 told=0"
+[2m2026-12-28T03:32:41.187469Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m19553 [3mpaused[0m[2m=[0mfalse
+   223 dirty in  109 runs,  50 each: off  1848 /  3069, on  1836 /  3285, more by  63 (-129 to 134)
+  1125 dirty in  109 runs,  50 each: off  4208 /  8849, on  4245 /  8453, more by -59 (-422 to 415)
+ 10196 dirty in  153 runs,  10 each: off 26290 / 58087, on 29581 / 43513, more by  98 (-5049 to 4003)
+  1127 dirty in 1095 runs,  50 each: off  4480 / 12452, on  4687 /  9267, more by  62 (-137 to 316)
+  5154 dirty in 5111 runs,  10 each: off 14174 / 33505, on 20014 / 32891, more by 3968 (-51 to 6317)
+[2m2026-12-28T03:33:08.434104Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:33:08.711256Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp5QLtbp/vmm.sock
+[2m2026-12-28T03:33:08.760736Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m211
+[2m2026-12-28T03:33:08.781080Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m19717 [3msteps_us[0m[2m=[0m"vm=668 memory=7004 disks=102 nets=0 devices=49 processors=186 set=11599 started=98 told=0"
+[2m2026-12-28T03:33:08.781144Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m19821 [3mpaused[0m[2m=[0mfalse
+   154 dirty in   51 runs,  50 each: off  1550 /  2364, on  1533 /  2672, more by  42 (-153 to 145); whose they are 8
+  1056 dirty in   51 runs,  50 each: off  4647 /  7741, on  4369 /  7808, more by -20 (-595 to 280); whose they are 21
+ 10104 dirty in   79 runs,  10 each: off 31309 / 53108, on 26153 / 52710, more by 2006 (-5884 to 7382); whose they are 82
+  1058 dirty in 1040 runs,  50 each: off  4510 /  8668, on  4408 /  8342, more by  -9 (-397 to 317); whose they are 21
+  5098 dirty in 5061 runs,  10 each: off 15050 / 29383, on 17020 / 32692, more by 2060 (-5604 to 4193); whose they are 72
+[2m2026-12-28T03:33:33.997774Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS
+ 03:33:34 up 1 day,  4:11,  0 user,  load average: 1.26, 1.54, 2.16
+stolen: 0.0%; clean: yes
+@ view clean=yes kind=100-together dirty=168 runs=61 pairs=50 off=1409 on=1459 more=65
+@ view clean=yes kind=1000-together dirty=1071 runs=60 pairs=50 off=4153 on=4104 more=21
+@ view clean=yes kind=10000-together dirty=10112 runs=87 pairs=10 off=34088 on=37329 more=3111
+@ view clean=yes kind=1000-alone dirty=1073 runs=1046 pairs=50 off=4226 on=4350 more=-5
+@ view clean=yes kind=5000-alone dirty=5107 runs=5067 pairs=10 off=15615 on=15891 more=746
+@ view clean=yes kind=100-together dirty=154 runs=52 pairs=50 off=1543 on=1603 more=-5
+@ view clean=yes kind=1000-together dirty=1056 runs=51 pairs=50 off=4454 on=4040 more=47
+@ view clean=yes kind=10000-together dirty=10105 runs=76 pairs=10 off=31645 on=24535 more=-91
+@ view clean=yes kind=1000-alone dirty=1058 runs=1037 pairs=50 off=5111 on=5204 more=117
+@ view clean=yes kind=5000-alone dirty=5099 runs=5057 pairs=10 off=14079 on=14550 more=777
+@ view clean=yes kind=100-together dirty=223 runs=109 pairs=50 off=1848 on=1836 more=63
+@ view clean=yes kind=1000-together dirty=1125 runs=109 pairs=50 off=4208 on=4245 more=-59
+@ view clean=yes kind=10000-together dirty=10196 runs=153 pairs=10 off=26290 on=29581 more=98
+@ view clean=yes kind=1000-alone dirty=1127 runs=1095 pairs=50 off=4480 on=4687 more=62
+@ view clean=yes kind=5000-alone dirty=5154 runs=5111 pairs=10 off=14174 on=20014 more=3968
+@ view clean=yes kind=100-together dirty=154 runs=51 pairs=50 off=1550 on=1533 more=42
+@ view clean=yes kind=1000-together dirty=1056 runs=51 pairs=50 off=4647 on=4369 more=-20
+@ view clean=yes kind=10000-together dirty=10104 runs=79 pairs=10 off=31309 on=26153 more=2006
+@ view clean=yes kind=1000-alone dirty=1058 runs=1040 pairs=50 off=4510 on=4408 more=-9
+@ view clean=yes kind=5000-alone dirty=5098 runs=5061 pairs=10 off=15050 on=17020 more=2060
+== round 4
+ 03:33:37 up 1 day,  4:11,  0 user,  load average: 1.16, 1.51, 2.15
+busy before: 2% of one processor
+Allocated inode: 529
+Allocated inode: 530
+The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median of what each was more than the one beside it (and the quarters).
+The harness was not asked whose:
+[2m2026-12-28T03:33:38.439476Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpCDA2Bv/vmm.sock
+[2m2026-12-28T03:33:38.489386Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m248
+[2m2026-12-28T03:33:38.512785Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m22887 [3msteps_us[0m[2m=[0m"vm=664 memory=10544 disks=138 nets=0 devices=46 processors=217 set=11163 started=103 told=0"
+[2m2026-12-28T03:33:38.512863Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m23022 [3mpaused[0m[2m=[0mfalse
+   171 dirty in   58 runs,  50 each: off  1521 /  2068, on  1488 /  2080, more by -11 (-107 to 76)
+  1071 dirty in   58 runs,  50 each: off  4938 /  7666, on  4862 /  8035, more by -51 (-381 to 237)
+ 10113 dirty in   85 runs,  10 each: off 31273 / 56101, on 23724 / 54294, more by -723 (-4780 to 689)
+  1075 dirty in 1046 runs,  50 each: off  4418 /  8407, on  4466 /  9186, more by -25 (-383 to 584)
+  5108 dirty in 5067 runs,  10 each: off 14170 / 32548, on 14618 / 19609, more by 418 (-170 to 842)
+[2m2026-12-28T03:34:04.441819Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:34:04.695813Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpFtml4n/vmm.sock
+[2m2026-12-28T03:34:04.745526Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m300
+[2m2026-12-28T03:34:04.771121Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m25122 [3msteps_us[0m[2m=[0m"vm=765 memory=10297 disks=116 nets=0 devices=51 processors=213 set=13555 started=111 told=0"
+[2m2026-12-28T03:34:04.771205Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m25248 [3mpaused[0m[2m=[0mfalse
+   154 dirty in   51 runs,  50 each: off  1476 /  2669, on  1452 /  2006, more by  16 (-136 to 98); whose they are 8
+  1157 dirty in  138 runs,  50 each: off  4435 / 10546, on  4483 /  9844, more by -81 (-525 to 315); whose they are 18
+ 10188 dirty in  156 runs,  10 each: off 23957 / 35478, on 24128 / 37369, more by 440 (-1515 to 2184); whose they are 90
+  1159 dirty in 1124 runs,  50 each: off  5579 / 17265, on  4747 / 17651, more by  88 (-1577 to 467); whose they are 23
+  5182 dirty in 5136 runs,  10 each: off 21479 / 34965, on 19967 / 34729, more by 688 (-835 to 7227); whose they are 77
+[2m2026-12-28T03:34:31.785717Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness was not asked whose:
+[2m2026-12-28T03:34:32.033416Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpV7SHd3/vmm.sock
+[2m2026-12-28T03:34:32.081058Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m338
+[2m2026-12-28T03:34:32.100587Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18960 [3msteps_us[0m[2m=[0m"vm=1169 memory=6262 disks=98 nets=0 devices=40 processors=289 set=11000 started=92 told=0"
+[2m2026-12-28T03:34:32.100647Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m19087 [3mpaused[0m[2m=[0mfalse
+   220 dirty in  105 runs,  50 each: off  4415 / 12313, on  4281 /  6013, more by  -3 (-711 to 400)
+  1163 dirty in  141 runs,  50 each: off  4114 /  8932, on  4276 /  8913, more by  40 (-300 to 552)
+ 10191 dirty in  161 runs,  10 each: off 26714 / 53918, on 25472 / 52314, more by   0 (-2185 to 2236)
+  1165 dirty in 1129 runs,  50 each: off  5209 / 11380, on  5735 / 10262, more by   5 (-232 to 392)
+  5186 dirty in 5142 runs,  10 each: off 14070 / 19946, on 15924 / 21455, more by 2325 (98 to 5673)
+[2m2026-12-28T03:34:59.846140Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:35:00.091291Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpysIjHJ/vmm.sock
+[2m2026-12-28T03:35:00.141286Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m227
+[2m2026-12-28T03:35:00.164299Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m22487 [3msteps_us[0m[2m=[0m"vm=674 memory=10547 disks=79 nets=0 devices=52 processors=239 set=10818 started=69 told=0"
+[2m2026-12-28T03:35:00.164348Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m22589 [3mpaused[0m[2m=[0mfalse
+   153 dirty in   54 runs,  50 each: off  1345 /  2997, on  1372 /  2492, more by  21 (-125 to 89); whose they are 7
+  1055 dirty in   53 runs,  50 each: off  5065 /  9443, on  5296 /  7733, more by  20 (-524 to 470); whose they are 21
+ 10103 dirty in   85 runs,  10 each: off 27723 / 56513, on 35270 / 52744, more by 6457 (-1373 to 21908); whose they are 133
+  1056 dirty in 1040 runs,  50 each: off  4088 /  9724, on  4395 / 10655, more by 108 (-78 to 635); whose they are 20
+  5097 dirty in 5065 runs,  10 each: off 14233 / 32286, on 20430 / 33450, more by 1316 (168 to 9323); whose they are 73
+[2m2026-12-28T03:35:26.177807Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS
+ 03:35:26 up 1 day,  4:13,  0 user,  load average: 1.22, 1.45, 2.05
+stolen: 0.0%; clean: yes
+@ view clean=yes kind=100-together dirty=171 runs=58 pairs=50 off=1521 on=1488 more=-11
+@ view clean=yes kind=1000-together dirty=1071 runs=58 pairs=50 off=4938 on=4862 more=-51
+@ view clean=yes kind=10000-together dirty=10113 runs=85 pairs=10 off=31273 on=23724 more=-723
+@ view clean=yes kind=1000-alone dirty=1075 runs=1046 pairs=50 off=4418 on=4466 more=-25
+@ view clean=yes kind=5000-alone dirty=5108 runs=5067 pairs=10 off=14170 on=14618 more=418
+@ view clean=yes kind=100-together dirty=154 runs=51 pairs=50 off=1476 on=1452 more=16
+@ view clean=yes kind=1000-together dirty=1157 runs=138 pairs=50 off=4435 on=4483 more=-81
+@ view clean=yes kind=10000-together dirty=10188 runs=156 pairs=10 off=23957 on=24128 more=440
+@ view clean=yes kind=1000-alone dirty=1159 runs=1124 pairs=50 off=5579 on=4747 more=88
+@ view clean=yes kind=5000-alone dirty=5182 runs=5136 pairs=10 off=21479 on=19967 more=688
+@ view clean=yes kind=100-together dirty=220 runs=105 pairs=50 off=4415 on=4281 more=-3
+@ view clean=yes kind=1000-together dirty=1163 runs=141 pairs=50 off=4114 on=4276 more=40
+@ view clean=yes kind=10000-together dirty=10191 runs=161 pairs=10 off=26714 on=25472 more=0
+@ view clean=yes kind=1000-alone dirty=1165 runs=1129 pairs=50 off=5209 on=5735 more=5
+@ view clean=yes kind=5000-alone dirty=5186 runs=5142 pairs=10 off=14070 on=15924 more=2325
+@ view clean=yes kind=100-together dirty=153 runs=54 pairs=50 off=1345 on=1372 more=21
+@ view clean=yes kind=1000-together dirty=1055 runs=53 pairs=50 off=5065 on=5296 more=20
+@ view clean=yes kind=10000-together dirty=10103 runs=85 pairs=10 off=27723 on=35270 more=6457
+@ view clean=yes kind=1000-alone dirty=1056 runs=1040 pairs=50 off=4088 on=4395 more=108
+@ view clean=yes kind=5000-alone dirty=5097 runs=5065 pairs=10 off=14233 on=20430 more=1316
+== round 5
+ 03:35:29 up 1 day,  4:13,  0 user,  load average: 1.22, 1.45, 2.05
+busy before: 1% of one processor
+Allocated inode: 529
+Allocated inode: 530
+The rewind as its caller sees it, us, nested: median / p99 without the pages asked for, and with; the median of what each was more than the one beside it (and the quarters).
+The harness was not asked whose:
+[2m2026-12-28T03:35:30.577109Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpcBPSVr/vmm.sock
+[2m2026-12-28T03:35:30.626890Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m262
+[2m2026-12-28T03:35:30.644374Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16963 [3msteps_us[0m[2m=[0m"vm=663 memory=4984 disks=95 nets=0 devices=41 processors=184 set=10895 started=89 told=0"
+[2m2026-12-28T03:35:30.644444Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m17099 [3mpaused[0m[2m=[0mfalse
+   224 dirty in  109 runs,  50 each: off  1831 /  3878, on  1801 /  3432, more by   2 (-187 to 212)
+  1128 dirty in  109 runs,  50 each: off  4223 /  9167, on  4083 / 10911, more by -30 (-632 to 272)
+ 10155 dirty in  129 runs,  10 each: off 24230 / 50316, on 23772 / 35350, more by 480 (-2048 to 895)
+  1130 dirty in 1096 runs,  50 each: off  4401 /  9984, on  4362 / 12107, more by  79 (-1221 to 382)
+  5150 dirty in 5109 runs,  10 each: off 16806 / 26205, on 17035 / 20291, more by 603 (-1221 to 1054)
+[2m2026-12-28T03:35:57.389577Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:35:57.634334Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpsrfjfP/vmm.sock
+[2m2026-12-28T03:35:57.683618Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m201
+[2m2026-12-28T03:35:57.704390Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m20385 [3msteps_us[0m[2m=[0m"vm=620 memory=8429 disks=85 nets=0 devices=40 processors=198 set=10932 started=72 told=0"
+[2m2026-12-28T03:35:57.704438Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m20474 [3mpaused[0m[2m=[0mfalse
+   161 dirty in   53 runs,  50 each: off  1351 /  2664, on  1344 /  2567, more by -16 (-70 to 35); whose they are 6
+  1063 dirty in   52 runs,  50 each: off  5085 /  8217, on  5170 /  8914, more by 126 (-414 to 1209); whose they are 20
+ 10188 dirty in  148 runs,  10 each: off 24723 / 54867, on 32661 / 53469, more by  50 (-14265 to 10013); whose they are 195
+  1065 dirty in 1039 runs,  50 each: off  4164 / 10157, on  4164 / 10392, more by  13 (-420 to 378); whose they are 18
+  5177 dirty in 5127 runs,  10 each: off 14313 / 36481, on 14534 / 35981, more by 699 (-1962 to 970); whose they are 76
+[2m2026-12-28T03:36:23.361852Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness was not asked whose:
+[2m2026-12-28T03:36:23.604777Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpJHTIiF/vmm.sock
+[2m2026-12-28T03:36:23.653489Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m229
+[2m2026-12-28T03:36:23.676566Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m22553 [3msteps_us[0m[2m=[0m"vm=676 memory=10370 disks=98 nets=0 devices=57 processors=206 set=11055 started=80 told=0"
+[2m2026-12-28T03:36:23.676630Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m22666 [3mpaused[0m[2m=[0mfalse
+   171 dirty in   61 runs,  50 each: off  1627 /  2900, on  1564 /  2300, more by -28 (-107 to 44)
+  1161 dirty in  142 runs,  50 each: off  6468 / 15853, on  7133 / 13846, more by  59 (-1550 to 1730)
+ 10191 dirty in  162 runs,  10 each: off 27631 / 54769, on 33652 / 52232, more by 7118 (-4205 to 18063)
+  1124 dirty in 1093 runs,  50 each: off  6479 / 16836, on  6771 / 17427, more by -55 (-2484 to 3457)
+  5186 dirty in 5142 runs,  10 each: off 14156 / 36094, on 14827 / 35285, more by 725 (-1061 to 1664)
+[2m2026-12-28T03:36:51.177857Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+The harness told whose the pages are:
+[2m2026-12-28T03:36:51.425571Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp3loes9/vmm.sock
+[2m2026-12-28T03:36:51.474850Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m220
+[2m2026-12-28T03:36:51.496656Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m21278 [3msteps_us[0m[2m=[0m"vm=667 memory=9040 disks=133 nets=0 devices=46 processors=187 set=11092 started=102 told=0"
+[2m2026-12-28T03:36:51.496725Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m21406 [3mpaused[0m[2m=[0mfalse
+   216 dirty in  103 runs,  50 each: off  1919 /  3218, on  1926 /  3343, more by  -7 (-139 to 203); whose they are 10
+  1118 dirty in  104 runs,  50 each: off  4121 /  8910, on  4254 /  8102, more by  21 (-276 to 343); whose they are 17
+ 10148 dirty in  117 runs,  10 each: off 26595 / 52956, on 25244 / 33102, more by -132 (-7879 to 1018); whose they are 92
+  1120 dirty in 1092 runs,  50 each: off  4603 /  8729, on  4627 /  9087, more by  94 (-287 to 362); whose they are 24
+  5142 dirty in 5100 runs,  10 each: off 14147 / 31379, on 14809 / 45171, more by 570 (-1929 to 4167); whose they are 75
+[2m2026-12-28T03:37:17.913782Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+PASS
+ 03:37:18 up 1 day,  4:15,  0 user,  load average: 1.12, 1.32, 1.93
+stolen: 0.0%; clean: yes
+@ view clean=yes kind=100-together dirty=224 runs=109 pairs=50 off=1831 on=1801 more=2
+@ view clean=yes kind=1000-together dirty=1128 runs=109 pairs=50 off=4223 on=4083 more=-30
+@ view clean=yes kind=10000-together dirty=10155 runs=129 pairs=10 off=24230 on=23772 more=480
+@ view clean=yes kind=1000-alone dirty=1130 runs=1096 pairs=50 off=4401 on=4362 more=79
+@ view clean=yes kind=5000-alone dirty=5150 runs=5109 pairs=10 off=16806 on=17035 more=603
+@ view clean=yes kind=100-together dirty=161 runs=53 pairs=50 off=1351 on=1344 more=-16
+@ view clean=yes kind=1000-together dirty=1063 runs=52 pairs=50 off=5085 on=5170 more=126
+@ view clean=yes kind=10000-together dirty=10188 runs=148 pairs=10 off=24723 on=32661 more=50
+@ view clean=yes kind=1000-alone dirty=1065 runs=1039 pairs=50 off=4164 on=4164 more=13
+@ view clean=yes kind=5000-alone dirty=5177 runs=5127 pairs=10 off=14313 on=14534 more=699
+@ view clean=yes kind=100-together dirty=171 runs=61 pairs=50 off=1627 on=1564 more=-28
+@ view clean=yes kind=1000-together dirty=1161 runs=142 pairs=50 off=6468 on=7133 more=59
+@ view clean=yes kind=10000-together dirty=10191 runs=162 pairs=10 off=27631 on=33652 more=7118
+@ view clean=yes kind=1000-alone dirty=1124 runs=1093 pairs=50 off=6479 on=6771 more=-55
+@ view clean=yes kind=5000-alone dirty=5186 runs=5142 pairs=10 off=14156 on=14827 more=725
+@ view clean=yes kind=100-together dirty=216 runs=103 pairs=50 off=1919 on=1926 more=-7
+@ view clean=yes kind=1000-together dirty=1118 runs=104 pairs=50 off=4121 on=4254 more=21
+@ view clean=yes kind=10000-together dirty=10148 runs=117 pairs=10 off=26595 on=25244 more=-132
+@ view clean=yes kind=1000-alone dirty=1120 runs=1092 pairs=50 off=4603 on=4627 more=94
+@ view clean=yes kind=5000-alone dirty=5142 runs=5100 pairs=10 off=14147 on=14809 more=570

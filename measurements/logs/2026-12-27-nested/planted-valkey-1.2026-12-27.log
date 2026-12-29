@@ -1,0 +1,49 @@
+on-host: the host is held by T-20 since 2026-12-27T08:21:54Z; waiting up to 3600 s
+ 08:30:36 up  9:08,  0 user,  load average: 6.47, 9.37, 8.25
+== module, planted
+1: total: time=54.4s execs=585 execs/s=11 corpus=212 edges=1556 crashes=1 hangs=0
+1: crash, first at execution 585: BUG: KASAN: slab-use-after-free in mem_eqlBytes__1505.constprop.0+0xb1e in list_find__func_17 < control_createRegion < virtax_control_ioctl
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=50.3s execs=521 execs/s=10 corpus=187 edges=1488 crashes=1 hangs=0
+2: crash, first at execution 521: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=52.5s execs=558 execs/s=11 corpus=200 edges=1554 crashes=1 hangs=0
+3: crash, first at execution 558: BUG: KASAN: slab-use-after-free in virtax_control_ioctl+0x5693 in virtax_control_unlocked_ioctl
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=56.8s execs=636 execs/s=11 corpus=200 edges=1567 crashes=1 hangs=0
+4: crash, first at execution 636: BUG: KASAN: slab-use-after-free in virtax_control_ioctl+0x5693 in virtax_control_unlocked_ioctl
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+5: total: time=95.2s execs=1301 execs/s=14 corpus=299 edges=1747 crashes=1 hangs=0
+5: crash, first at execution 1301: BUG: KASAN: slab-use-after-free in mem_eqlBytes__1505.constprop.0+0xb1e in list_find__func_17 < virtax_control_ioctl < virtax_control_unlocked_ioctl
+5: oracle: 1/1 exact, one rewind in 1000 looked at
+6: total: time=32.0s execs=334 execs/s=10 corpus=155 edges=1520 crashes=1 hangs=0
+6: crash, first at execution 334: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+6: oracle: 0/0 exact, one rewind in 1000 looked at
+7: total: time=53.0s execs=563 execs/s=11 corpus=205 edges=1588 crashes=1 hangs=0
+7: crash, first at execution 563: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+7: oracle: 0/0 exact, one rewind in 1000 looked at
+8: total: time=93.2s execs=1279 execs/s=14 corpus=291 edges=1758 crashes=1 hangs=0
+8: crash, first at execution 1279: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+8: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=8 execs=5777 execs/s=91.4 crashes=4 hangs=0 exact=2/2
+== Valkey, planted
+1: total: time=480.1s execs=1609 execs/s=3 corpus=748 edges=8492 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=480.1s execs=1403 execs/s=3 corpus=708 edges=8371 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=480.3s execs=1873 execs/s=4 corpus=761 edges=8682 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=480.6s execs=1816 execs/s=4 corpus=772 edges=8643 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+5: total: time=480.2s execs=1662 execs/s=3 corpus=762 edges=8630 crashes=0 hangs=0
+5: oracle: 1/1 exact, one rewind in 1000 looked at
+6: total: time=480.1s execs=1917 execs/s=4 corpus=839 edges=8686 crashes=0 hangs=0
+6: oracle: 1/1 exact, one rewind in 1000 looked at
+7: total: time=480.2s execs=1856 execs/s=4 corpus=756 edges=8564 crashes=0 hangs=0
+7: oracle: 1/1 exact, one rewind in 1000 looked at
+8: total: time=480.0s execs=2014 execs/s=4 corpus=833 edges=8692 crashes=0 hangs=0
+8: oracle: 2/2 exact, one rewind in 1000 looked at
+sum: machines=8 execs=14150 execs/s=29.5 crashes=0 hangs=0 exact=9/9
+ 08:41:39 up  9:20,  0 user,  load average: 9.33, 9.81, 9.08
+Held { in_memory: Bytes(0), put_away: Bytes(0), room: Bytes(0), layers: 0, regions: 0 }
+Held { in_memory: Bytes(0), put_away: Bytes(0), room: Bytes(0), layers: 0, regions: 0 }

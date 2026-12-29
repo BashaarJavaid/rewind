@@ -1,0 +1,442 @@
+Allocated inode: 528
+Allocated inode: 529
+machine 1 of 20
+[2m2026-12-28T21:29:01.828145Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpodgQXQ/vmm.sock
+[2m2026-12-28T21:29:01.869047Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m197
+[2m2026-12-28T21:29:01.955403Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:01.971881Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15165 [3msteps_us[0m[2m=[0m"vm=1559 memory=1921 disks=88 nets=0 devices=61 processors=670 set=10748 started=109 told=0"
+[2m2026-12-28T21:29:01.971929Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m102331 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 998 pages
+       us   median      p99      max
+    pause       33       46       46
+  release     2047     4261     4261
+  devices      565      857      857
+      cpu       39       53       53
+   resume      151      169      169
+    total     2770     5018     5018
+     call    80210    82181    82181
+      run     8075    18094    18094
+  (pages)      575     1267     1267
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [860, 1080, 406, 347] to [2390, 2980, 1095, 947]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:09.950096Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 2 of 20
+[2m2026-12-28T21:29:10.191434Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpM4nAao/vmm.sock
+[2m2026-12-28T21:29:10.231815Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m292
+[2m2026-12-28T21:29:10.318201Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:10.333502Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m13988 [3msteps_us[0m[2m=[0m"vm=1560 memory=1124 disks=90 nets=0 devices=61 processors=163 set=10893 started=90 told=0"
+[2m2026-12-28T21:29:10.333547Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m101131 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1194 pages
+       us   median      p99      max
+    pause       29       36       36
+  release     1278     6757     6757
+  devices      496      973      973
+      cpu       43       52       52
+   resume      151      159      159
+    total     1996     7466     7466
+     call    79123    84984    84984
+      run    10100    20130    20130
+  (pages)     1108     1195     1195
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [828, 1030, 387, 332] to [2354, 2890, 1058, 925]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:18.238375Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 3 of 20
+[2m2026-12-28T21:29:18.483858Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpevUmEt/vmm.sock
+[2m2026-12-28T21:29:18.524419Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m438
+[2m2026-12-28T21:29:18.613377Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:18.630927Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16210 [3msteps_us[0m[2m=[0m"vm=1967 memory=1521 disks=120 nets=0 devices=63 processors=805 set=11639 started=87 told=0"
+[2m2026-12-28T21:29:18.630979Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m105847 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1270 pages
+       us   median      p99      max
+    pause       35       70       70
+  release     2365     6009     6009
+  devices      608      842      842
+      cpu       37       52       52
+   resume      155      170      170
+    total     3274     7071     7071
+     call    80617    84309    84309
+      run    14114    20173    20173
+  (pages)     1109     1304     1304
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [819, 1030, 389, 331] to [2343, 2930, 1076, 935]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:26.641281Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 4 of 20
+[2m2026-12-28T21:29:26.886194Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpNrYYuU/vmm.sock
+[2m2026-12-28T21:29:26.927008Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m259
+[2m2026-12-28T21:29:27.013261Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:27.028677Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14107 [3msteps_us[0m[2m=[0m"vm=1553 memory=1076 disks=100 nets=0 devices=62 processors=488 set=10733 started=86 told=0"
+[2m2026-12-28T21:29:27.028722Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m101235 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1331 pages
+       us   median      p99      max
+    pause       29       36       36
+  release     1754     7486     7486
+  devices      470      822      822
+      cpu       35       44       44
+   resume      132      168      168
+    total     2439     8055     8055
+     call    79516    85642    85642
+      run    11118    20096    20096
+  (pages)     1226     1437     1437
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [882, 1090, 411, 352] to [2414, 2990, 1090, 948]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:35.032173Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 5 of 20
+[2m2026-12-28T21:29:35.323092Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpCe8jJn/vmm.sock
+[2m2026-12-28T21:29:35.362786Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m209
+[2m2026-12-28T21:29:35.451020Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:35.468591Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16218 [3msteps_us[0m[2m=[0m"vm=1617 memory=1210 disks=122 nets=0 devices=71 processors=930 set=12147 started=105 told=0"
+[2m2026-12-28T21:29:35.468632Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m105423 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 566 pages
+       us   median      p99      max
+    pause       32       39       39
+  release     1121     2940     2940
+  devices      392     1143     1143
+      cpu       35       48       48
+   resume      155      173      173
+    total     1898     3834     3834
+     call    78904    81119    81119
+      run     9123    19117    19117
+  (pages)      426      752      752
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [931, 1150, 423, 370] to [2470, 3060, 1106, 979]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:43.508853Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 6 of 20
+[2m2026-12-28T21:29:43.767071Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpiwilor/vmm.sock
+[2m2026-12-28T21:29:43.807263Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m315
+[2m2026-12-28T21:29:43.896240Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:43.914577Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16944 [3msteps_us[0m[2m=[0m"vm=1906 memory=1651 disks=97 nets=0 devices=60 processors=689 set=12427 started=102 told=0"
+[2m2026-12-28T21:29:43.914637Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m107073 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 921 pages
+       us   median      p99      max
+    pause       30       47       47
+  release     1720     3726     3726
+  devices      510      783      783
+      cpu       33       70       70
+   resume      145      157      157
+    total     2478     4286     4286
+     call    79928    81431    81431
+      run    15073    20509    20509
+  (pages)      552      694      694
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [855, 1060, 364, 343] to [2427, 2970, 1063, 949]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:29:51.954661Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 7 of 20
+[2m2026-12-28T21:29:52.247117Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpv0bMVF/vmm.sock
+[2m2026-12-28T21:29:52.287909Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m220
+[2m2026-12-28T21:29:52.376375Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:29:52.394637Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16916 [3msteps_us[0m[2m=[0m"vm=1705 memory=1771 disks=94 nets=0 devices=63 processors=737 set=12435 started=102 told=0"
+[2m2026-12-28T21:29:52.394690Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m106521 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 649 pages
+       us   median      p99      max
+    pause       31       40       40
+  release     1385     2539     2539
+  devices      464      837      837
+      cpu       35       55       55
+   resume      141      175      175
+    total     1976     3221     3221
+     call    79023    80554    80554
+      run    11147    19174    19174
+  (pages)      369      709      709
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [846, 1060, 376, 342] to [2372, 2960, 1069, 943]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:00.364573Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 8 of 20
+[2m2026-12-28T21:30:00.650980Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmprcwpsq/vmm.sock
+[2m2026-12-28T21:30:00.691475Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m255
+[2m2026-12-28T21:30:00.780672Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:00.798742Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16711 [3msteps_us[0m[2m=[0m"vm=1712 memory=1459 disks=103 nets=0 devices=69 processors=952 set=12309 started=98 told=0"
+[2m2026-12-28T21:30:00.798795Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m106723 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 631 pages
+       us   median      p99      max
+    pause       29       35       35
+  release     1138     2241     2241
+  devices      591      868      868
+      cpu       35       58       58
+   resume      153      166      166
+    total     1994     2853     2853
+     call    79157    80034    80034
+      run     8071    19068    19068
+  (pages)      436      506      506
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [889, 1100, 385, 353] to [2414, 3000, 1075, 959]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:08.817398Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 9 of 20
+[2m2026-12-28T21:30:09.100986Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpF4xJti/vmm.sock
+[2m2026-12-28T21:30:09.141028Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m262
+[2m2026-12-28T21:30:09.229762Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:09.247249Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16131 [3msteps_us[0m[2m=[0m"vm=2029 memory=1050 disks=100 nets=0 devices=73 processors=633 set=12129 started=108 told=0"
+[2m2026-12-28T21:30:09.247309Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m105788 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 988 pages
+       us   median      p99      max
+    pause       30       41       41
+  release     2071     3753     3753
+  devices      542      923      923
+      cpu       35       48       48
+   resume      144      158      158
+    total     2747     4663     4663
+     call    79562    82347    82347
+      run    12107    20461    20461
+  (pages)      882     1301     1301
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [926, 1160, 439, 375] to [2468, 3090, 1133, 980]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:17.391514Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 10 of 20
+[2m2026-12-28T21:30:17.673087Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp1H72xR/vmm.sock
+[2m2026-12-28T21:30:17.714246Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m291
+[2m2026-12-28T21:30:17.801616Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:17.818166Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15176 [3msteps_us[0m[2m=[0m"vm=1535 memory=1675 disks=114 nets=0 devices=69 processors=1024 set=10645 started=99 told=0"
+[2m2026-12-28T21:30:17.818222Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m103597 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1316 pages
+       us   median      p99      max
+    pause       31       39       39
+  release     2078     6525     6525
+  devices      567      945      945
+      cpu       34       56       56
+   resume      145      151      151
+    total     2808     7115     7115
+     call    79905    84430    84430
+      run    13100    19117    19117
+  (pages)     1098     1267     1267
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [964, 1190, 457, 384] to [2490, 3090, 1143, 984]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:25.924473Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 11 of 20
+[2m2026-12-28T21:30:26.209571Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpo5Yd0g/vmm.sock
+[2m2026-12-28T21:30:26.248982Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m242
+[2m2026-12-28T21:30:26.336601Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:26.353439Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15497 [3msteps_us[0m[2m=[0m"vm=1820 memory=1436 disks=95 nets=0 devices=80 processors=826 set=11143 started=90 told=0"
+[2m2026-12-28T21:30:26.353476Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m104073 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 836 pages
+       us   median      p99      max
+    pause       35       38       38
+  release     1588     2749     2749
+  devices      502     1019     1019
+      cpu       33       61       61
+   resume      146      155      155
+    total     2376     3420     3420
+     call    79637    80821    80821
+      run    14071    19119    19119
+  (pages)      575      734      734
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [892, 1130, 404, 360] to [2408, 3030, 1104, 967]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:34.441661Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 12 of 20
+[2m2026-12-28T21:30:34.700407Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpYY57YP/vmm.sock
+[2m2026-12-28T21:30:34.741628Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m195
+[2m2026-12-28T21:30:34.828698Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:34.845258Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15057 [3msteps_us[0m[2m=[0m"vm=1535 memory=1462 disks=106 nets=0 devices=69 processors=492 set=11282 started=103 told=0"
+[2m2026-12-28T21:30:34.845298Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m103104 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 941 pages
+       us   median      p99      max
+    pause       28       33       33
+  release     1721     3355     3355
+  devices      597      935      935
+      cpu       33       55       55
+   resume      136      167      167
+    total     2538     3945     3945
+     call    79086    80895    80895
+      run    12146    21234    21234
+  (pages)      520      819      819
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [953, 1190, 425, 378] to [2480, 3050, 1183, 972]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:42.859211Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 13 of 20
+[2m2026-12-28T21:30:43.147560Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmprxYGs5/vmm.sock
+[2m2026-12-28T21:30:43.186532Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m170
+[2m2026-12-28T21:30:43.275704Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:43.293425Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16376 [3msteps_us[0m[2m=[0m"vm=1634 memory=1509 disks=103 nets=0 devices=62 processors=1178 set=11790 started=90 told=0"
+[2m2026-12-28T21:30:43.293475Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m106636 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1338 pages
+       us   median      p99      max
+    pause       34       48       48
+  release     2947     6087     6087
+  devices      712     1257     1257
+      cpu       37       62       62
+   resume      145      162      162
+    total     3853     6701     6701
+     call    80899    84674    84674
+      run    12111    20186    20186
+  (pages)     1015     1386     1386
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [949, 1200, 447, 385] to [2511, 3120, 1138, 989]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:51.420049Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 14 of 20
+[2m2026-12-28T21:30:51.706729Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpXyQfuX/vmm.sock
+[2m2026-12-28T21:30:51.745781Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m199
+[2m2026-12-28T21:30:51.833607Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:30:51.853553Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18602 [3msteps_us[0m[2m=[0m"vm=1702 memory=1548 disks=125 nets=0 devices=86 processors=1003 set=14040 started=90 told=0"
+[2m2026-12-28T21:30:51.853595Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m107505 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 597 pages
+       us   median      p99      max
+    pause       31       34       34
+  release     1131     3096     3096
+  devices      515      846      846
+      cpu       33       49       49
+   resume      151      165      165
+    total     2004     3657     3657
+     call    78850    81000    81000
+      run     6107    19216    19216
+  (pages)      319      606      606
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [935, 1150, 416, 375] to [2443, 3010, 1090, 964]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:30:59.857186Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 15 of 20
+[2m2026-12-28T21:31:00.111048Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpYGe1Me/vmm.sock
+[2m2026-12-28T21:31:00.151349Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m429
+[2m2026-12-28T21:31:00.241238Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:00.261046Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18114 [3msteps_us[0m[2m=[0m"vm=2087 memory=1177 disks=124 nets=0 devices=61 processors=593 set=13941 started=121 told=0"
+[2m2026-12-28T21:31:00.261108Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m109414 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1500 pages
+       us   median      p99      max
+    pause       33       42       42
+  release     2909     5122     5122
+  devices      762      972      972
+      cpu       43       58       58
+   resume      136      154      154
+    total     3871     5818     5818
+     call    81460    83448    83448
+      run    14232    21139    21139
+  (pages)     1140     1335     1335
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [953, 1200, 449, 383] to [2491, 3100, 1122, 984]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:08.451477Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 16 of 20
+[2m2026-12-28T21:31:08.695979Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpTZvvAz/vmm.sock
+[2m2026-12-28T21:31:08.737147Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m294
+[2m2026-12-28T21:31:08.823856Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:08.840429Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15242 [3msteps_us[0m[2m=[0m"vm=1607 memory=1396 disks=94 nets=0 devices=60 processors=868 set=11126 started=83 told=0"
+[2m2026-12-28T21:31:08.840475Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m103001 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 824 pages
+       us   median      p99      max
+    pause       32       46       46
+  release     1693     4822     4822
+  devices      404      843      843
+      cpu       31       45       45
+   resume      145      170      170
+    total     2245     5354     5354
+     call    79292    82820    82820
+      run    11552    20094    20094
+  (pages)      517      841      841
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [953, 1180, 423, 375] to [2504, 3100, 1104, 979]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:16.941386Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 17 of 20
+[2m2026-12-28T21:31:17.181063Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpYFRF17/vmm.sock
+[2m2026-12-28T21:31:17.222188Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m243
+[2m2026-12-28T21:31:17.308627Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:17.325018Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15069 [3msteps_us[0m[2m=[0m"vm=1542 memory=1717 disks=101 nets=0 devices=68 processors=794 set=10745 started=96 told=0"
+[2m2026-12-28T21:31:17.325063Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m102353 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 828 pages
+       us   median      p99      max
+    pause       35       45       45
+  release     2152     2986     2986
+  devices      566      857      857
+      cpu       41       54       54
+   resume      133      154      154
+    total     2930     3893     3893
+     call    79944    81517    81517
+      run     7072    19092    19092
+  (pages)      608     1228     1228
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [886, 1110, 416, 357] to [2426, 3010, 1097, 958]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:25.290740Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 18 of 20
+[2m2026-12-28T21:31:25.529929Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpsLD5b1/vmm.sock
+[2m2026-12-28T21:31:25.571236Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m179
+[2m2026-12-28T21:31:25.657245Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:25.672858Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14296 [3msteps_us[0m[2m=[0m"vm=1562 memory=1070 disks=88 nets=0 devices=59 processors=518 set=10904 started=86 told=0"
+[2m2026-12-28T21:31:25.672907Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m101396 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1194 pages
+       us   median      p99      max
+    pause       28       42       42
+  release     1837     4223     4223
+  devices      537      865      865
+      cpu       33       49       49
+   resume      129      145      145
+    total     2432     4899     4899
+     call    79758    82523    82523
+      run     9156    19093    19093
+  (pages)      879     1348     1348
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [928, 1170, 438, 374] to [2431, 3030, 1104, 963]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:33.715369Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 19 of 20
+[2m2026-12-28T21:31:33.959294Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpQzv2KZ/vmm.sock
+[2m2026-12-28T21:31:34.000392Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m281
+[2m2026-12-28T21:31:34.087082Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:34.104039Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15611 [3msteps_us[0m[2m=[0m"vm=1835 memory=1929 disks=88 nets=0 devices=56 processors=660 set=10951 started=83 told=0"
+[2m2026-12-28T21:31:34.104080Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m103163 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1297 pages
+       us   median      p99      max
+    pause       26       30       30
+  release     1854     5452     5452
+  devices      574      912      912
+      cpu       43       60       60
+   resume      130      155      155
+    total     2591     6088     6088
+     call    79909    83828    83828
+      run    14074    20077    20077
+  (pages)      993     1296     1296
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [814, 1020, 385, 328] to [2349, 2910, 1073, 921]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:41.990909Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+machine 20 of 20
+[2m2026-12-28T21:31:42.235508Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpTIbCpd/vmm.sock
+[2m2026-12-28T21:31:42.275992Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m278
+[2m2026-12-28T21:31:42.363018Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T21:31:42.378848Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m14503 [3msteps_us[0m[2m=[0m"vm=1659 memory=1188 disks=105 nets=0 devices=69 processors=501 set=10892 started=83 told=0"
+[2m2026-12-28T21:31:42.378897Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m102479 [3mpaused[0m[2m=[0mfalse
+12/12 exact
+kept to be copied back: 1172 pages
+       us   median      p99      max
+    pause       34       38       38
+  release     2734     3371     3371
+  devices      648      807      807
+      cpu       32       55       55
+   resume      129      157      157
+    total     3528     3909     3909
+     call    80214    82304    82304
+      run     9436    19151    19151
+  (pages)      986     1387     1387
+afterwards, 2 s apart: ["shell", "timer", "alloc", "chat"] went from [961, 1190, 447, 382] to [2460, 3050, 1124, 976]; `sleep 2` took 2 s
+errors the programs saw: ""; new warnings: false
+guest healthy
+[2m2026-12-28T21:31:50.410218Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping

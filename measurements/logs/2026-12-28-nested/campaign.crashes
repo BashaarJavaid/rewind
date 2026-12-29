@@ -1,0 +1,1 @@
+7 **Crashes:** the campaigns found one crash, in our own test harness, since fixed; none in Virtax or Valkey. A leg counts a crash once, and seven legs had this one. That it is the same one is told by its key; the input of each leg was not run again, and only the smallest one was kept.

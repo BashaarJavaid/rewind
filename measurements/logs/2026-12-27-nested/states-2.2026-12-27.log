@@ -1,0 +1,56 @@
+== the base point
+machine mch_30d5019dac47bc17ab0b "fuzz: source": 0 nets, egress none
+READY; the harness's block is at guest-physical 0x4000000
+base point: pnt_3ce1bef4deb0e174b9ee
+== the planted bug, from the state after its first half and from the base, 60 s each, side by side
+machine mch_a6741b3688abbeceb49d "fuzz: saves a state": 0 nets, egress none
+state point: pnt_1c792d6c9e1ec931f607
+load: 1.50 2.04 2.47; stolen ticks so far: 2106260
+state, seed 1: first crash at 1.5 s: heap-use-after-free in xautoclaimCommand < call < processCommand < processCommandAndResetClient
+    sum: time=60.0s machines=1 execs=368 execs/s=6.1 shared=157 edges=6253 crashes=2 hangs=0 exact=0/0
+state, seed 2: first crash at 1.5 s: heap-use-after-free in xautoclaimCommand < call < processCommand < processCommandAndResetClient
+    sum: time=60.0s machines=1 execs=366 execs/s=6.1 shared=168 edges=6517 crashes=2 hangs=0 exact=0/0
+state, seed 3: first crash at 1.5 s: heap-use-after-free in xautoclaimCommand < call < processCommand < processCommandAndResetClient
+    sum: time=60.0s machines=1 execs=442 execs/s=7.4 shared=188 edges=6305 crashes=2 hangs=0 exact=0/0
+base, seed 1: no crash
+    sum: time=60.0s machines=1 execs=465 execs/s=7.8 shared=189 edges=6846 crashes=0 hangs=0 exact=0/0
+base, seed 2: no crash
+    sum: time=60.0s machines=1 execs=378 execs/s=6.3 shared=163 edges=6745 crashes=0 hangs=0 exact=0/0
+base, seed 3: no crash
+    sum: time=60.0s machines=1 execs=470 execs/s=7.8 shared=194 edges=7017 crashes=0 hangs=0 exact=0/0
+load: 4.56 2.83 2.71; stolen ticks so far: 2106293
+== round 2: a campaign of 60 s that looks for a state
+load: 4.56 2.83 2.71; stolen ticks so far: 2106293
+machine mch_3ae7570653790886fb70 "fuzz: rewinds": 0 nets, egress none
+machine mch_6c6aa4584e3e67d22256 "fuzz: saves a state": 0 nets, egress none
+state saved: /tmp/tmp.ISBD9hGoDT/state-2/find/state-1 is point pnt_096e5479bcaec4f188a3, found at 42.0 s, saved in 1.2 s: 135 new edges
+sum: time=60.0s machines=1 execs=1196 execs/s=19.9 shared=431 edges=8248 crashes=0 hangs=0 exact=2/2
+the input that led there: ü.LPUSH otherst-loXÆºñoi 3 40.| list..ý.EXEC.|ý_MUMT‘©IÄ.|XREADGROUP GROU.dgroup c"nsumer1 COUNT 2 =TREAMS streamst.|DEL  BEFORE ˆtone list RIGHæˆ|jûH RIGHT.|LPemS 2000 km ASCstream.|EXEC|
+== from the state for 120 s; from the base for 180 s, twice
+state: sum: time=120.0s machines=1 execs=1241 execs/s=10.3 shared=456 edges=8684 crashes=0 hangs=0 exact=2/2
+base: sum: time=180.0s machines=1 execs=1400 execs/s=7.8 shared=464 edges=8400 crashes=0 hangs=0 exact=2/2
+again: sum: time=180.0s machines=1 execs=1630 execs/s=9.1 shared=511 edges=8793 crashes=0 hangs=0 exact=3/3
+state and not base: 514 edges
+state and not again: 674 edges
+state and not base or again: 234 edges
+base and not state: 230 edges
+again and not base: 910 edges
+load: 2.36 2.58 2.63; stolen ticks so far: 2106360
+== round 3: a campaign of 60 s that looks for a state
+load: 2.36 2.58 2.63; stolen ticks so far: 2106360
+machine mch_d01b8149adf4f1a92060 "fuzz: rewinds": 0 nets, egress none
+machine mch_dca954563821dce894dc "fuzz: saves a state": 0 nets, egress none
+state saved: /tmp/tmp.ISBD9hGoDT/state-3/find/state-1 is point pnt_bfc30fb524fd62c05015, found at 57.4 s, saved in 1.3 s: 55 new edges
+sum: time=60.0s machines=1 execs=1096 execs/s=18.3 shared=413 edges=8334 crashes=0 hangs=0 exact=2/2
+the input that led there: üet 2]cxTORE none zt 3 abc.|GETRANGE text set-long 5 20 BYSCORE LIMIT 1 9.-long 3 9.WEIGHTS 2 ø.|üLZREMRANGEBYRANK zset-long 3 9.|ZPOPMAX zset 2]cx:M.....TERCARD 2 zset zset-long.|
+== from the state for 120 s; from the base for 180 s, twice
+state: sum: time=120.0s machines=1 execs=1516 execs/s=12.6 shared=461 edges=8350 crashes=0 hangs=0 exact=3/3
+base: sum: time=180.0s machines=1 execs=1998 execs/s=11.1 shared=517 edges=8778 crashes=0 hangs=0 exact=3/3
+again: sum: time=180.0s machines=1 execs=1869 execs/s=10.4 shared=495 edges=8800 crashes=0 hangs=0 exact=3/3
+state and not base: 95 edges
+state and not again: 499 edges
+state and not base or again: 58 edges
+base and not state: 523 edges
+again and not base: 639 edges
+load: 2.39 2.51 2.58; stolen ticks so far: 2106428
+== left: 0 machines, 0 points of this run;   28G free

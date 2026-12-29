@@ -1,0 +1,247 @@
+command: ci/measure/loop feedback valkey /home/boxd/measure-bundle/targets/valkey targets/valkey/seeds (RUNS=5)
+date: 2026-12-28T02:49:08Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+== round 1: release, 1 machine(s)
+ 02:49:12 up 1 day,  3:27,  0 user,  load average: 3.98, 5.58, 5.63
+busy before: 2% of one processor
+1: total: time=60.3s execs=1207 execs/s=20 corpus=629 edges=8248 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1207 execs/s=20.0 crashes=0 hangs=0 exact=1/1
+ 02:50:35 up 1 day,  3:28,  0 user,  load average: 1.74, 4.46, 5.23
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=1 rate=20.0
+== round 1: copy-back, 1 machine(s)
+ 02:50:38 up 1 day,  3:29,  0 user,  load average: 1.60, 4.38, 5.20
+busy before: 1% of one processor
+1: total: time=60.4s execs=2125 execs/s=35 corpus=780 edges=8634 crashes=0 hangs=0
+1: oracle: 2/2 exact, one rewind in 1000 looked at
+sum: machines=1 execs=2125 execs/s=35.2 crashes=0 hangs=0 exact=2/2
+ 02:52:01 up 1 day,  3:30,  0 user,  load average: 1.16, 3.58, 4.85
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=1 rate=35.2
+== round 1: release, 4 machine(s)
+ 02:52:04 up 1 day,  3:30,  0 user,  load average: 1.06, 3.53, 4.82
+busy before: 2% of one processor
+1: total: time=60.0s execs=557 execs/s=9 corpus=345 edges=7162 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=60.0s execs=582 execs/s=10 corpus=371 edges=7050 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=60.3s execs=573 execs/s=9 corpus=385 edges=7396 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=60.0s execs=565 execs/s=9 corpus=357 edges=6999 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2277 execs/s=37.9 crashes=0 hangs=0 exact=0/0
+ 02:53:36 up 1 day,  3:31,  0 user,  load average: 3.40, 3.67, 4.75
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=4 rate=37.9
+== round 1: copy-back, 4 machine(s)
+ 02:53:39 up 1 day,  3:32,  0 user,  load average: 3.13, 3.61, 4.72
+busy before: 3% of one processor
+1: total: time=60.7s execs=1250 execs/s=21 corpus=644 edges=8360 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=60.7s execs=1178 execs/s=19 corpus=655 edges=8315 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=60.3s execs=1423 execs/s=24 corpus=702 edges=8228 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=60.2s execs=1419 execs/s=24 corpus=671 edges=8230 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=4 execs=5270 execs/s=87.2 crashes=0 hangs=0 exact=4/4
+ 02:55:12 up 1 day,  3:33,  0 user,  load average: 4.02, 3.77, 4.68
+stolen: 0.1%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=4 rate=87.2
+== round 2: release, 1 machine(s)
+ 02:55:15 up 1 day,  3:33,  0 user,  load average: 3.70, 3.71, 4.65
+busy before: 4% of one processor
+1: total: time=60.0s execs=1157 execs/s=19 corpus=644 edges=8275 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1157 execs/s=19.3 crashes=0 hangs=0 exact=1/1
+ 02:56:38 up 1 day,  3:35,  0 user,  load average: 1.76, 3.09, 4.35
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=1 rate=19.3
+== round 2: copy-back, 1 machine(s)
+ 02:56:41 up 1 day,  3:35,  0 user,  load average: 1.76, 3.09, 4.35
+busy before: 2% of one processor
+1: total: time=60.0s execs=1544 execs/s=26 corpus=753 edges=8534 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1544 execs/s=25.7 crashes=0 hangs=0 exact=1/1
+ 02:58:04 up 1 day,  3:36,  0 user,  load average: 1.18, 2.57, 4.05
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=1 rate=25.7
+== round 2: release, 4 machine(s)
+ 02:58:07 up 1 day,  3:36,  0 user,  load average: 1.18, 2.57, 4.05
+busy before: 5% of one processor
+1: total: time=60.1s execs=584 execs/s=10 corpus=370 edges=7477 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=60.0s execs=632 execs/s=11 corpus=391 edges=7280 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=60.1s execs=559 execs/s=9 corpus=354 edges=7265 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=60.5s execs=511 execs/s=8 corpus=323 edges=7002 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2286 execs/s=38.0 crashes=0 hangs=0 exact=0/0
+ 02:59:39 up 1 day,  3:38,  0 user,  load average: 3.70, 3.03, 4.06
+stolen: 0.2%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=4 rate=38.0
+== round 2: copy-back, 4 machine(s)
+ 02:59:42 up 1 day,  3:38,  0 user,  load average: 3.41, 2.98, 4.04
+busy before: 2% of one processor
+1: total: time=61.0s execs=1304 execs/s=21 corpus=661 edges=8437 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=60.7s execs=1207 execs/s=20 corpus=665 edges=8359 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=60.9s execs=1315 execs/s=22 corpus=679 edges=8488 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=60.4s execs=1213 execs/s=20 corpus=649 edges=8299 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=4 execs=5039 execs/s=82.9 crashes=0 hangs=0 exact=4/4
+ 03:01:15 up 1 day,  3:39,  0 user,  load average: 4.29, 3.34, 4.07
+stolen: 0.3%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=4 rate=82.9
+== round 3: release, 1 machine(s)
+ 03:01:18 up 1 day,  3:39,  0 user,  load average: 3.94, 3.29, 4.04
+busy before: 2% of one processor
+1: total: time=60.0s execs=1164 execs/s=19 corpus=642 edges=8090 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1164 execs/s=19.4 crashes=0 hangs=0 exact=1/1
+ 03:02:41 up 1 day,  3:41,  0 user,  load average: 1.77, 2.75, 3.79
+stolen: 0.1%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=1 rate=19.4
+== round 3: copy-back, 1 machine(s)
+ 03:02:44 up 1 day,  3:41,  0 user,  load average: 1.63, 2.70, 3.77
+busy before: 1% of one processor
+1: total: time=60.4s execs=1812 execs/s=30 corpus=750 edges=8523 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1812 execs/s=30.0 crashes=0 hangs=0 exact=1/1
+ 03:04:07 up 1 day,  3:42,  0 user,  load average: 1.25, 2.33, 3.55
+stolen: 0.1%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=1 rate=30.0
+== round 3: release, 4 machine(s)
+ 03:04:10 up 1 day,  3:42,  0 user,  load average: 1.15, 2.29, 3.53
+busy before: 1% of one processor
+1: total: time=60.0s execs=508 execs/s=8 corpus=339 edges=7199 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=60.0s execs=568 execs/s=9 corpus=355 edges=7132 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=60.1s execs=582 execs/s=10 corpus=355 edges=6989 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=60.0s execs=561 execs/s=9 corpus=355 edges=7033 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2219 execs/s=37.0 crashes=0 hangs=0 exact=0/0
+ 03:05:42 up 1 day,  3:44,  0 user,  load average: 3.80, 2.85, 3.61
+stolen: 0.4%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=4 rate=37.0
+== round 3: copy-back, 4 machine(s)
+ 03:05:45 up 1 day,  3:44,  0 user,  load average: 3.49, 2.80, 3.59
+busy before: 4% of one processor
+1: total: time=60.0s execs=1054 execs/s=18 corpus=596 edges=8110 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=60.5s execs=1194 execs/s=20 corpus=663 edges=8348 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=61.0s execs=1420 execs/s=23 corpus=668 edges=8194 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=60.9s execs=1598 execs/s=26 corpus=736 edges=8431 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=4 execs=5266 execs/s=86.8 crashes=0 hangs=0 exact=4/4
+ 03:07:18 up 1 day,  3:45,  0 user,  load average: 3.65, 3.08, 3.62
+stolen: 1.7%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=4 rate=86.8
+== round 4: release, 1 machine(s)
+ 03:07:21 up 1 day,  3:45,  0 user,  load average: 3.65, 3.08, 3.62
+busy before: 2% of one processor
+1: total: time=60.0s execs=1215 execs/s=20 corpus=619 edges=8159 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1215 execs/s=20.2 crashes=0 hangs=0 exact=1/1
+ 03:08:44 up 1 day,  3:47,  0 user,  load average: 1.68, 2.57, 3.39
+stolen: 0.3%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=1 rate=20.2
+== round 4: copy-back, 1 machine(s)
+ 03:08:47 up 1 day,  3:47,  0 user,  load average: 1.68, 2.57, 3.39
+busy before: 2% of one processor
+1: total: time=60.3s execs=1865 execs/s=31 corpus=745 edges=8547 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1865 execs/s=30.9 crashes=0 hangs=0 exact=1/1
+ 03:10:10 up 1 day,  3:48,  0 user,  load average: 1.20, 2.19, 3.18
+stolen: 0.1%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=1 rate=30.9
+== round 4: release, 4 machine(s)
+ 03:10:13 up 1 day,  3:48,  0 user,  load average: 1.10, 2.16, 3.17
+busy before: 3% of one processor
+1: total: time=60.1s execs=587 execs/s=10 corpus=370 edges=7344 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=60.1s execs=611 execs/s=10 corpus=368 edges=7319 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=60.7s execs=561 execs/s=9 corpus=363 edges=7031 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=60.4s execs=521 execs/s=9 corpus=325 edges=6832 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2280 execs/s=37.8 crashes=0 hangs=0 exact=0/0
+ 03:11:45 up 1 day,  3:50,  0 user,  load average: 3.58, 2.74, 3.28
+stolen: 0.8%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=4 rate=37.8
+== round 4: copy-back, 4 machine(s)
+ 03:11:48 up 1 day,  3:50,  0 user,  load average: 3.29, 2.69, 3.26
+busy before: 2% of one processor
+1: total: time=60.0s execs=1518 execs/s=25 corpus=690 edges=8425 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=60.5s execs=1309 execs/s=22 corpus=644 edges=8271 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=61.0s execs=1428 execs/s=23 corpus=693 edges=8246 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=60.0s execs=1277 execs/s=21 corpus=635 edges=8039 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=4 execs=5532 execs/s=91.6 crashes=0 hangs=0 exact=4/4
+ 03:13:22 up 1 day,  3:51,  0 user,  load average: 4.20, 3.13, 3.37
+stolen: 0.2%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=4 rate=91.6
+== round 5: release, 1 machine(s)
+ 03:13:25 up 1 day,  3:51,  0 user,  load average: 3.86, 3.08, 3.35
+busy before: 2% of one processor
+1: total: time=60.0s execs=1109 execs/s=18 corpus=635 edges=8234 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1109 execs/s=18.5 crashes=0 hangs=0 exact=1/1
+ 03:14:48 up 1 day,  3:53,  0 user,  load average: 1.82, 2.60, 3.16
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=1 rate=18.5
+== round 5: copy-back, 1 machine(s)
+ 03:14:51 up 1 day,  3:53,  0 user,  load average: 1.67, 2.56, 3.14
+busy before: 2% of one processor
+1: total: time=60.8s execs=1829 execs/s=30 corpus=767 edges=8687 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=1 execs=1829 execs/s=30.1 crashes=0 hangs=0 exact=1/1
+ 03:16:15 up 1 day,  3:54,  0 user,  load average: 1.04, 2.14, 2.94
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=1 rate=30.1
+== round 5: release, 4 machine(s)
+ 03:16:18 up 1 day,  3:54,  0 user,  load average: 1.04, 2.14, 2.94
+busy before: 2% of one processor
+1: total: time=60.1s execs=638 execs/s=11 corpus=400 edges=7344 crashes=0 hangs=0
+1: oracle: 0/0 exact, one rewind in 1000 looked at
+2: total: time=60.0s execs=718 execs/s=12 corpus=457 edges=7305 crashes=0 hangs=0
+2: oracle: 0/0 exact, one rewind in 1000 looked at
+3: total: time=60.1s execs=642 execs/s=11 corpus=395 edges=7180 crashes=0 hangs=0
+3: oracle: 0/0 exact, one rewind in 1000 looked at
+4: total: time=60.2s execs=685 execs/s=11 corpus=428 edges=7299 crashes=0 hangs=0
+4: oracle: 0/0 exact, one rewind in 1000 looked at
+sum: machines=4 execs=2683 execs/s=44.6 crashes=0 hangs=0 exact=0/0
+ 03:17:50 up 1 day,  3:56,  0 user,  load average: 3.24, 2.59, 3.02
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=release machines=4 rate=44.6
+== round 5: copy-back, 4 machine(s)
+ 03:17:53 up 1 day,  3:56,  0 user,  load average: 2.98, 2.55, 3.01
+busy before: 2% of one processor
+1: total: time=60.2s execs=1194 execs/s=20 corpus=669 edges=8330 crashes=0 hangs=0
+1: oracle: 1/1 exact, one rewind in 1000 looked at
+2: total: time=60.5s execs=1419 execs/s=23 corpus=705 edges=8438 crashes=0 hangs=0
+2: oracle: 1/1 exact, one rewind in 1000 looked at
+3: total: time=60.9s execs=1561 execs/s=26 corpus=730 edges=8400 crashes=0 hangs=0
+3: oracle: 1/1 exact, one rewind in 1000 looked at
+4: total: time=61.0s execs=1254 execs/s=21 corpus=672 edges=8276 crashes=0 hangs=0
+4: oracle: 1/1 exact, one rewind in 1000 looked at
+sum: machines=4 execs=5428 execs/s=89.5 crashes=0 hangs=0 exact=4/4
+ 03:19:26 up 1 day,  3:57,  0 user,  load average: 3.71, 2.91, 3.10
+stolen: 0.0%; clean: yes
+@ feedback clean=yes target=valkey seconds=60 mode=copy-back machines=4 rate=89.5

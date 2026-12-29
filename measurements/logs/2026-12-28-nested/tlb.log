@@ -1,0 +1,311 @@
+command: ci/measure/tlb '' (RUNS=5)
+date: 2026-12-28T03:37:18Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+== flush yes, pinned no, spin 5000 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:37:19.225370Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp9uzjDx/vmm.sock
+[2m2026-12-28T03:37:19.274066Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m257
+[2m2026-12-28T03:37:19.365195Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:37:19.386576Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m19863 [3msteps_us[0m[2m=[0m"vm=714 memory=5659 disks=144 nets=0 devices=69 processors=236 set=12925 started=103 told=0"
+[2m2026-12-28T03:37:19.386652Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m112108 [3mpaused[0m[2m=[0mfalse
+marked in 8.956533ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 4.290984888s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       32       58       78
+  release       84      240     2056
+  devices      391      702     1280
+      cpu       33       94      133
+   resume      105      252      545
+    total      644     1318     3041
+     call      914     1632     3394
+      run     1152     1288    20098
+  (pages)      132      132      176
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-28T03:37:31.769984Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=yes pinned=no spin=5000 rewinds=2000 done=2000 flushed=1000 guest=no_fault
+== flush no, pinned no, spin 5000 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:37:33.018668Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpyMA0EE/vmm.sock
+[2m2026-12-28T03:37:33.067277Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m202
+[2m2026-12-28T03:37:33.156420Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:37:33.176463Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18476 [3msteps_us[0m[2m=[0m"vm=686 memory=6428 disks=155 nets=0 devices=56 processors=189 set=10859 started=93 told=0"
+[2m2026-12-28T03:37:33.176529Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m108766 [3mpaused[0m[2m=[0mfalse
+marked in 5.930365ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 7.087215756s
+MISMATCH in tlb: flushed 0 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       35       60       91
+  release       95      238      872
+  devices      417      696     5160
+      cpu       28       69      103
+   resume      109      256      651
+    total      686     1220     5433
+     call      981     1586     5778
+      run     2509     2639    21620
+  (pages)      132      132      175
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+--- the end of the console
+[    1.330257] mount (56) used greatest stack depth: 13584 bytes left
+mount: mounting dev on /dev failed: Resource busy
+[    1.339216] ip (61) used greatest stack depth: 13240 bytes left
+[    1.342066] awk (63) used greatest stack depth: 12712 bytes left
+virtax-guest: up with 1 processors and 986648 kB
+~ # [6necho rewind-tmpfs-$((40 + 2)): $(mount -t tmpfs tmpfs /tmp && cp /rewind-loo
+p /rewind-work /tmp && { find / -xdev -type f -exec cat {} + >/dev/null; sync; }
+ && mount -o remount,ro / && echo mounted)
+[    1.552792] cp (66) used greatest stack depth: 12688 bytes left
+[    1.594302] EXT4-fs (vda): re-mounted 37acfd5d-c552-476a-85bf-113d771a4efd ro.
+rewind-tmpfs-42: mounted
+~ # [6necho rewind-loop-$((40 + 2)): $(/tmp/rewind-loop 100 5000 >/dev/null 2>/tmp/
+errors & echo $!)
+rewind-loop-42: 72
+~ # [6necho rewind-before-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|loc
+kup|unstable|call trace|hung' | tr '\n' ';')
+rewind-before-42: [ 0.902578] 9p: Installing v9fs 9p2000 file system support;[ 1.177433] 9pnet: Installing 9P2000 support;[ 1.247533] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-after-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|lock
+up|unstable|call trace|hung' | tr '\n' ';')
+rewind-after-42: [ 0.902578] 9p: Installing v9fs 9p2000 file system support;[ 1.177433] 9pnet: Installing 9P2000 support;[ 1.247533] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-slept-$((40 + 2)): $(a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$
+(cut -d. -f1 /proc/uptime); echo $((b - a)) s of sleep, loop alive: $(pidof rewi
+nd-loop | wc -w), errors: $(wc -c </tmp/errors))
+rewind-slept-42: 2 s of sleep, loop alive: 1, errors: 0
+~ # [6n
+[2m2026-12-28T03:37:48.533789Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=no pinned=no spin=5000 rewinds=2000 done=2000 flushed=0 guest=no_fault
+== flush yes, pinned yes, spin 5000 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:37:49.661951Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpIXyBge/vmm.sock
+[2m2026-12-28T03:37:49.713704Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m152
+[2m2026-12-28T03:37:49.802853Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:37:49.820856Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m16463 [3msteps_us[0m[2m=[0m"vm=630 memory=4049 disks=130 nets=0 devices=57 processors=211 set=11157 started=218 told=0"
+[2m2026-12-28T03:37:49.820928Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m106989 [3mpaused[0m[2m=[0mfalse
+marked in 6.403336ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 4.043991037s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       26       47      211
+  release       67      118      824
+  devices      254      387     1774
+      cpu       33       45      208
+   resume       65       91     3694
+    total      447      622     5014
+     call      610     5574     7445
+      run      638     6493    20139
+  (pages)      133      133      176
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-28T03:38:02.593691Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=yes pinned=yes spin=5000 rewinds=2000 done=2000 flushed=1000 guest=no_fault
+== flush no, pinned yes, spin 5000 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:38:03.718435Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpZDOtSD/vmm.sock
+[2m2026-12-28T03:38:03.770182Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m157
+[2m2026-12-28T03:38:03.859407Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:38:03.879428Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18511 [3msteps_us[0m[2m=[0m"vm=642 memory=7491 disks=116 nets=0 devices=51 processors=201 set=9925 started=75 told=0"
+[2m2026-12-28T03:38:03.881098Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m110671 [3mpaused[0m[2m=[0mfalse
+marked in 6.287486ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 2.789958001s
+MISMATCH in tlb: flushed 0 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       23       37      182
+  release       64      131     1713
+  devices      238      393     1097
+      cpu       32       44      178
+   resume       62       90     5616
+    total      421      620     5970
+     call      570     5845     7390
+      run      301     6449    34766
+  (pages)      133      134      177
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+--- the end of the console
+[    1.553798] Run /init as init process
+[    1.563198] mount (56) used greatest stack depth: 13584 bytes left
+mount: mounting dev on /dev failed: Resource busy
+[    1.575963] ip (61) used greatest stack depth: 13240 bytes left
+[    1.578796] awk (63) used greatest stack depth: 12712 bytes left
+virtax-guest: up with 1 processors and 986648 kB
+echo rewind-tmpfs-$((40 + 2)): $(mount -t tmpfs tmpfs /tmp && cp~ # echo rewind-tmpfs-$((40 + 2)): $(mount -t tmpfs tmpfs /tmp && cp /rewind-loo
+p /rewind-work /tmp && { find / -xdev -type f -exec cat {} + >/dev/null; sync; }
+ && mount -o remount,ro / && echo mounted)
+[    1.852021] EXT4-fs (vda): re-mounted 37acfd5d-c552-476a-85bf-113d771a4efd ro.
+rewind-tmpfs-42: mounted
+~ # [6necho rewind-loop-$((40 + 2)): $(/tmp/rewind-loop 100 5000 >/dev/null 2>/tmp/
+errors & echo $!)
+rewind-loop-42: 72
+~ # [6necho rewind-before-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|loc
+kup|unstable|call trace|hung' | tr '\n' ';')
+rewind-before-42: [ 1.035578] 9p: Installing v9fs 9p2000 file system support;[ 1.378783] 9pnet: Installing 9P2000 support;[ 1.463246] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-after-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|lock
+up|unstable|call trace|hung' | tr '\n' ';')
+rewind-after-42: [ 1.035578] 9p: Installing v9fs 9p2000 file system support;[ 1.378783] 9pnet: Installing 9P2000 support;[ 1.463246] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-slept-$((40 + 2)): $(a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$
+(cut -d. -f1 /proc/uptime); echo $((b - a)) s of sleep, loop alive: $(pidof rewi
+nd-loop | wc -w), errors: $(wc -c </tmp/errors))
+rewind-slept-42: 2 s of sleep, loop alive: 1, errors: 0
+~ # [6n
+[2m2026-12-28T03:38:15.373770Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=no pinned=yes spin=5000 rewinds=2000 done=2000 flushed=0 guest=no_fault
+== flush yes, pinned no, spin 100 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:38:16.586984Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmp8oSXPa/vmm.sock
+[2m2026-12-28T03:38:16.636388Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m285
+[2m2026-12-28T03:38:16.725743Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:38:16.744289Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m17022 [3msteps_us[0m[2m=[0m"vm=646 memory=5155 disks=126 nets=0 devices=55 processors=168 set=10774 started=86 told=0"
+[2m2026-12-28T03:38:16.744355Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m107325 [3mpaused[0m[2m=[0mfalse
+marked in 5.866746ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 2.085008378s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       33       62      120
+  release       82      174     1254
+  devices      334      552     1297
+      cpu       32       56      104
+   resume       98      173      452
+    total      581      939     1961
+     call      805     1216     2378
+      run      186      336    22840
+  (pages)      130      133      176
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-28T03:38:27.185844Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=yes pinned=no spin=100 rewinds=2000 done=2000 flushed=1000 guest=no_fault
+== flush no, pinned no, spin 100 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:38:28.376941Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpANE1bi/vmm.sock
+[2m2026-12-28T03:38:28.426939Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m204
+[2m2026-12-28T03:38:28.516572Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:38:28.536587Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m18481 [3msteps_us[0m[2m=[0m"vm=671 memory=6277 disks=128 nets=0 devices=73 processors=176 set=11072 started=74 told=0"
+[2m2026-12-28T03:38:28.536646Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m109272 [3mpaused[0m[2m=[0mfalse
+marked in 5.450153ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 2.138828891s
+MISMATCH in tlb: flushed 0 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       35       79      182
+  release       81      144     1122
+  devices      339      471     1051
+      cpu       30       44       61
+   resume       96      178      414
+    total      587      825     1761
+     call      821     1115     2075
+      run      198      375    22668
+  (pages)      125      133      177
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+--- the end of the console
+[    1.290743] Run /init as init process
+[    1.299456] mount (56) used greatest stack depth: 13584 bytes left
+mount: mounting dev on /dev failed: Resource busy
+[    1.308518] ip (61) used greatest stack depth: 13240 bytes left
+[    1.311346] awk (63) used greatest stack depth: 12712 bytes left
+virtax-guest: up with 1 processors and 986648 kB
+~ # [6necho rewind-tmpfs-$((40 + 2)): $(mount -t tmpfs tmpfs /tmp && cp /rewind-loo
+p /rewind-work /tmp && { find / -xdev -type f -exec cat {} + >/dev/null; sync; }
+ && mount -o remount,ro / && echo mounted)
+[    1.584631] EXT4-fs (vda): re-mounted 37acfd5d-c552-476a-85bf-113d771a4efd ro.
+rewind-tmpfs-42: mounted
+~ # [6necho rewind-loop-$((40 + 2)): $(/tmp/rewind-loop 100 100 >/dev/null 2>/tmp/e
+rrors & echo $!)
+rewind-loop-42: 72
+~ # [6necho rewind-before-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|loc
+kup|unstable|call trace|hung' | tr '\n' ';')
+rewind-before-42: [ 0.890384] 9p: Installing v9fs 9p2000 file system support;[ 1.152012] 9pnet: Installing 9P2000 support;[ 1.219277] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-after-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|lock
+up|unstable|call trace|hung' | tr '\n' ';')
+rewind-after-42: [ 0.890384] 9p: Installing v9fs 9p2000 file system support;[ 1.152012] 9pnet: Installing 9P2000 support;[ 1.219277] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-slept-$((40 + 2)): $(a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$
+(cut -d. -f1 /proc/uptime); echo $((b - a)) s of sleep, loop alive: $(pidof rewi
+nd-loop | wc -w), errors: $(wc -c </tmp/errors))
+rewind-slept-42: 2 s of sleep, loop alive: 1, errors: 0
+~ # [6n
+[2m2026-12-28T03:38:38.913937Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=no pinned=no spin=100 rewinds=2000 done=2000 flushed=0 guest=no_fault
+== flush yes, pinned yes, spin 100 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:38:40.043495Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpNxJiKO/vmm.sock
+[2m2026-12-28T03:38:40.095174Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m130
+[2m2026-12-28T03:38:40.183287Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:38:40.207238Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m22388 [3msteps_us[0m[2m=[0m"vm=668 memory=7610 disks=184 nets=0 devices=72 processors=211 set=13525 started=105 told=0"
+[2m2026-12-28T03:38:40.209059Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m113681 [3mpaused[0m[2m=[0mfalse
+marked in 4.410511ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 2.955071038s
+flushed 1000 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       23       45      307
+  release       81      117      830
+  devices      238      393      783
+      cpu       32       48      187
+   resume       62      236     6871
+    total      441      862     7284
+     call      594     6764     7632
+      run      309     6399    19428
+  (pages)      130      134      178
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+[2m2026-12-28T03:38:51.945830Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=yes pinned=yes spin=100 rewinds=2000 done=2000 flushed=1000 guest=no_fault
+== flush no, pinned yes, spin 100 us
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T03:38:53.088852Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmpcEvN6B/vmm.sock
+[2m2026-12-28T03:38:53.139155Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m164
+[2m2026-12-28T03:38:53.229113Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T03:38:53.247683Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m17026 [3msteps_us[0m[2m=[0m"vm=625 memory=5794 disks=137 nets=0 devices=51 processors=194 set=10142 started=72 told=0"
+[2m2026-12-28T03:38:53.253061Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m113682 [3mpaused[0m[2m=[0mfalse
+marked in 4.763433ms: 262144 pages, 100 dirtied a round
+2000 rewinds in 2.957174029s
+MISMATCH in tlb: flushed 0 times in the last 1000 rewinds
+       us   median      p99      max
+    pause       24       38      220
+  release       67      119      764
+  devices      254      421      839
+      cpu       31       41      204
+   resume       64      111     5575
+    total      444      681     5954
+     call      605     5859     7540
+      run      314     6517    18606
+  (pages)      130      131      175
+after the last rewind the guest found its counter and every page as at the mark
+guest: no new warning in its log, 2 s of sleep, loop alive: 1, errors: 0
+--- the end of the console
+[    1.536447] Run /init as init process
+[    1.545734] mount (56) used greatest stack depth: 13584 bytes left
+mount: mounting dev on /dev failed: Resource busy
+[    1.557374] ip (61) used greatest stack depth: 13240 bytes left
+[    1.561167] awk (63) used greatest stack depth: 12712 bytes left
+virtax-guest: up with 1 processors and 986648 kB
+~ # [6necho rewind-tmpfs-$((40 + 2)): $(mount -t tmpfs tmpfs /tmp && cp /rewind-loo
+p /rewind-work /tmp && { find / -xdev -type f -exec cat {} + >/dev/null; sync; }
+ && mount -o remount,ro / && echo mounted)
+[    1.812369] EXT4-fs (vda): re-mounted 37acfd5d-c552-476a-85bf-113d771a4efd ro.
+rewind-tmpfs-42: mounted
+~ # [6necho rewind-loop-$((40 + 2)): $(/tmp/rewind-loop 100 100 >/dev/null 2>/tmp/e
+rrors & echo $!)
+rewind-loop-42: 72
+~ # [6necho rewind-before-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|loc
+kup|unstable|call trace|hung' | tr '\n' ';')
+rewind-before-42: [ 1.024823] 9p: Installing v9fs 9p2000 file system support;[ 1.360494] 9pnet: Installing 9P2000 support;[ 1.445640] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-after-$((40 + 2)): $(dmesg | grep -iE 'warn|bug:|oops|stall|lock
+up|unstable|call trace|hung' | tr '\n' ';')
+rewind-after-42: [ 1.024823] 9p: Installing v9fs 9p2000 file system support;[ 1.360494] 9pnet: Installing 9P2000 support;[ 1.445640] Unstable clock detected, switching default tracing clock to "global";
+~ # [6necho rewind-slept-$((40 + 2)): $(a=$(cut -d. -f1 /proc/uptime); sleep 2; b=$
+(cut -d. -f1 /proc/uptime); echo $((b - a)) s of sleep, loop alive: $(pidof rewi
+nd-loop | wc -w), errors: $(wc -c </tmp/errors))
+rewind-slept-42: 2 s of sleep, loop alive: 1, errors: 0
+~ # [6n
+[2m2026-12-28T03:39:04.841647Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping
+@ tlb clean=yes flush=no pinned=yes spin=100 rewinds=2000 done=2000 flushed=0 guest=no_fault

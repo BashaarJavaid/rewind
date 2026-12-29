@@ -1,0 +1,14 @@
+Allocated inode: 528
+Allocated inode: 529
+[2m2026-12-28T02:00:59.348738Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m listening [3mat[0m[2m=[0m/tmp/.tmptsFnbR/vmm.sock
+[2m2026-12-28T02:00:59.398252Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is taken [3mtook_us[0m[2m=[0m196
+[2m2026-12-28T02:00:59.486744Z[0m [32m INFO[0m [2mvirtax_vmm::assets[0m[2m:[0m the assets are made [3massets[0m[2m=[0mdb2ba8296cc3218fb8b5390f7a61ec73284c40d5532175612182d050ea9dec90 [3mbytes[0m[2m=[0m79691776
+[2m2026-12-28T02:00:59.504173Z[0m [32m INFO[0m [2mvirtax_vmm::vm[0m[2m:[0m the machine is made [3mhow[0m[2m=[0m"booted" [3mtotal_us[0m[2m=[0m15919 [3msteps_us[0m[2m=[0m"vm=606 memory=4204 disks=129 nets=0 devices=52 processors=163 set=10682 started=73 told=0"
+[2m2026-12-28T02:00:59.504231Z[0m [32m INFO[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine is started [3mtook_us[0m[2m=[0m105438 [3mpaused[0m[2m=[0mfalse
+ok    (a rewind to fail): marked
+[2m2026-12-28T02:01:02.468254Z[0m [31mERROR[0m [2mvirtax_vmm::orders[0m[2m:[0m the machine stays paused after a mark or a rewind [3mmachine[0m[2m=[0mrewind [3merror[0m[2m=[0m"the machine can only be stopped: a rewind failed part way: a test has it so"
+ok    the rewind: failed: the machine can only be stopped: a rewind failed part way: a test has it so
+ok    resume: the machine can only be stopped: a rewind failed part way: a test has it so
+ok    save: the machine can only be stopped: a rewind failed part way: a test has it so
+ok    stop: stopped
+[2m2026-12-28T02:01:02.530282Z[0m [32m INFO[0m [2mvirtax_guest_program[0m[2m:[0m stopping

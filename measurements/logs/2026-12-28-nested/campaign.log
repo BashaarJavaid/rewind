@@ -1,0 +1,28 @@
+command: RUNS=5 LEG=1200 ci/measure/campaign start /home/boxd/T-30-campaigns valkey 3 /home/boxd/T-30-bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500
+date: 2026-12-28T04:40:11Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+command: RUNS=5 LEG=1200 ci/measure/campaign start /home/boxd/T-30-campaigns module 4 /home/boxd/T-30-bundle/targets/module /home/boxd/T-30-bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000
+date: 2026-12-28T04:40:11Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+command: RUNS=5 LEG=1200 ci/measure/campaign start /home/boxd/T-30-campaigns valkey 3 /home/boxd/T-30-bundle/targets/valkey /usr/share/virtax/guest/bzImage targets/valkey/seeds --copy-back --check 1000 --budget-ms 1500
+date: 2026-12-28T07:44:23Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm
+command: RUNS=5 LEG=1200 ci/measure/campaign start /home/boxd/T-30-campaigns module 4 /home/boxd/T-30-bundle/targets/module /home/boxd/T-30-bundle/targets/bzImage-module targets/module/seeds --copy-back --check 1000
+date: 2026-12-28T07:44:23Z
+@ host kind=nested cpus=16 memory=31GiB kernel=6.18.0-boxd6 date=2026-12-28
+@ cpu AMD EPYC
+@ board 
+host module: 4ad12ce987e03c0ce7110517f64d04e0b2634515
+vmm: ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  /home/boxd/work/T-30/target/release/virtax-vmm

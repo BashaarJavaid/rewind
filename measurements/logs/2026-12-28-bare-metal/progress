@@ -1,0 +1,36 @@
+2026-12-28T21:10:40Z to do: about 168 minutes, of a limit of 240 from 21:10:40
+2026-12-28T21:10:40Z host: begins (host)
+2026-12-28T21:10:40Z host: done in 0 minutes
+2026-12-28T21:10:40Z virtax: begins (install)
+2026-12-28T21:12:00Z virtax: done in 1 minutes
+2026-12-28T21:12:00Z tools: begins (tools)
+2026-12-28T21:13:13Z tools: done in 1 minutes
+2026-12-28T21:13:13Z modules: begins (./setup --go-modules)
+2026-12-28T21:13:14Z modules: done in 0 minutes
+2026-12-28T21:13:14Z build: begins (ci/measure/build tools)
+2026-12-28T21:16:26Z build: done in 3 minutes
+2026-12-28T21:16:26Z disk: begins (disk)
+2026-12-28T21:16:28Z disk: done in 0 minutes
+2026-12-28T21:16:28Z finished after 5 minutes; not done: exact rewind baseline feedback-valkey public oracle view tlb module blind-module 
+2026-12-28T21:17:10Z to do: about 150 minutes, of a limit of 240 from 21:10:40
+2026-12-28T21:17:10Z exact: begins (ci/measure/build programs /home/ubuntu/measure-programs >/home/ubuntu/measure-logs/programs.out 2>&1 & ci/measure/exact release copy-back controls; code=$?; wait; exit $code)
+2026-12-28T21:36:08Z exact: done in 19 minutes
+2026-12-28T21:36:08Z rewind: begins (ci/measure/rewind)
+2026-12-28T21:44:58Z rewind: done in 9 minutes
+2026-12-28T21:44:58Z baseline: begins (SECONDS_EACH=30 ci/measure/loop baseline /home/ubuntu/measure-bundle/targets/valkey /home/ubuntu/measure-bundle/targets/valkey-stock targets/valkey/seeds)
+2026-12-28T22:10:39Z baseline: done in 26 minutes
+2026-12-28T22:10:39Z feedback-valkey: begins (ci/measure/loop feedback valkey /home/ubuntu/measure-bundle/targets/valkey targets/valkey/seeds)
+2026-12-28T22:40:49Z feedback-valkey: done in 30 minutes
+2026-12-28T22:40:49Z public: begins (ci/measure/public /home/ubuntu/measure-programs)
+2026-12-28T22:41:49Z public: done in 1 minutes
+2026-12-28T22:41:49Z oracle: begins (ci/measure/oracle)
+2026-12-28T22:45:28Z oracle: done in 4 minutes
+2026-12-28T22:45:28Z view: begins (ci/measure/view 50)
+2026-12-28T22:47:48Z view: done in 2 minutes
+2026-12-28T22:47:48Z tlb: begins (ci/measure/tlb)
+2026-12-28T22:49:23Z tlb: done in 2 minutes
+2026-12-28T22:49:23Z module: begins (ci/measure/module $(ls target/release/build/virtax-host-module/*/out/module/virtax_host.ko))
+2026-12-28T22:58:42Z module: done in 9 minutes
+2026-12-28T22:58:42Z blind-module: begins (rm -rf ~/module-harness && cp -r harness ~/module-harness && ~/module-harness/build /home/ubuntu/measure-bundle/targets/module/harness module && sha256sum /home/ubuntu/measure-bundle/targets/module/harness && SECONDS_EACH=30 KERNEL=/home/ubuntu/measure-bundle/targets/bzImage-module ci/measure/loop blind module /home/ubuntu/measure-bundle/targets/module targets/module/seeds)
+2026-12-28T23:18:08Z blind-module: done in 19 minutes
+2026-12-28T23:18:08Z finished after 127 minutes; not done: 

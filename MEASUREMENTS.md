@@ -13,7 +13,16 @@ Every number that Rewind quotes comes from here. Each table names its host, the 
 
 To make all of it again on a host: `REWIND_HOST=USER@ADDRESS ci/measure/all NAME BUNDLE LOGS`, with a patched checkout in `work/NAME`; one table: the command under it, in the checkout, under `ci/on-host.sh --exclusive`. Then `ci/measure/report MEASUREMENTS.md metal=LOGS`.
 
-The logs of the second session on bare metal are in [`measurements/logs/2026-12-29-bare-metal`](measurements/logs/2026-12-29-bare-metal/): with that folder for LOGS, the same command gives its tables again. The logs of the other hosts and of the first session are not published.
+The logs behind every table here are in [`measurements/logs`](measurements/logs/), each folder with a README that says what was left out. This gives all the tables again, with no change:
+
+```
+L=measurements/logs
+ci/measure/report MEASUREMENTS.md metal=$L/2026-12-29-bare-metal bare=$L/2026-12-28-bare-metal \
+    whole=$L/2026-12-28-bare-metal-whole-host nested=$L/2026-12-28-nested earlier=$L/2026-12-27-nested \
+    intel=$L/2026-12-29-nested-intel
+```
+
+Numbers that stand only in the text, from checks beside the tables, have their logs there in part.
 
 ## 1. Is a rewind exact?
 

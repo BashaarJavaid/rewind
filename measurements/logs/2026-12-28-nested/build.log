@@ -1,0 +1,7 @@
+built vmm in 95 s
+built fuzz in 103 s
+built view in 103 s
+built rewind in 107 s
+built testing in 160 s
+ffca2bd3aab18c30412d7a41f99a3e432e280328ae33a1a02f12a2d173c32af4  target/release/virtax-vmm
+f8133883f9ef76b0c541a4126a1b0acde4183bb4b616d192bc4fd43d92c0fd8c  target/testing/release/virtax-vmm

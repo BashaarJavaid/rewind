@@ -1,0 +1,59 @@
+on-host: the host is held by T-21 since 2026-12-27T12:03:11Z; waiting up to 3600 s
+ 12:06:28 up 12:44,  0 user,  load average: 0.07, 3.42, 8.23
+6609A496443A81D6AF1D323
+== module, one command
+time=16.8s execs=786 execs/s=54 corpus=250 edges=1657 crashes=0 hangs=0 | median us: input=11 run=14901 pause=42 release=1201 devices=452 cpu=26 resume=87 order=359 pages=310
+time=17.8s execs=832 execs/s=46 corpus=253 edges=1666 crashes=0 hangs=0 | median us: input=12 run=15392 pause=42 release=1178 devices=453 cpu=27 resume=87 order=335 pages=316
+time=18.8s execs=886 execs/s=54 corpus=259 edges=1669 crashes=0 hangs=0 | median us: input=11 run=15185 pause=45 release=1266 devices=527 cpu=32 resume=109 order=380 pages=310
+time=19.8s execs=915 execs/s=28 corpus=265 edges=1669 crashes=0 hangs=0 | median us: input=13 run=15407 pause=48 release=1392 devices=524 cpu=33 resume=107 order=405 pages=316
+total: time=20.1s execs=919 execs/s=46 corpus=266 edges=1669 crashes=0 hangs=0
+       us      mean    median       p99      most
+    input        37        14        56     17154
+      run     18061     15068     92311    147832
+    pause        48        45        80       130
+  release      1715      1313      6343     14133
+  devices       528       497       908      3296
+      cpu        34        29        73       213
+   resume       109        97       210       295
+    order       404       375       758       868
+    pages       367       315      1751      1904
+oracle: 9/9 exact, one rewind in 100 looked at
+== module, planted
+1: total: time=41.7s execs=585 execs/s=14 corpus=212 edges=1584 crashes=1 hangs=0
+1: crash, first at execution 585: BUG: KASAN: slab-use-after-free in mem_eqlBytes__1505.constprop.0+0xb1e in list_find__func_17 < control_createRegion < virtax_control_ioctl
+1: oracle: 5/5 exact, one rewind in 100 looked at
+2: total: time=39.3s execs=521 execs/s=13 corpus=188 edges=1484 crashes=1 hangs=0
+2: crash, first at execution 521: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+2: oracle: 5/5 exact, one rewind in 100 looked at
+3: total: time=40.6s execs=558 execs/s=14 corpus=200 edges=1581 crashes=1 hangs=0
+3: crash, first at execution 558: BUG: KASAN: slab-use-after-free in virtax_control_ioctl+0x5693 in virtax_control_unlocked_ioctl
+3: oracle: 5/5 exact, one rewind in 100 looked at
+4: total: time=44.0s execs=636 execs/s=14 corpus=200 edges=1567 crashes=1 hangs=0
+4: crash, first at execution 636: BUG: KASAN: slab-use-after-free in virtax_control_ioctl+0x5693 in virtax_control_unlocked_ioctl
+4: oracle: 6/6 exact, one rewind in 100 looked at
+5: total: time=41.6s execs=583 execs/s=14 corpus=200 edges=1640 crashes=1 hangs=0
+5: crash, first at execution 583: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+5: oracle: 5/5 exact, one rewind in 100 looked at
+6: total: time=25.8s execs=334 execs/s=13 corpus=155 edges=1520 crashes=1 hangs=0
+6: crash, first at execution 334: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+6: oracle: 3/3 exact, one rewind in 100 looked at
+7: total: time=41.3s execs=563 execs/s=14 corpus=205 edges=1561 crashes=1 hangs=0
+7: crash, first at execution 563: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+7: oracle: 5/5 exact, one rewind in 100 looked at
+8: total: time=65.7s execs=1279 execs/s=19 corpus=291 edges=1773 crashes=1 hangs=0
+8: crash, first at execution 1279: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+8: oracle: 12/12 exact, one rewind in 100 looked at
+sum: machines=8 execs=5059 execs/s=115.5 crashes=3 hangs=0 exact=46/46
+ 12:08:46 up 12:47,  0 user,  load average: 13.18, 7.90, 9.23
+Held { in_memory: Bytes(0), put_away: Bytes(0), room: Bytes(0), layers: 0, regions: 0 }
+Held { in_memory: Bytes(0), put_away: Bytes(0), room: Bytes(0), layers: 0, regions: 0 }
+== the planted module's crash inputs, on the unmodified module
+8 inputs
+total: time=0.9s execs=8 execs/s=9 corpus=8 edges=894 crashes=0 hangs=0
+oracle: 8/8 exact, one rewind in 1 looked at
+total: time=1.1s execs=8 execs/s=8 corpus=0 edges=0 crashes=3 hangs=0
+crash, first at execution 2: BUG: KASAN: slab-use-after-free in Layer_unlistLater__1110+0x1b9 in Region_destroy < virtax_control_ioctl < virtax_control_unlocked_ioctl
+crash, first at execution 1: BUG: KASAN: slab-use-after-free in mem_eqlBytes__1505.constprop.0+0xb1e in list_find__func_17 < control_createRegion < virtax_control_ioctl
+crash, first at execution 3: BUG: KASAN: slab-use-after-free in virtax_control_ioctl+0x5693 in virtax_control_unlocked_ioctl
+oracle: 8/8 exact, one rewind in 1 looked at
+exit 0

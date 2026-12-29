@@ -1,0 +1,10 @@
+23:24:29 1 8/28 exit 0: too: 22.1 a second; 0 failures stolen 0%
+23:25:39 1 32/112 exit 0: too: 22.1 a second; 0 failures stolen 0%
+23:26:34 2 8/28 exit 0: too: 22.0 a second; 0 failures stolen 0%
+23:27:46 2 32/112 exit 0: too: 20.9 a second; 0 failures stolen 0%
+23:28:41 3 8/28 exit 0: too: 21.5 a second; 0 failures stolen 0%
+23:29:51 3 32/112 exit 0: too: 21.1 a second; 0 failures stolen 0%
+23:30:45 4 8/28 exit 0: too: 21.5 a second; 0 failures stolen 0%
+23:31:59 4 32/112 exit 0: too: 21.3 a second; 0 failures stolen 0%
+23:32:53 5 8/28 exit 0: too: 23.2 a second; 0 failures stolen 0%
+23:34:06 5 32/112 exit 0: too: 22.2 a second; 0 failures stolen 0%

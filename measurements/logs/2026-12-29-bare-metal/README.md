@@ -7,7 +7,7 @@ ci/measure/report MEASUREMENTS.md metal=measurements/logs/2026-12-29-bare-metal
 git diff --exit-code MEASUREMENTS.md    # no change
 ```
 
-The logs behind the tables of the other hosts, and of the first session, are not here; that command leaves those tables as they are.
+The logs behind the tables of the other hosts, and of the first session, are in the folders beside this one; that command leaves those tables as they are.
 
 | Files | What |
 |---|---|

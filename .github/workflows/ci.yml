@@ -36,6 +36,100 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
 
+  # No measuring: the tables of MEASUREMENTS.md and the README's chart are worked out again from the logs in this repository.
+  tables:
+    name: the tables and the chart follow from the logs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: MEASUREMENTS.md from measurements/logs, the chart from MEASUREMENTS.md, no byte changed
+        run: |
+          L=measurements/logs
+          ci/measure/report MEASUREMENTS.md metal=$L/2026-12-29-bare-metal bare=$L/2026-12-28-bare-metal \
+            whole=$L/2026-12-28-bare-metal-whole-host nested=$L/2026-12-28-nested earlier=$L/2026-12-27-nested \
+            intel=$L/2026-12-29-nested-intel
+          docs/chart/draw.py
+          git diff --exit-code
+
+  # What the job `virtax` does not build: the worker, the control node, the SDK and vx with patches/, and our tools. Debug
+  # builds of these packages alone, not of all of Virtax. No machine is started here, and nothing is rewound.
+  programs:
+    name: all patches apply and compile, with their tests that need no machine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # apply.sh refuses any commit but v0.1.21's, and a tree outside work/.
+      - name: Every patch, in order, on Virtax v0.1.21
+        run: |
+          git -c advice.detachedHead=false clone -q --depth 1 --branch v0.1.21 https://github.com/boxd-sh/virtax work/programs
+          patches/apply.sh work/programs
+      # Of upstream's ./setup, with its versions and sums, what the build scripts of these packages run: Zig for the host
+      # module, Go 1.22 for worker/images, the nightly Rust and bpf-linker for the packet programs. The runner's image has
+      # the kernel's headers.
+      - name: Rust, Zig, Go and bpf-linker
+        run: |
+          rustup toolchain install 1.100 --profile minimal --no-self-update
+          rustup toolchain install nightly-2026-11-26 --profile minimal --component rust-src,clippy,rustfmt --no-self-update
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bpf-linker.tar.zst" \
+            https://github.com/aya-rs/bpf-linker/releases/download/v0.13.0/bpf-linker-x86_64-unknown-linux-musl.tar.zst
+          sha256sum --check <<SUMS
+          3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  $RUNNER_TEMP/zig.tar.xz
+          0e9b2b30f68898177f1cb6f0ecbfa909a82479473a49a0ef66529fd088e3e410  $RUNNER_TEMP/bpf-linker.tar.zst
+          SUMS
+          sudo tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C /usr/local/lib
+          sudo ln -s /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
+          sudo tar --zstd -xf "$RUNNER_TEMP/bpf-linker.tar.zst" -C /usr/local/bin bpf-linker
+          sudo apt-get -o DPkg::Lock::Timeout=300 update -qq
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq golang-1.22-go >/dev/null
+          echo /usr/lib/go-1.22/bin >>"$GITHUB_PATH"
+      - name: The Go modules of worker/images
+        run: work/programs/setup --go-modules
+
+      - name: Build the patched worker, control node, SDK and vx
+        working-directory: work/programs
+        run: cargo build --locked --package virtax-worker --package virtax-control --package virtax --package virtax-cli
+
+      # Upstream's test benches, with stand-ins for the VMM, the worker and the control node.
+      - name: The patches' tests that need no machine
+        working-directory: work/programs
+        run: |
+          cargo test --locked --package virtax-vmm --lib -- vm::harness::tests \
+            a_processor_with_more_than_is_put_back_is_refused \
+            a_machine_is_at_rest_only_with_no_stream_open_and_no_packet_owed \
+            a_region_tells_of_a_request_however_many_there_were_and_not_of_none \
+            a_new_session_is_given_the_region_before_only_when_that_has_a_request
+          cargo test --locked --package virtax-worker --bin virtax-worker -- marked::
+          cargo test --locked --package virtax-control --bin virtax-control -- machine::back_tests channels::tests
+          cargo test --locked --package virtax-control --test reach --test not_given --test inside_ends
+          cargo test --locked --package virtax-cli --test machine -- a_mark_and_a_rewind the_group_lists_its_commands
+          # These start machines or need the patched module loaded: compiled, not run.
+          cargo test --locked --package virtax-vmm --test harness --no-run
+          cargo test --locked --package virtax-host-module --test memory --no-run
+
+      # They are built inside a patched checkout. Only checked, but for the two that have a unit test.
+      - name: Our tools compile, and their unit tests
+        run: |
+          cargo check --locked --bins --manifest-path harness/Cargo.toml
+          cargo test --locked --lib --manifest-path harness/Cargo.toml
+          cp -r fuzz harness rewind targets view work/programs/
+          cd work/programs
+          for tool in rewind fuzz/bin fuzz/points/tracer harness/amb targets/try; do
+            cargo check --locked --manifest-path "$tool/Cargo.toml" --target-dir target
+          done
+          for tool in fuzz/points view; do
+            cargo test --locked --manifest-path "$tool/Cargo.toml" --target-dir target
+          done
+
   virtax:
     name: real Virtax v0.1.21 on our VMM build
     runs-on: ubuntu-24.04

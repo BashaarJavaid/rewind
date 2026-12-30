@@ -151,7 +151,7 @@ Not built, in the order we would build it:
 **Four bugs in Virtax**, reported by us; the maintainers confirmed them by reading and opened the issues ([how each was seen](docs/DETAILS.md#what-was-found)):
 
 - [#3071](https://github.com/boxd-sh/virtax/issues/3071): with a limit under two pages for memory in RAM, touching a machine's memory waits for ever.
-- [#3072](https://github.com/boxd-sh/virtax/issues/3072): a worker starts and stops machines more slowly the longer it runs.
+- [#3072](https://github.com/boxd-sh/virtax/issues/3072): a worker starts and stops machines more slowly the longer it runs. Fixed in `main` by [#3065](https://github.com/boxd-sh/virtax/pull/3065) on 2026-12-30, for v0.1.28, as the maintainers say in the issue.
 - [#3073](https://github.com/boxd-sh/virtax/issues/3073): of two machines started at the same instant, one start can end the other's VMM.
 - [#3074](https://github.com/boxd-sh/virtax/issues/3074): a device whose driver takes DRIVER_OK back without a reset is skipped when the state is saved. Not reproduced.
 

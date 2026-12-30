@@ -12,7 +12,7 @@ It is for tests that all start from one state, for snapshot fuzzing, and for try
 >
 > **Scope today:** one vCPU, x86-64, no network device. Any disk request since the mark, even a read, refuses the rewind. Speed was measured on AMD only; on Intel only exactness was checked, on nested hosts.
 
-<!-- SLOT video: the link to the video goes here -->
+**The video (2:51): <https://youtu.be/knsIjuGTTFc>.** Recorded on the nested host on 2026-12-30. The commands were typed by the scripts in [`video/`](video/) and ran for real; waiting time was cut, and the fuzz-loop scene plays at 5 times its speed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/chart/dark.svg">

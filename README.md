@@ -26,7 +26,7 @@ $ vx machine rewind $M --hash
 The machine mch_fac4e849f980dfade9b3 is back at its mark: 2.2 MiB written since were put back, and it was held still 4.0 ms.
 ```
 
-One run on a nested host. After each answer `--hash` prints five hashes, left out here: they were the same both times.
+One run on a nested host. After each answer `--hash` prints five hashes, left out here: they were the same both times. <!-- number: MEASUREMENTS.md §4, the text above the tables, the run that the README shows -->
 
 ```mermaid
 flowchart TD

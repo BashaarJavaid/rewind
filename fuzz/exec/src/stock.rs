@@ -139,9 +139,10 @@ pub(crate) async fn boot(
     // The disk is written out before the point is taken, as for the rewind.
     let wait = format!("touch /tmp/go; sync; until [ -S {SOCKET} ]; do sleep 0.1; done");
     let ready = shell(client, &source.id, &wait);
-    if tokio::time::timeout(BOOTING, ready).await.is_err() {
-        return Err("the harness did not say READY".into());
-    }
+    let ready = tokio::time::timeout(BOOTING, ready).await;
+    ready
+        .map_err(|_| "the harness did not say READY")?
+        .map_err(told)?;
     Ok(source.id)
 }
 
@@ -348,6 +349,9 @@ impl Stock {
         parallel: usize,
         machines: usize,
     ) -> Result<Self, String> {
+        if parallel == 0 || machines == 0 {
+            return Err("the baseline needs one machine at least, and one at a time".into());
+        }
         let runtime = tokio::runtime::Runtime::new().map_err(|error| error.to_string())?;
         let shared = Arc::new(runtime.block_on(Shared::new(image, target, inputs, budget))?);
         let (go, went) = watch::channel(false);
@@ -377,6 +381,8 @@ impl Stock {
             pool.capacity() == 0
         });
         drop(pool);
+        // `end` waits until no one holds it.
+        drop(told);
         let stock = Self {
             runtime,
             shared,
@@ -452,6 +458,19 @@ impl Executor for Stock {
             coverage: &self.coverage,
             verdict: ran.verdict,
             micros: micros(began),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_baseline_of_no_machines_is_refused_before_anything_is_made() {
+        for (parallel, machines) in [(0, 1), (1, 0)] {
+            let stock = Stock::new("", Path::new(""), vec![], BOOTING, parallel, machines);
+            assert!(stock.err().unwrap().contains("one machine at least"));
         }
     }
 }

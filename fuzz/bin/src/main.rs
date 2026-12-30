@@ -293,7 +293,7 @@ fn main() -> Result<ExitCode, Failure> {
             }
         }
         Flags::Stock {
-            campaign,
+            mut campaign,
             target,
             image,
             parallel,
@@ -302,6 +302,8 @@ fn main() -> Result<ExitCode, Failure> {
             // More than any host runs: some hundreds a second.
             let count = campaign.inputs.min(campaign.seconds.saturating_mul(1000));
             let count = usize::try_from(count.min(1_000_000))?;
+            // No input is told ahead after these.
+            campaign.inputs = count as u64;
             let budget = Duration::from_millis(campaign.budget_ms);
             let at = tempfile::tempdir()?;
             let inputs = ahead(&campaign, count, at.path())?;
